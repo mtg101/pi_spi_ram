@@ -1,0 +1,8 @@
+# Dependabot watches the actions the GitHub test run uses and opens a pull request when one
+# has a new version. CLAUDE.md says what happens to those pull requests.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

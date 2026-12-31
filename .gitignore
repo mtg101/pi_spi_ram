@@ -1,6 +1,9 @@
 # Pico SDK build output
 build/
 
+# The PC tests' build output (tools/run_tests.py)
+build-tests/
+
 # Python leftovers
 __pycache__/
 *.pyc

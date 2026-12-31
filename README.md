@@ -7,12 +7,13 @@ name: Pi, SPI, RAM. The wire is too slow to send every dot 60 times a second (ab
 the interesting part is being clever about what gets sent.
 
 **So far:** a hello-world in C (Pico SDK) that prints a counted line and flashes the onboard LED, running on the
-board. No screen code yet, and the demo itself is still to be decided.
+board, and the first drawing code (rectangles into a picture in RAM), tested on the PC. Nothing talks to the
+screen yet, and the demo itself is still to be decided.
 
 - The idea, the hardware, the planned wiring and the sums: [IDEA.md](IDEA.md)
 - The screens, pin by pin, as their listings give them: [screens.md](screens.md)
 - The Pico 2 W: what it is, its pins, the debug probe's wiring and the official documents: [pico2w.md](pico2w.md)
-- How it's tested (decided, mostly not built yet): [tests.md](tests.md)
+- How it's tested, and the one command that runs every test: [tests.md](tests.md)
 - Where the memory goes, byte by byte, rewritten by every build: [memory-report.txt](memory-report.txt)
 - What's left to do, in order: [PLAN.md](PLAN.md)
 - Progress, newest first: the [devlog](docs/index.md), published at https://mtg101.github.io/pi_spi_ram/
@@ -31,6 +32,7 @@ Written in C with the Raspberry Pi Pico SDK (2.3.0), using the official Raspberr
 the board is `pico2_w`.
 
 - **Build:** the extension's Compile button, or the "Compile Project" task. The result is in `build/`.
+- **Test:** `python tools/run_tests.py` ([tests.md](tests.md)).
 - **Put it on the board:** the "Flash" task (through a debug probe), or hold BOOTSEL while plugging in the Pico and
   copy `build/pi_spi_ram.uf2` onto the drive that appears.
 - **See its messages:** a serial monitor at 115200 baud, on the debug probe's port or the Pico's own USB port

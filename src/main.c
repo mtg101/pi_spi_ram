@@ -9,6 +9,8 @@
 #include "pico/cyw43_arch.h"
 #include "hardware/clocks.h"
 
+#include "draw.h"
+
 // Where the code lives:
 //
 // Our own code runs from RAM, not from the flash chip. Every function of ours is wrapped in
@@ -33,10 +35,13 @@ int __not_in_flash_func(main)(void) {
             cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, led_on);
         }
 
-        printf("pi_spi_ram hello %lu: system clock %lu Hz, LED %s\n",
+        // "red 0xF800" is the drawing code (draw.c) working out a colour on the Pico itself:
+        // the same code the PC tests check. The board test looks for it.
+        printf("pi_spi_ram hello %lu: system clock %lu Hz, LED %s, red 0x%04X\n",
                (unsigned long)count,
                (unsigned long)clock_get_hz(clk_sys),
-               led_ok ? (led_on ? "on" : "off") : "not available");
+               led_ok ? (led_on ? "on" : "off") : "not available",
+               (unsigned)draw_colour(255, 0, 0));
         count++;
 
         sleep_ms(500);

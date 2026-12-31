@@ -33,9 +33,18 @@ project(pi_spi_ram C CXX ASM)
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
-add_executable(pi_spi_ram
-    pi_spi_ram.c
+# Our own files. src/main.c and the files that touch the Pico's hardware are built only here;
+# the hardware-free ones (draw.c) are also built on the PC by tests/CMakeLists.txt.
+set(OUR_FILES
+    src/main.c
+    src/draw.c
     )
+
+add_executable(pi_spi_ram ${OUR_FILES})
+target_include_directories(pi_spi_ram PRIVATE src)
+
+# Strict warnings, as errors, on our own files only (the SDK's files keep the SDK's settings).
+set_source_files_properties(${OUR_FILES} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
 
 pico_set_program_name(pi_spi_ram "pi_spi_ram")
 pico_set_program_version(pi_spi_ram "0.1")

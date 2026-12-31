@@ -17,6 +17,33 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-31: Tests, before there's much to test
+
+Before any screen code: a way to know it works. One command, `python tools/run_tests.py`, now does six things
+and says pass or fail for each:
+
+- builds the real program for the Pico, with every compiler warning about our own files counted as an error;
+- checks every function of ours ended up in RAM, not flash;
+- builds the drawing code a second time **for the PC**, and runs unit tests on it there
+  ([Unity](https://github.com/ThrowTheSwitch/Unity));
+- draws three whole 480x320 frames on the PC and compares them, dot for dot, with pictures kept in the repo;
+- runs cppcheck, which reads the code looking for likely mistakes.
+
+A seventh, only when asked: put the program on the real board and check what it prints.
+
+That works because the code is now split in two: files that touch the Pico's hardware, and files that only do
+sums on a picture in memory. The second kind doesn't care what computer it's on, so it can be tested in a
+second on the PC, with no board plugged in. The first drawing code is small: make a 16-bit colour, fill the
+picture, fill a rectangle (cut to fit if it hangs off an edge). It costs 52 bytes of RAM on the Pico.
+
+The same command runs on GitHub at every push.
+
+Caught on the very first run, which is the point:
+
+- the test I'd written had a wrong sum in it (the dimmest colour that shows is 0x0821, not 0x0841);
+- cppcheck spotted a parameter that could be marked read-only;
+- the Pico's compiler refused a header the PC had been happy with.
+
 ## 2026-12-31: The project is set up
 
 The screen has arrived (a LAFVIN 4.0" TFT, 480x320) and the aim is smooth movement across the whole of

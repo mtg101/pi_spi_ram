@@ -10,38 +10,32 @@ None open.
 
 ## Do next, in order
 
-### Now: talk through the screen, then the tests
+### Now: the first picture
 
-The hello-world is on the board and working, with its messages arriving through the debug probe (devlog, 31 Dec).
+The hello-world is on the board and working, with its messages arriving through the debug probe, and the tests
+are set up: `python tools/run_tests.py` ([tests.md](tests.md); devlog, 31 Dec).
 
-0. **Talk through the screen** (Russell, 31 Dec: before more is built; the test plan is now settled):
-   how the screen works, how SPI works, colour depths, and what follows from them for this project. Plain words.
-   What's learned goes into IDEA.md and screens.md.
-1. **The tests set up,** as decided in [tests.md](tests.md): the code split into hardware-free files (drawing)
-   and hardware files (the screen), one first test of each kind, the one command, and the GitHub run. Passes when
-   the one command is green here and the run is green on GitHub.
-   - Install cppcheck on this PC (ask Russell before installing).
-   - Unity copied into `tests/unity/`, its version and licence noted.
-   - The memory report (built: it runs in every build) added to the one command and the GitHub run.
-   - `tools/run_tests.py`, the picture tool, the board-test script (`--board`, tried when the board's wired).
-   - The GitHub workflow, and Dependabot set to watch it.
-2. **First picture.** Check every pin label on the screen against IDEA.md's wiring table, wire it (USB unplugged),
+- **The tests' run on GitHub seen green** after its first push (and CodeQL checked, now there's C to scan).
+- **The board test tried for real** (`python tools/run_tests.py --board`): written but never run. Russell says
+  when the board is plugged in.
+
+1. **First picture.** Check every pin label on the screen against IDEA.md's wiring table, wire it (USB unplugged),
    and fill the screen red, green, then blue at about 20 MHz. Passes when all three colours are right. If it stays
    blank, swap the DC level first ([screens.md](screens.md) says why).
-3. **Full speed.** Raise the SPI speed to 62.5 MHz and measure the full-screen fps. Passes when the measured number
+2. **Full speed.** Raise the SPI speed to 62.5 MHz and measure the full-screen fps. Passes when the measured number
    is in the devlog beside IDEA.md's estimate (about 20-25).
-4. **Read something back from the screen** (Russell, 31 Dec: "it would be interesting to read something back and
+3. **Read something back from the screen** (Russell, 31 Dec: "it would be interesting to read something back and
    use it"). Check SDO's voltage, wire it to GP4, then in order: read the chip's ID (proves reading works at
    all); ask which line it's painting (command 45h) and see whether the answers sweep through a frame; if they
    do, try timing the sending by it to stop tearing. Passes when the devlog says what this board answers, with
    the numbers. It may answer nothing: that's a result too.
-5. **Work out how sending only what changed and the chip's scrolling fit together,** from the measured numbers:
+4. **Work out how sending only what changed and the chip's scrolling fit together,** from the measured numbers:
    how many dots can change in a frame at the speed found, and whether both can be used at once (the timings
    are the hard part). Both are wanted whatever the speed ([IDEA.md](IDEA.md)). Passes when IDEA.md says how
    a frame is built and sent, and what the fps target is.
-6. **A bouncing ball, anywhere on the whole screen,** then **the whole picture scrolling.** Each passes when its
+5. **A bouncing ball, anywhere on the whole screen,** then **the whole picture scrolling.** Each passes when its
    fps is measured and in the devlog; the target comes from the step before.
-7. **Decide what to make,** and how to control it (no buttons chosen yet).
+6. **Decide what to make,** and how to control it (no buttons chosen yet).
 
 ## Later
 

@@ -1,0 +1,34 @@
+// draw.h: drawing into a picture held in RAM.
+//
+// Hardware-free: nothing here touches the Pico, the screen or SPI, so the same code is
+// built on the PC and tested there (tests/).
+//
+// A picture is a block of memory with one 16-bit colour for every dot, row after row from
+// the top, each row left to right.
+
+#ifndef DRAW_H
+#define DRAW_H
+
+#include <stdint.h>
+
+// A picture: where its dots are, and how many across and down.
+typedef struct {
+    uint16_t *dots;
+    int width;
+    int height;
+} picture_t;
+
+// A 16-bit colour from red, green and blue, each 0 to 255.
+//
+// The 16 bits are shared out 5 red, 6 green, 5 blue ("RGB565"): green gets the extra bit
+// because eyes are best at telling greens apart. The lowest bits of each are dropped.
+uint16_t draw_colour(uint8_t red, uint8_t green, uint8_t blue);
+
+// Fills the whole picture with one colour.
+void draw_fill(const picture_t *picture, uint16_t colour);
+
+// Fills a rectangle: its top-left corner at (x, y), then how many dots across and down.
+// Any part that hangs off the edge of the picture is left out, so any numbers are safe.
+void draw_rect(const picture_t *picture, int x, int y, int across, int down, uint16_t colour);
+
+#endif

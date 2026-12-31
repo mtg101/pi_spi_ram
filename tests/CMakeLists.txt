@@ -1,0 +1,50 @@
+# The PC tests: builds the hardware-free files from ../src with the PC's own compiler
+# (Visual Studio on Russell's PC, gcc on GitHub), not the Pico's. Nothing here needs the Pico SDK.
+#
+# Run through tools/run_tests.py, or by hand:
+#     cmake -S tests -B build-tests
+#     cmake --build build-tests
+#     ctest --test-dir build-tests
+
+cmake_minimum_required(VERSION 3.13)
+project(pi_spi_ram_tests C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# Every program lands in one known folder, whichever compiler builds it.
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+foreach(config Debug Release RelWithDebInfo MinSizeRel)
+    string(TOUPPER ${config} CONFIG)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${CONFIG} ${CMAKE_BINARY_DIR}/bin)
+endforeach()
+
+# Our hardware-free files: add each new one here.
+set(OUR_FILES
+    ${CMAKE_CURRENT_LIST_DIR}/../src/draw.c
+)
+
+# Unity, the test framework (someone else's code: see unity/LICENSE.txt).
+add_library(unity STATIC unity/unity.c)
+target_include_directories(unity PUBLIC unity)
+
+# Strict warnings, as errors, on our own code (not on Unity).
+if(MSVC)
+    set(STRICT /W4 /WX /D_CRT_SECURE_NO_WARNINGS)
+else()
+    set(STRICT -Wall -Wextra -Werror)
+endif()
+
+# Unit tests.
+add_executable(test_draw test_draw.c ${OUR_FILES})
+target_include_directories(test_draw PRIVATE ../src)
+target_compile_options(test_draw PRIVATE ${STRICT})
+target_link_libraries(test_draw PRIVATE unity)
+
+# Picture tests: writes frames for tools/picture_check.py to compare.
+add_executable(frames frames.c ${OUR_FILES})
+target_include_directories(frames PRIVATE ../src)
+target_compile_options(frames PRIVATE ${STRICT})
+
+enable_testing()
+add_test(NAME test_draw COMMAND test_draw)

@@ -52,6 +52,18 @@
             "problemMatcher": []
         },
         {
+            "label": "Run Tests",
+            "type": "process",
+            "command": "python",
+            "args": ["${workspaceFolder}/tools/run_tests.py"],
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "Run Project",
             "type": "process",
             "command": "${env:HOME}/.pico-sdk/picotool/2.3.0/picotool/picotool",

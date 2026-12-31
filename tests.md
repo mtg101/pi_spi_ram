@@ -1,58 +1,108 @@
 # Tests
 
-How pi_spi_ram is tested. **Decided 31 Dec 2026; not built yet** (it's a step in [PLAN.md](PLAN.md)). When it is
-built, this page becomes how to run it.
+How pi_spi_ram is tested. Decided and built 31 Dec 2026.
+
+## Running them
+
+```
+python tools/run_tests.py            # everything that needs no board
+python tools/run_tests.py --board    # then the board test too
+```
+
+In VS Code: Terminal, Run Task, "Run Tests". Run it before calling anything done. It needs no window and nothing on the PATH: it finds the Pico tools where
+the Raspberry Pi Pico extension for VS Code puts them. It ends with a summary, one line for each part:
+
+| Part | What it does | Fails when |
+|---|---|---|
+| Pico build | Builds the real program for the Pico | The compiler has any warning about our own files |
+| in RAM | Runs the memory report ([memory-report.txt](memory-report.txt)) | A function of ours landed in flash |
+| PC build | Builds the hardware-free files and their tests with the PC's compiler | Any warning, again |
+| unit tests | Runs `tests/test_draw.c` | A sum gives the wrong answer |
+| picture tests | Draws whole frames and compares them with `tests/expected/` | A single dot differs, or a picture is new |
+| cppcheck | Reads the code looking for likely mistakes | It finds one |
+| board test | Only with `--board`: flashes the Pico and reads what it prints | The lines are missing or wrong |
+
+**Needs on the PC:** the Pico extension's tools, Visual Studio 2022 (the C compiler), Python with Pillow and
+pyserial (`pip install pillow pyserial`), and cppcheck. cppcheck 2.23.0 is unpacked, without an installer, in
+`%LOCALAPPDATA%\Programs\cppcheck`; the one command looks there.
 
 ## The idea
 
-The code is split in two:
+The code in `src/` is split in two:
 
-- **Hardware-free files** (drawing into the picture in RAM, colour sums, scrolling): plain C that never touches
-  the Pico, so the same files also build and run on the PC.
-- **Hardware files** (SPI, DMA, the screen's commands): only run on the Pico.
+- **Hardware-free files** (`draw.c`: drawing into the picture in RAM, colour sums; scrolling later): plain C that
+  never touches the Pico, so the same files also build and run on the PC.
+- **Hardware files** (`main.c`; SPI, DMA and the screen's commands later): only run on the Pico.
 
 The first kind gets tested on the PC, quickly and without the board. The second kind can only be tested on the
-board.
+board. No simulator (Russell, 31 Dec).
 
-## The kinds of test
+`src/ram.h` is what lets one file be both: on the Pico, `__not_in_flash_func(name)` puts a function in RAM; on
+the PC, where there's no flash, it does nothing.
 
-| Kind | What it checks | Where it runs |
-|---|---|---|
-| Unit tests | The hardware-free code gives the right answers | This PC, GitHub |
-| Picture tests | A drawn frame is, dot for dot, the picture it should be | This PC, GitHub |
-| Board tests | The real thing: it starts, and the measured speeds (fps, send time) | The Pico, through the debug probe |
-| Checks without running | Likely mistakes in the code | This PC, GitHub |
-| The "in RAM" check | Every function of ours ended up at a RAM address, none in flash (added 31 Dec 2026) | This PC, GitHub |
+**A new hardware-free file** goes in three lists: `OUR_FILES` in `CMakeLists.txt`, `OUR_FILES` in
+`tests/CMakeLists.txt`, and its tests get a new `tests/test_<name>.c` added to `tests/CMakeLists.txt` and to
+`unit_tests` in `tools/run_tests.py`.
 
-No simulator (Russell, 31 Dec).
+## Unit tests
 
-## What was decided
+[Unity](https://github.com/ThrowTheSwitch/Unity) (ThrowTheSwitch), version 2.7.0: a copy of its three files is
+in `tests/unity/` with its licence (MIT), so a build needs no internet. The tests have their own small CMake
+project in `tests/`, which knows nothing of the Pico SDK.
 
-- **Unit test framework: Unity** (ThrowTheSwitch), a copy of its files kept in `tests/unity/` with its version
-  and licence (MIT) noted, so a build needs no internet.
-- **PC compiler: Visual Studio 2022's,** already on this PC. It isn't the Pico's compiler (gcc), so the GitHub run
-  builds the tests with gcc to cover the difference.
-- **The tests have their own small CMake project in `tests/`,** building only the hardware-free files.
-- **Picture tests:** the C test writes each frame as raw bytes; a Python tool (Pillow) turns it into a PNG and
-  compares it with the expected PNG in `tests/expected/`, kept in git. When one differs, the new PNG is saved
-  beside the old; **Russell looks at both and it's accepted only on his yes.**
-- **Board tests:** a Python script flashes through the probe (openocd), reads the probe's serial port (pyserial)
-  and checks lines the program prints, such as `fps=24.8`. The program is the demo itself, not a special test
-  program. **Run only when Russell asks** (`--board`), having said the board is wired and plugged in.
-- **Checks without running:** the compiler's warnings as errors on our own files (`-Wall -Wextra -Werror`), and
-  **cppcheck** (to be installed on this PC).
-- **The memory report and the "in RAM" check (built 31 Dec 2026):** `tools/mem_report.py` runs at the end of
-  every build. It reads the linker's map file and adds up where every byte went: RAM and flash, split into
-  ours, the Pico SDK, USB serial, the wireless chip's driver and firmware, the C library; the stacks; our own
-  big things in RAM by name (the picture buffer will show there).
-  - It saves the result as [memory-report.txt](memory-report.txt), which is kept in git, and prints what changed
-    since the last commit: memory can't creep up unnoticed, and each commit's diff shows its cost.
-  - **Any function of ours that landed in flash fails the build** (a forgotten `__not_in_flash_func`). RAM
-    addresses start 0x20, flash addresses start 0x10.
-  - Text strings can't be shared out between owners: the linker merges everyone's into one pile.
-- **On GitHub, every push:** build the Pico program, run the unit and picture tests, run cppcheck. CodeQL scans
-  the C. Board tests can't run there.
-- **Dependabot's updates to the GitHub run are merged when their tests pass,** without asking; Russell hears only
-  when one fails.
-- **One command for everything:** `python tools/run_tests.py` (build, warnings, unit tests, picture tests,
-  cppcheck; `--board` adds the board tests). Run before anything is called done.
+The PC's compiler is Visual Studio 2022's. It isn't the Pico's compiler (gcc), so the GitHub run builds the same
+tests with gcc to cover the difference.
+
+## Picture tests
+
+`tests/frames.c` draws whole 480x320 frames with the real drawing code and saves each as raw bytes.
+`tools/picture_check.py` turns each into a PNG and compares it, dot for dot, with the PNG of the same name in
+`tests/expected/`, which is kept in git.
+
+When a picture is new or has changed, the test fails and the new PNG is saved in `build-tests/pictures/`, with a
+second PNG marking the differing dots in red. **Russell looks at old and new, and it's accepted only on his
+yes:**
+
+```
+python tools/picture_check.py --accept ramps    # or: --accept all
+```
+
+## Board tests
+
+`tools/board_test.py` flashes `build/pi_spi_ram.elf` through the debug probe (openocd), then reads the probe's
+serial port for a few seconds (pyserial) and checks the lines the program prints: today the counted hello
+line, the 150 MHz clock, the LED changing, and a colour worked out by the drawing code on the Pico itself; later,
+measured numbers such as `fps=24.8`. The program is the demo itself, not a special test program.
+
+**Run only when Russell asks,** having said the board is wired and plugged in ([pico2w.md](pico2w.md) has the
+probe's wiring).
+
+## Checks without running
+
+- **The compiler's warnings as errors** on our own files (`-Wall -Wextra -Werror` for the Pico and on GitHub,
+  `/W4 /WX` in Visual Studio). The SDK's and Unity's files keep their own settings.
+- **cppcheck,** on `src/` and the tests.
+- **CodeQL,** GitHub's own scan of the C, on GitHub.
+
+## The memory report and the "in RAM" check
+
+`tools/mem_report.py` runs at the end of every build, and again in the one command. It reads the linker's map
+file and adds up where every byte went: RAM and flash, split into ours, the Pico SDK, USB serial, the wireless
+chip's driver and firmware, the C library; the stacks; our own big things in RAM by name (the picture buffer will
+show there).
+
+- It saves the result as [memory-report.txt](memory-report.txt), which is kept in git, and prints what changed
+  since the last commit: memory can't creep up unnoticed, and each commit's diff shows its cost.
+- **Any function of ours that landed in flash fails the build** (a forgotten `__not_in_flash_func`). RAM
+  addresses start 0x20, flash addresses start 0x10.
+- Text strings can't be shared out between owners: the linker merges everyone's into one pile.
+
+## On GitHub
+
+Every push runs the same one command on GitHub's own Linux machine (`.github/workflows/tests.yml`): it fetches
+the Pico SDK (2.3.0), builds the Pico program, and runs everything but the board test. Its compilers are
+Ubuntu's gcc, not this PC's, so its memory numbers differ a little from memory-report.txt; only this PC's are
+kept. When a picture test fails there, the new pictures can be downloaded from the run's page.
+
+**Dependabot** watches the actions that run uses. Its updates are merged when their tests pass, without asking;
+Russell hears only when one fails.

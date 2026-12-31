@@ -21,15 +21,17 @@ planned wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.m
 
 ## Tests
 
-How testing works, and every decision: [tests.md](tests.md). Not built yet (a step in the plan). The rules:
+How testing works, and how to run it: [tests.md](tests.md). The rules:
 
 - **A changed or new expected picture is accepted only on Russell's yes,** after he's looked at old and new.
 - **Board tests run only when Russell asks,** having said the board is wired and plugged in.
-- Once `tools/run_tests.py` exists: run it before saying anything's done.
+- **Run `python tools/run_tests.py` before saying anything's done** (everything but the board test; no window).
+- Code lives in `src/`: hardware-free files (built on the PC too, and tested there) apart from hardware files.
+  A new hardware-free function gets unit tests; something new to draw gets a picture test.
 
 ## Git and GitHub
 
-- **Dependabot's pull requests** (once the GitHub test run exists): when one's tests pass, squash-merge it and
+- **Dependabot's pull requests:** when one's tests pass, squash-merge it and
   delete its branch (`gh pr merge <n> --squash --delete-branch`), `git pull --ff-only`, check `main` still passes.
   No need to tell Russell about updates that pass; if one fails, don't merge and tell him what failed.
 
