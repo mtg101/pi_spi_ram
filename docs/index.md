@@ -50,4 +50,15 @@ of where each byte went (RAM and flash, ours and everyone else's), kept in git a
 [memory-report.txt](https://github.com/mtg101/pi_spi_ram/blob/main/memory-report.txt), and the build fails if a
 function of ours lands in flash. Today: 10.7 KiB of RAM used, of 512.
 
-Next: the hello-world onto the board through the debug probe.
+**And it runs.** The hello-world went onto the Pico 2 W through the debug probe ("Verified OK"), the onboard LED
+flashes twice a second, and the PC shows the lines counting up, with the first measured number of the project:
+the system clock is 150,000,000 Hz.
+
+- The first try at flashing failed with "unable to find a matching CMSIS-DAP device": the probe's USB cable
+  wasn't the one plugged in. With both powered it worked first time.
+- OpenOCD prints an error about a device "0x1b1c:0x0c32" on every run, working or not. It's another USB device on
+  the PC that it can't read while looking for the probe. Ignore it.
+- The messages arrived over the Pico's own USB at first, and nothing through the probe's serial port: its second
+  socket (UART) wasn't wired. Three wires later (GP0, GP1, GND), the same lines arrive through the probe too.
+
+Next: finish talking through the screen, then set up the tests.

@@ -10,17 +10,9 @@ None open.
 
 ## Do next, in order
 
-### Now: hello world, on the board
+### Now: talk through the screen, then the tests
 
-The program is written and builds (`pi_spi_ram.c`). What's left is Russell's, at the desk. Passes when the onboard
-LED flashes and the PC shows the "pi_spi_ram hello" lines counting up.
-
-1. Wire the debug probe to the Pico 2 W (table in [README.md](README.md)), everything unplugged while wiring.
-2. Plug in the probe's USB and the Pico's USB.
-3. In VS Code: the **Flash** task (Terminal, Run Task), which puts the program on through the probe.
-4. Open the Serial Monitor on the probe's port at 115200 baud and watch the lines.
-
-### Then
+The hello-world is on the board and working, with its messages arriving through the debug probe (devlog, 31 Dec).
 
 0. **Talk through the screen** (Russell, 31 Dec: before more is built; the test plan is now settled):
    how the screen works, how SPI works, colour depths, and what follows from them for this project. Plain words.
