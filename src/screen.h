@@ -8,6 +8,8 @@
 
 #include <stdint.h>
 
+#include "draw.h"
+
 #define SCREEN_WIDTH 480
 #define SCREEN_HEIGHT 320
 
@@ -23,5 +25,8 @@ uint32_t screen_set_speed(uint32_t speed_hz);
 
 // Fills the whole screen with one colour (16-bit, as draw_colour makes).
 void screen_fill(uint16_t colour);
+
+// Sends a whole picture (480 x 320) to the screen.
+void screen_send(const picture_t *picture);
 
 #endif

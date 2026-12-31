@@ -72,7 +72,13 @@ RGB565 is 2 bytes per dot, so the full screen is 307,200 bytes. One 60 fps frame
 
 All four showed clean, solid colours. **75 MHz is the fastest this Pico can make** (its 150 MHz clock divided by
 two), and five times what the chip's datasheet promises, so it is "works on this board with these wires", not a
-guarantee. It has only been tried with plain colours so far: a picture with fine detail is a harder test.
+guarantee. Real pictures are clean at 75 MHz too, down to one-dot stripes and a one-dot chessboard (seen
+31 Dec 2026).
+
+**A real picture takes longer than a plain fill: 43.2 ms, measured, so 23 a second, not 30.** The extra 10.2 ms
+is not the wire: the picture in RAM holds each dot as one 16-bit number, and the wire wants its two bytes the
+other way round, so every row is swapped just before it is sent. Keeping the picture in RAM in wire order would
+get the 10 ms back (not tried).
 
 **Worked out from that, at 75 MHz** (not measured):
 
@@ -84,7 +90,7 @@ guarantee. It has only been tried with plain colours so far: a picture with fine
 
 So at 60 fps, about half the screen's dots can change each frame, less a little for the commands that say where each piece goes.
 
-RAM: one full-screen buffer is 307 KB and fits in the Pico's 520 KB, leaving about 200 KB. Two do not fit.
+RAM: one full-screen picture is 307,200 bytes. Measured with it in place (31 Dec 2026): 321,492 bytes used, 202,796 free. Two do not fit.
 
 ## Suggested approach
 
@@ -101,7 +107,7 @@ RAM: one full-screen buffer is 307 KB and fits in the Pico's 520 KB, leaving abo
 
 ## Gotchas
 
-- **SPI speed comes in steps.** At a 150 MHz system clock the choices near the top are 75 or 37.5 MHz. **The ST7796S datasheet only promises about 15 MHz** (checked 31 Dec 2026: [screens.md](screens.md)); 75 MHz works on this board all the same (measured, plain colours only: the speed budget above).
+- **SPI speed comes in steps.** At a 150 MHz system clock the choices near the top are 75 or 37.5 MHz. **The ST7796S datasheet only promises about 15 MHz** (checked 31 Dec 2026: [screens.md](screens.md)); 75 MHz works on this board all the same (measured: the speed budget above).
 - **Use SPI mode 3, not the default mode 0.** In mode 0 the Pico's SPI unit pauses 1.5 ticks after every byte (measured: a fill took 156.0 ms at 18.75 MHz, against 131.5 ms in mode 3). The screen reads the data on the same clock edge in both.
 - **Changing the system clock can leave the SPI clock (`clk_peri`) on 48 MHz.** Set `clk_peri` to follow the system clock, then call `spi_init`, and print the speed it returns.
 - **If the picture glitches,** shorten the wires or slow down: 37.5 MHz is the next speed below 75.

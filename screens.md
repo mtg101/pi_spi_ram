@@ -75,8 +75,13 @@ chip's facts; whether this board behaves the same is still to be tested.
 
 **The speed limit, and what this board really does.** The datasheet promises 15 MHz. **Measured 31 Dec 2026:
 this board shows clean plain colours at 75 MHz,** five times that and the fastest the Pico can make: the whole
-screen sent in 33.0 ms, 30 times a second ([IDEA.md](IDEA.md) has the table). That is "works here, with these
-wires", not a promise, and a picture with fine detail hasn't been tried yet.
+screen sent in 33.0 ms, 30 times a second ([IDEA.md](IDEA.md) has the table). Pictures with the finest detail (one-dot stripes, a one-dot
+chessboard) are clean at that speed too. It is "works here, with these wires", not a promise.
+
+**Which way round the picture is** (seen 31 Dec 2026, with the direction command set to 28h): the picture is
+480 across and 320 down, and its top-left corner is the corner at the far end from the pins on the right-hand
+side, looking at the glass with the pins at the bottom. So the picture is the right way up, and not mirrored,
+when the screen lies on its side **with the pins on the right.**
 
 **Where the limit comes from:**
 

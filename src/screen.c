@@ -111,11 +111,29 @@ uint32_t __not_in_flash_func(screen_set_speed)(uint32_t speed_hz) {
     return spi_set_baudrate(spi0, speed_hz);
 }
 
-void __not_in_flash_func(screen_fill)(uint16_t colour) {
-    // The whole screen: columns 0 to 479, rows 0 to 319. Each number is sent as two bytes,
-    // high byte first.
+// Says "the picture data that follows fills the whole screen": columns 0 to 479, rows 0 to 319.
+// Each number is sent as two bytes, high byte first. CS must already be low.
+static void __not_in_flash_func(whole_screen)(void) {
     const uint8_t columns[4] = {0, 0, (SCREEN_WIDTH - 1) >> 8, (SCREEN_WIDTH - 1) & 0xFF};
     const uint8_t rows[4] = {0, 0, (SCREEN_HEIGHT - 1) >> 8, (SCREEN_HEIGHT - 1) & 0xFF};
+    send_command(CMD_COLUMNS, columns, sizeof columns);
+    send_command(CMD_ROWS, rows, sizeof rows);
+    send_command(CMD_PICTURE_DATA, NULL, 0);
+}
+
+void __not_in_flash_func(screen_send)(const picture_t *picture) {
+    // The picture in RAM holds each dot as one 16-bit number; the wire wants two bytes, high
+    // half first. So each row is turned into bytes just before it is sent.
+    gpio_put(PIN_CS, 0);
+    whole_screen();
+    for (int y = 0; y < SCREEN_HEIGHT; y++) {
+        draw_bytes(picture->dots + y * SCREEN_WIDTH, SCREEN_WIDTH, row_bytes);
+        spi_write_blocking(spi0, row_bytes, sizeof row_bytes);
+    }
+    gpio_put(PIN_CS, 1);
+}
+
+void __not_in_flash_func(screen_fill)(uint16_t colour) {
 
     // Every row is the same, so one row is made ready and sent 320 times.
     for (int x = 0; x < SCREEN_WIDTH; x++) {
@@ -124,9 +142,7 @@ void __not_in_flash_func(screen_fill)(uint16_t colour) {
     draw_bytes(row_dots, SCREEN_WIDTH, row_bytes);
 
     gpio_put(PIN_CS, 0);
-    send_command(CMD_COLUMNS, columns, sizeof columns);
-    send_command(CMD_ROWS, rows, sizeof rows);
-    send_command(CMD_PICTURE_DATA, NULL, 0);
+    whole_screen();
     for (int y = 0; y < SCREEN_HEIGHT; y++) {
         spi_write_blocking(spi0, row_bytes, sizeof row_bytes);
     }

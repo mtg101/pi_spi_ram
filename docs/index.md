@@ -17,6 +17,26 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-31: Real pictures
+
+Plain colours were an easy test, so next: a whole picture held in the Pico's RAM (307,200 bytes, one 16-bit
+colour for each of the 153,600 dots) and sent to the screen at 75 MHz. The Pico draws the very same test
+pictures the PC tests draw, with the same code, so what's on the glass can be checked by eye against a known
+picture: colour bars, smooth ramps, rectangles, and a new one made to answer "which way up?": a white line
+round the edge, a red square in the top-left corner, a big yellow F, and two patches of the finest detail
+there is, one-dot stripes and a one-dot chessboard.
+
+All four show well, the fine patches included. So 75 MHz holds for real pictures, not just fills.
+
+- **Which way up:** held upright with the pins at the bottom, the red square is top-right. So the picture is
+  the right way up, and not mirrored, with the screen on its side and the pins on the right.
+- **A picture takes 43.2 ms to send, measured: 23 a second, not the fill's 30.** The wire isn't slower. The
+  picture in RAM keeps each dot as one number, and the wire wants that number's two bytes the other way round,
+  so every row gets swapped just before it goes. A fill did that once; a picture does it 320 times. That's
+  10 ms to win back later.
+- **Drawing is quick:** 2.3 to 7.4 ms for these pictures, the slowest being the ramps (1,920 thin rectangles).
+- **RAM:** with the picture in place, 321,492 bytes are used and 202,796 are free.
+
 ## 2026-12-31: Full speed: 30 whole screens a second
 
 How fast will the wire go? The Pico makes its SPI clock by dividing its own 150 MHz clock by an even number, so

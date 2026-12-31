@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "draw.h"
+#include "pictures.h"
 #include "unity.h"
 
 // A small picture, 8 across and 6 down, with a guard row above and below it.
@@ -123,6 +124,51 @@ static void test_bytes_with_no_dots_writes_nothing(void) {
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected, bytes, 2);
 }
 
+// The test pictures are checked whole by the picture tests; these check a few telling dots.
+#define BIG_ACROSS 480
+#define BIG_DOWN 320
+static uint16_t big_dots[BIG_ACROSS * BIG_DOWN];
+static const picture_t big = {big_dots, BIG_ACROSS, BIG_DOWN};
+
+static uint16_t big_dot(int x, int y) {
+    return big_dots[y * BIG_ACROSS + x];
+}
+
+static void test_colour_bars_start_white_and_end_black(void) {
+    memset(big_dots, 0x55, sizeof big_dots);
+    pictures_colour_bars(&big);
+    TEST_ASSERT_EQUAL_HEX16(0xFFFF, big_dot(0, 0));
+    TEST_ASSERT_EQUAL_HEX16(0xF800, big_dot(5 * 60 + 30, 160));     // the sixth bar is red
+    TEST_ASSERT_EQUAL_HEX16(0x0000, big_dot(479, 319));
+}
+
+static void test_ramps_go_from_black_to_full_colour(void) {
+    memset(big_dots, 0x55, sizeof big_dots);
+    pictures_ramps(&big);
+    TEST_ASSERT_EQUAL_HEX16(0x0000, big_dot(0, 40));
+    TEST_ASSERT_EQUAL_HEX16(0xF800, big_dot(479, 40));
+    TEST_ASSERT_EQUAL_HEX16(0x07E0, big_dot(479, 120));
+    TEST_ASSERT_EQUAL_HEX16(0x001F, big_dot(479, 200));
+    TEST_ASSERT_EQUAL_HEX16(0xFFFF, big_dot(479, 280));
+}
+
+static void test_which_way_is_different_in_every_corner_and_not_the_same_mirrored(void) {
+    memset(big_dots, 0x55, sizeof big_dots);
+    pictures_which_way(&big);
+    TEST_ASSERT_EQUAL_HEX16(0xFFFF, big_dot(0, 0));                 // the line round the edge
+    TEST_ASSERT_EQUAL_HEX16(0xFFFF, big_dot(479, 319));
+    TEST_ASSERT_EQUAL_HEX16(0xF800, big_dot(20, 20));               // the red square, top-left only
+    TEST_ASSERT_EQUAL_HEX16(0x0000, big_dot(479 - 20, 20));
+    TEST_ASSERT_EQUAL_HEX16(0x0000, big_dot(20, 319 - 20));
+    TEST_ASSERT_EQUAL_HEX16(0xFFE0, big_dot(260, 80));              // the F's top bar reaches here...
+    TEST_ASSERT_EQUAL_HEX16(0x0000, big_dot(260, 160));             // ...its middle bar doesn't
+    TEST_ASSERT_EQUAL_HEX16(0xFFFF, big_dot(340, 100));             // one-dot stripes: on, off
+    TEST_ASSERT_EQUAL_HEX16(0x0000, big_dot(341, 100));
+    TEST_ASSERT_EQUAL_HEX16(0xFFFF, big_dot(340, 170));             // the chessboard: each row shifts by one
+    TEST_ASSERT_EQUAL_HEX16(0x0000, big_dot(340, 171));
+    TEST_ASSERT_EQUAL_HEX16(0xFFFF, big_dot(341, 171));
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_colour_packs_red_green_blue);
@@ -135,5 +181,8 @@ int main(void) {
     RUN_TEST(test_rect_with_enormous_numbers_is_safe);
     RUN_TEST(test_bytes_puts_the_high_half_of_each_dot_first);
     RUN_TEST(test_bytes_with_no_dots_writes_nothing);
+    RUN_TEST(test_colour_bars_start_white_and_end_black);
+    RUN_TEST(test_ramps_go_from_black_to_full_colour);
+    RUN_TEST(test_which_way_is_different_in_every_corner_and_not_the_same_mirrored);
     return UNITY_END();
 }

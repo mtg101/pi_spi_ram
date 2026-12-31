@@ -6,33 +6,34 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 ## Questions for Russell
 
+- **Which edge do you want the screen's pins on?** As it is now, the picture is the right way up with the screen
+  on its side and the pins on the right. Pins on the left, or an upright screen (320 across, 480 down), is one
+  number in `src/screen.c`.
 - **What's printed on the Pico's breadboard where the photo didn't show?** [wiring.md](wiring.md)'s pictures
   now use the names printed on the real board, but six were hidden by wires and are guesses: on the top edge
   the four after 3e (drawn as 3V, Vr, 28, G), on the bottom edge 3, 4, 5 and the G after them.
 
 ## Do next, in order
 
-### Now: a real picture
+### Now: reading back, then building frames
 
-The screen is wired and fills with plain colours at 75 MHz, the Pico's fastest: the whole screen in 33.0 ms,
-30 times a second, measured (devlog, 31 Dec).
+The screen shows whole pictures held in the Pico's RAM, clean at 75 MHz, the Pico's fastest: 43.2 ms a picture,
+23 a second, measured (a plain fill is 33.0 ms; devlog, 31 Dec).
 
-1. **A real picture, and which way up?** Hold a whole 480x320 picture in RAM and send it: the test pictures
-   (colour bars, ramps, rectangles) and a marker in one corner. Shows whether 75 MHz is still clean with fine
-   detail (plain colours are an easy test), whether the picture is mirrored, and lets Russell settle which
-   edge the pins are on. Passes when the devlog says what was seen at 75 MHz and which way up we chose.
-2. **Read something back from the screen** (Russell, 31 Dec: "it would be interesting to read something back and
+1. **Read something back from the screen** (Russell, 31 Dec: "it would be interesting to read something back and
    use it"). Check SDO's voltage, wire it to GP4, then in order: read the chip's ID (proves reading works at
    all); ask which line it's painting (command 45h) and see whether the answers sweep through a frame; if they
    do, try timing the sending by it to stop tearing. Passes when the devlog says what this board answers, with
    the numbers. It may answer nothing: that's a result too.
-3. **Work out how sending only what changed and the chip's scrolling fit together,** from the measured numbers:
+2. **Work out how sending only what changed and the chip's scrolling fit together,** from the measured numbers:
    how many dots can change in a frame at the speed found, and whether both can be used at once (the timings
-   are the hard part). Both are wanted whatever the speed ([IDEA.md](IDEA.md)). Passes when IDEA.md says how
+   are the hard part). Both are wanted whatever the speed ([IDEA.md](IDEA.md)). Also to settle here: getting back the
+   10 ms a picture now spent swapping each dot's two bytes before sending (keep the picture in wire order?), and
+   letting the Pico's hardware do the sending (DMA) so the code is free to draw meanwhile. Passes when IDEA.md says how
    a frame is built and sent, and what the fps target is.
-4. **A bouncing ball, anywhere on the whole screen,** then **the whole picture scrolling.** Each passes when its
+3. **A bouncing ball, anywhere on the whole screen,** then **the whole picture scrolling.** Each passes when its
    fps is measured and in the devlog; the target comes from the step before.
-5. **Decide what to make,** and how to control it (no buttons chosen yet).
+4. **Decide what to make,** and how to control it (no buttons chosen yet).
 
 ## Later
 
