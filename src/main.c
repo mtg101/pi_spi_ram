@@ -1,7 +1,7 @@
-// pi_spi_ram: hello world.
+// pi_spi_ram: the first picture.
 //
-// Proves the build, the flashing and the messages work before any screen is wired:
-// every half second it prints a counted line and switches the onboard LED over.
+// Fills the big screen with red, then green, then blue, a second each, over and over.
+// Every half second it also prints a counted line and switches the onboard LED over.
 
 #include <stdio.h>
 
@@ -10,6 +10,10 @@
 #include "hardware/clocks.h"
 
 #include "draw.h"
+#include "screen.h"
+
+// How fast the screen's clock ticks: a careful speed for the first picture.
+#define SCREEN_SPEED_HZ (20 * 1000 * 1000)
 
 // Where the code lives:
 //
@@ -26,10 +30,26 @@ int __not_in_flash_func(main)(void) {
     // so the wireless chip has to be started before the LED can be used.
     bool led_ok = (cyw43_arch_init() == 0);
 
+    uint32_t screen_hz = screen_start(SCREEN_SPEED_HZ);
+
+    // The three colours, and their names for the printed line.
+    const uint16_t colours[3] = {draw_colour(255, 0, 0), draw_colour(0, 255, 0), draw_colour(0, 0, 255)};
+    const char *const names[3] = {"red", "green", "blue"};
+
     uint32_t count = 0;
     bool led_on = false;
+    uint32_t fill_us = 0;
+    absolute_time_t next = get_absolute_time();
 
     while (true) {
+        // A new colour every second line (once a second), timed with the Pico's own clock.
+        unsigned which = (count / 2) % 3;
+        if (count % 2 == 0) {
+            uint32_t before = time_us_32();
+            screen_fill(colours[which]);
+            fill_us = time_us_32() - before;
+        }
+
         led_on = !led_on;
         if (led_ok) {
             cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, led_on);
@@ -37,13 +57,18 @@ int __not_in_flash_func(main)(void) {
 
         // "red 0xF800" is the drawing code (draw.c) working out a colour on the Pico itself:
         // the same code the PC tests check. The board test looks for it.
-        printf("pi_spi_ram hello %lu: system clock %lu Hz, LED %s, red 0x%04X\n",
+        printf("pi_spi_ram hello %lu: system clock %lu Hz, LED %s, red 0x%04X, screen %s filled in %lu us at %lu Hz\n",
                (unsigned long)count,
                (unsigned long)clock_get_hz(clk_sys),
                led_ok ? (led_on ? "on" : "off") : "not available",
-               (unsigned)draw_colour(255, 0, 0));
+               (unsigned)draw_colour(255, 0, 0),
+               names[which],
+               (unsigned long)fill_us,
+               (unsigned long)screen_hz);
         count++;
 
-        sleep_ms(500);
+        // Wait for the next half second on the clock, so the fill's time doesn't slow the count.
+        next = delayed_by_ms(next, 500);
+        sleep_until(next);
     }
 }

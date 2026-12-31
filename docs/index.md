@@ -17,6 +17,38 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-31: The first picture: red, green, blue
+
+The screen is wired and it works, first try. Eight wires on two breadboards (the Pico on one, the screen on the
+other; [the wiring, drawn](https://github.com/mtg101/pi_spi_ram/blob/main/wiring.md)). Power first: with only
+the Pico's USB plugged in the screen lit up bright white, which is the backlight on and the chip not yet told
+anything. Then the program: start the chip, and fill the whole screen red, then green, then blue, a second each.
+All three came out the right colour.
+
+What that settled:
+
+- **The command-or-data wire is low for a command,** as the chip's datasheet says. The shop listing has it
+  backwards.
+- **The colour settings are right for this glass:** 16 bits a dot, red and blue the right way round.
+- **A fill takes 156 ms, measured** by the Pico's own clock (156,033 millionths of a second, the same to within
+  one each time), at a wire speed of 18.75 MHz: we asked for 20 MHz and that's the nearest the Pico can make
+  without going over. So about 6 full screens a second for now.
+- **The sum said 131 ms, and the extra 25 ms has a reason.** 307,200 bytes of 8 bits at 18.75 MHz is 131 ms.
+  But in the setting we used, the Pico's SPI unit pauses for 1.5 clock ticks after every byte, so each byte
+  costs 9.5 ticks, not 8: that sum gives 155.6 ms, which is what we measured. There's another setting the screen
+  should accept that sends bytes back to back. Next step.
+- **You can watch it draw.** Each new colour wipes across the screen as the bytes arrive. Held upright with the
+  pins at the bottom the wipe runs right to left: the code treats the screen as lying on its side (480 across,
+  320 down), so the picture's top edge is that right-hand edge. Not yet known: whether it's also mirrored. A
+  plain colour can't tell us.
+
+The code is small: the chip needs a restart, a "wake up", two settings and a "picture on" before it will show
+anything, then three commands for each picture (which columns, which rows, here come the dots). It cost 2,984
+bytes of RAM, 1,920 of them one row of the screen held ready to send; 510,300 bytes are still free.
+
+Also: the wiring pictures were redrawn. The breadboard is one made for a Pico, with the pin names printed along
+its edges, not numbers, so the pictures now show those names.
+
 ## 2026-12-31: Tests, before there's much to test
 
 Before any screen code: a way to know it works. One command, `python tools/run_tests.py`, now does six things

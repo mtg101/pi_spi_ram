@@ -321,10 +321,34 @@ def render_wide(r, change_lines, colour):
         out.append(paint(f"WARNING: functions of ours in flash, not RAM (missing __not_in_flash_func): {names}", "1;91", colour))
     else:
         out.append(paint("All of our functions run from RAM.", "92", colour))
-    for line in change_lines:
-        # Growth in yellow, shrinking in green.
-        out.append(paint(line, "93", colour) if "change +" in line else paint(line, "92", colour) if "change -" in line else line)
+    out.append("")
+    out.extend(paint_changes(change_lines, colour))
     return "\n".join(out)
+
+
+CHANGE = re.compile(r"^  (.+): ([\d,]+ bytes .+?) -> (.+), (change [+-].+)$")
+
+
+def paint_changes(change_lines, colour):
+    """The changes since the last commit, lined up. Each row's name is in its owner's colour (the
+    table's colours); the change is red when memory use grew and green when it shrank."""
+    rows = [CHANGE.match(line) for line in change_lines]
+    name_w = max((len(m.group(1)) for m in rows if m), default=0)
+    num_w = max((len(g) for m in rows if m for g in m.group(2, 3)), default=0)
+    out = []
+    for line, m in zip(change_lines, rows):
+        if not m:
+            out.append(paint(line, "1", colour))        # the heading, or "no change"
+            continue
+        label, before, after, change = m.groups()
+        owner = label.split(", ", 1)[-1].split(":")[0]
+        grew = "change +" in change
+        if label.endswith("free"):                      # less free memory is the same news as more used
+            grew = not grew
+        out.append("  " + paint(f"{label:<{name_w}}", COLOURS.get(owner, "1"), colour)
+                   + f"  {before:>{num_w}}  ->  {after:>{num_w}}  "
+                   + paint(change, "1;91" if grew else "1;92", colour))
+    return out
 
 
 ROW = re.compile(r"^\s*(.+?)\s+([\d,]+) bytes")

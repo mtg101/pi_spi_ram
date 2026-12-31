@@ -12,7 +12,9 @@ Why a script: the wiring is a short list (WIRES, below), so changing a diagram m
 line, and git shows exactly what changed. Done the way the Catford Coding Club project draws its
 breadboard diagrams.
 
-A breadboard hole is named by its letter (a to j) then its number: "j16".
+The breadboard is the kind made for a Pico: instead of numbers it has the Pico's pin names printed
+along both edges (BOARD_TOP and BOARD_BOTTOM, below). A hole is named by its line (a to j) and the
+name printed at its end: "j at 19". The screen sits on a second breadboard of its own.
 
 The PNG is made by Edge or Chrome in headless mode (no window). Plain Python 3, nothing to install.
 """
@@ -44,6 +46,14 @@ PICO_BOTTOM = ["GP0", "GP1", "GND", "GP2", "GP3", "GP4", "GP5", "GND", "GP6", "G
 PICO_TOP = ["VBUS", "VSYS", "GND", "3V3_EN", "3V3(OUT)", "VREF", "GP28", "GND", "GP27", "GP26",
             "RUN", "GP22", "GND", "GP21", "GP20", "GP19", "GP18", "GND", "GP17", "GP16"]
 
+# What the breadboard has printed along its edges, left to right from the USB end: a short name for
+# each Pico pin, then plain numbers 21 to 30 past the Pico's end. Read from a photo of the real board;
+# the ones in UNREAD were hidden by wires in that photo and are guesses.
+BOARD_TOP = ["5V", "Vs", "G", "3e", "3V", "Vr", "28", "G", "27", "26",
+             "Rn", "22", "G", "21", "20", "19", "18", "G", "17", "16"]
+BOARD_BOTTOM = ["TX", "RX", "G", "2", "3", "4", "5", "G", "6", "7",
+                "8", "9", "G", "10", "11", "12", "13", "G", "14", "15"]
+
 # Each wire: the screen's pin, the Pico pin's number, the wire's colour, what it's for, and its step.
 WIRES = [
     ("VCC", 40, "red", "power for the screen: 5V from the USB cable", 1),
@@ -74,7 +84,7 @@ WIDTH = 900
 COLS = 30
 BB_W = 30 + (COLS - 1) * P + 30
 BB_X = (WIDTH - BB_W) / 2
-BB_Y = 560
+BB_Y = 620
 ROW_Y = {"top-": BB_Y + 40, "top+": BB_Y + 64}
 for i, letter in enumerate("jihgf"):
     ROW_Y[letter] = BB_Y + 120 + i * P
@@ -89,9 +99,17 @@ MM = P / 2.54                                        # picture units in a millim
 SCR_W = 61.74 * MM
 SCR_X = 56
 SCR_TOP = 96
-SCR_BOTTOM = 420
+SCR_BOTTOM = 372
 SCR_PIN_X0 = SCR_X + 104                             # pin 1 (VCC)
 SCR_PIN_Y = SCR_BOTTOM - 24
+
+# The screen's own breadboard: the screen lies on it, pins pushed in, and three holes of each pin's
+# strip show beyond the screen's edge.
+B2_X, B2_Y, B2_W = 20, 250, 860
+B2_ROWS = [SCR_BOTTOM + 24 + i * P for i in range(3)]
+B2_RAIL = B2_ROWS[-1] + 44
+B2_H = B2_RAIL + 26 - B2_Y
+B2_COLS = range(-5, 30)                              # counted from the screen's pin 1
 
 COLOURS = {
     "red": "#d62828", "black": "#222222", "purple": "#8e44ad", "orange": "#f08c00",
@@ -107,6 +125,23 @@ def col_x(col):
 def pico_hole(pin):
     """The breadboard column a Pico pin is in, and whether it's on the top edge."""
     return (pin, False) if pin <= 20 else (41 - pin, True)
+
+
+def board_label(col, top):
+    """What's printed on the breadboard at the end of a column of holes."""
+    if col > 20:
+        return str(col)
+    return (BOARD_TOP if top else BOARD_BOTTOM)[col - 1]
+
+
+def hole_words(pin, bold=("<tspan font-weight='bold'>", "</tspan>")):
+    """A hole in words: "j at 19", or for a G (there are several) "j at G, the 3rd label along"."""
+    col, top = pico_hole(pin)
+    label = board_label(col, top)
+    words = f"{bold[0]}{'j' if top else 'a'} at {label}{bold[1]}"
+    if label == "G":
+        words += f" (label {col} along)"
+    return words
 
 
 def pico_name(pin):
@@ -143,8 +178,31 @@ def draw_breadboard(out, used_top, used_bottom):
             out.append(text(x, ROW_Y[letter] + 5, letter, 13, "#888"))
         for col in range(1, COLS + 1):
             out.append(hole(col_x(col), ROW_Y[letter]))
-    for col in [1] + list(range(5, COLS + 1, 5)):
-        out.append(text(col_x(col), ROW_Y["a"] + 28, col, 12, "#888"))
+    for col in range(1, COLS + 1):
+        used = col in used_bottom
+        out.append(text(col_x(col), ROW_Y["a"] + 28, board_label(col, False), 11, "#222" if used else "#777",
+                        weight="bold" if used else "normal"))
+
+
+def draw_screen_board(out, used):
+    """The second breadboard, drawn before the screen that lies on it. used: screen pins, counted from 0."""
+    out.append(f'<rect x="{B2_X}" y="{B2_Y}" width="{B2_W}" height="{B2_H}" rx="10" fill="#f2f2ee" stroke="#cfcfc8"/>')
+    for k in used:
+        out.append(f'<rect x="{SCR_PIN_X0 + k * P - 10}" y="{SCR_BOTTOM + 6}" width="20" height="{B2_ROWS[-1] - SCR_BOTTOM + 6}" rx="4" fill="#c9ecd0"/>')
+    y = B2_ROWS[0]
+    while y > B2_Y + 20:
+        y -= P
+    while y <= B2_ROWS[-1]:
+        if y > B2_Y + 20:
+            for k in B2_COLS:
+                out.append(hole(SCR_PIN_X0 + k * P, y))
+        y += P
+    out.append(f'<line x1="{B2_X + 24}" y1="{B2_RAIL + 14}" x2="{B2_X + B2_W - 24}" y2="{B2_RAIL + 14}" stroke="#d62828" stroke-width="2"/>')
+    for k in B2_COLS:
+        if (k + 5) % 6:
+            out.append(hole(SCR_PIN_X0 + k * P, B2_RAIL))
+    out.append(text(SCR_X + SCR_W + 16, B2_ROWS[1] + 5, "the screen\u2019s own breadboard", 14, "#444", "start", "bold",
+                    extra=' stroke="#f2f2ee" stroke-width="6" paint-order="stroke"'))
 
 
 def hole(x, y):
@@ -197,7 +255,7 @@ def draw_screen(out):
     # A torn edge along the top, to show the screen carries on.
     points = " ".join(f"{SCR_X - 4 + i * 20},{SCR_TOP - 8 + (10 if i % 2 else 0)}" for i in range(int(SCR_W // 20) + 3))
     out.append(f'<polygon points="{SCR_X - 4},{SCR_TOP - 12} {points} {SCR_X + SCR_W + 24:.0f},{SCR_TOP - 12}" fill="#fff"/>')
-    out.append(text(SCR_X + SCR_W / 2, SCR_TOP + 70, "the screen, face up", 20, "#9aa3b5"))
+    out.append(text(SCR_X + SCR_W / 2, SCR_TOP + 70, "the screen, face up, on its own breadboard", 20, "#9aa3b5"))
     out.append(text(SCR_X + SCR_W / 2, SCR_TOP + 98, "(this is its bottom end: the rest is off the picture)", 13, "#727b8c"))
     for x, y in ((SCR_X + 22, SCR_BOTTOM - 22), (SCR_X + SCR_W - 22, SCR_BOTTOM - 22)):
         out.append(f'<circle cx="{x:.1f}" cy="{y}" r="9" fill="#fff" stroke="#8a0a1f" stroke-width="2"/>')
@@ -220,7 +278,7 @@ def draw_wire(out, x0, y0, x1, y1, colour, faded, glow):
         out.append(f'<path d="{path}" fill="none" stroke="#fff27a" stroke-width="15" stroke-linecap="round" opacity="0.9"/>')
     out.append(f'<path d="{path}" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>')
     out.append(f'<path d="{path}" fill="none" stroke="{COLOURS[colour]}" stroke-width="5" stroke-linecap="round"/>')
-    out.append(f'<rect x="{x0 - 7}" y="{y0 - 4}" width="14" height="20" rx="2" fill="#111"/>')       # the socket on the screen's pin
+    out.append(f'<rect x="{x0 - 7}" y="{y0 - 7}" width="14" height="14" rx="2" fill="#111"/>')       # the plug in the screen's breadboard
     out.append(f'<rect x="{x1 - 7}" y="{y1 - 7}" width="14" height="14" rx="2" fill="#111"/>')       # the plug in the hole
     out.append("</g>")
 
@@ -242,6 +300,7 @@ def build_wiring(step=None):
     out = [text(WIDTH / 2, 48, STEP_TITLES[step], 26, weight="600")]
     shown = [wire for wire in WIRES if step is None or wire[4] <= step]
     used_pins = {wire[1] for wire in shown} | {pin for pin, _ in PROBE}
+    draw_screen_board(out, [SCREEN_PINS.index(wire[0]) for wire in shown])
     draw_screen(out)
     draw_breadboard(out, [pico_hole(wire[1])[0] for wire in shown], [pin for pin, _ in PROBE])
     draw_pico(out, used_pins)
@@ -251,19 +310,29 @@ def build_wiring(step=None):
         out.append(f'<g opacity="0.55"><line x1="{x}" y1="{y}" x2="{x}" y2="{end}" stroke="#111" stroke-width="8" stroke-linecap="round"/>'
                    f'<line x1="{x}" y1="{y}" x2="{x}" y2="{end}" stroke="{COLOURS[colour]}" stroke-width="5" stroke-linecap="round"/>'
                    f'<rect x="{x - 7}" y="{y - 7}" width="14" height="14" rx="2" fill="#111"/></g>')
+    for pin, _ in PROBE:      # the printed names again, on tags over the probe's wires
+        x, y = col_x(pin), ROW_Y["a"] + 28
+        out.append(f'<rect x="{x - 11}" y="{y - 12}" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>')
+        out.append(text(x, y, board_label(pin, False), 11, "#111", weight="bold"))
     out.append(text(col_x(3) + 22, BB_Y + BB_H + 30, "to the debug probe (already wired)", 13, "#555", "start"))
     # Earlier steps' wires first and faded, so the new ones sit on top.
     for wire in sorted(shown, key=lambda w: (step is not None and w[4] == step, WIRES.index(w))):
         name, pin, colour, _, wire_step = wire
         col, _ = pico_hole(pin)
         x0 = SCR_PIN_X0 + SCREEN_PINS.index(name) * P
-        draw_wire(out, x0, SCR_PIN_Y + 4, col_x(col), ROW_Y["j"], colour,
+        draw_wire(out, x0, B2_ROWS[0], col_x(col), ROW_Y["j"], colour,
                   faded=step is not None and wire_step != step, glow=step is not None and wire_step == step)
 
-    # The numbers along the top go on last, with a pale edge, so the wires can't hide them.
-    for col in [1] + list(range(5, COLS + 1, 5)):
-        out.append(text(col_x(col) + (9 if col <= 20 else 0), ROW_Y["j"] - 18, col, 12, "#555", weight="bold",
-                        extra=' stroke="#f2f2ee" stroke-width="4" paint-order="stroke"'))
+    # The names printed along the top go on last, each right above its holes. One with a wire gets a
+    # white tag, so the wire can't hide it.
+    wired_cols = {pico_hole(wire[1])[0] for wire in shown}
+    for col in range(1, COLS + 1):
+        x, y = col_x(col), ROW_Y["j"] - 22
+        if col in wired_cols:
+            out.append(f'<rect x="{x - 11}" y="{y - 12}" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>')
+            out.append(text(x, y, board_label(col, True), 11, "#111", weight="bold"))
+        else:
+            out.append(text(x, y, board_label(col, True), 11, "#777"))
 
     y = BB_Y + BB_H + 96
     out.append(text(64, y, "The wires" if step is None else "The new wires", 20, anchor="start", weight="600"))
@@ -273,16 +342,17 @@ def build_wiring(step=None):
         y += 31
         col, _ = pico_hole(pin)
         swatch(out, y, colour)
-        out.append(text(128, y, f"<tspan font-weight='bold'>Screen {name}</tspan> to hole <tspan font-weight='bold'>j{col}</tspan>"
+        out.append(text(128, y, f"<tspan font-weight='bold'>Screen {name}</tspan> to hole {hole_words(pin)}"
                                 f" (Pico pin {pin}, {pico_name(pin)}): {what}.", 15, anchor="start"))
     y += 40
     notes = [
         ("warn", "Unplug both USB cables before touching a wire."),
-        ("warn", "j1 is 5V. It goes to the screen\u2019s VCC and nowhere else: 5V on a GP pin can break the Pico."),
-        (None, "The screen is drawn face up, pins toward you, so VCC is on the left. Its names are printed on its back:"),
-        (None, "read them before pushing a wire on (the other picture shows the back)."),
-        (None, "Hole j18 is a ground in the middle of the signal wires: skip it. Any colour of wire works."),
-        (None, "Shaded: the holes joined to a pin in use. A wire can go in hole i or j of the same number."),
+        ("warn", "The hole at 5V goes to the screen\u2019s VCC and nowhere else: 5V on a GP pin can break the Pico."),
+        (None, "The names along the breadboard\u2019s edges are the ones printed on it. A number is a GP pin: 19 is GP19."),
+        (None, "At the screen, each wire goes in a hole in line with its pin (shaded). The screen is face up with its pins"),
+        (None, "toward the Pico, so VCC is on the left. Check against the names on its back (the other picture)."),
+        (None, "The G between 18 and 17 is a ground in the middle of the signal wires: skip it. Any colour of wire works."),
+        (None, "Shaded: the holes joined to a pin in use. A wire can go in line i or j of the same column."),
     ]
     for kind, words in notes:
         if kind == "warn":

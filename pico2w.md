@@ -102,7 +102,8 @@ shared ground. "115200 baud" is the speed, 115,200 bits a second; both ends must
 
 ### The screen
 
-Planned, not wired yet: the table and the reasons are in [IDEA.md](IDEA.md), and the screen's own pins in
+Wired and working (31 Dec 2026): the table and the reasons are in [IDEA.md](IDEA.md), the breadboard pictures
+in [wiring.md](wiring.md), and the screen's own pins in
 [screens.md](screens.md).
 
 ## Putting a program on, and seeing its messages

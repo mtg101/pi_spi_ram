@@ -6,22 +6,22 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 ## Questions for Russell
 
-- **How long is the breadboard, and how will the screen join it?** [wiring.md](wiring.md)'s pictures assume the
-  Pico at number 1 with the USB off the end, and wires with sockets pushed onto the screen's pins. The other
-  way (the screen's pins in a longer breadboard) isn't drawn. The answer says whether the pictures need redrawing.
+- **What's printed on the Pico's breadboard where the photo didn't show?** [wiring.md](wiring.md)'s pictures
+  now use the names printed on the real board, but six were hidden by wires and are guesses: on the top edge
+  the four after 3e (drawn as 3V, Vr, 28, G), on the bottom edge 3, 4, 5 and the G after them.
 
 ## Do next, in order
 
-### Now: the first picture
+### Now: full speed
 
-The hello-world is on the board and working, with its messages arriving through the debug probe, and the tests
-are set up: `python tools/run_tests.py` ([tests.md](tests.md); devlog, 31 Dec).
+The screen is wired and fills red, green and blue: 156 ms a fill at 18.75 MHz, measured (devlog, 31 Dec).
 
-1. **First picture.** The pin labels are checked (they match). Wire it on the breadboard as [wiring.md](wiring.md) shows (USB unplugged),
-   and fill the screen red, green, then blue at about 20 MHz. Passes when all three colours are right. If it stays
-   blank, swap the DC level first ([screens.md](screens.md) says why).
-2. **Full speed.** Raise the SPI speed to 62.5 MHz and measure the full-screen fps. Passes when the measured number
-   is in the devlog beside IDEA.md's estimate (about 20-25).
+1. **Full speed.** First get rid of the pause between bytes (the Pico's SPI unit adds 1.5 clock ticks after every
+   byte in the setting we use; the other setting the screen's chip accepts, "mode 3", should send them back to
+   back: untested). Then raise the SPI speed to 62.5 MHz and measure the full-screen fps. Passes when the measured
+   number is in the devlog beside IDEA.md's estimate (about 20-25).
+2. **Which way up?** Draw something that isn't the same both ways round (a marker in one corner) to see whether
+   the picture is mirrored, and settle with Russell which edge the pins are on.
 3. **Read something back from the screen** (Russell, 31 Dec: "it would be interesting to read something back and
    use it"). Check SDO's voltage, wire it to GP4, then in order: read the chip's ID (proves reading works at
    all); ask which line it's painting (command 45h) and see whether the answers sweep through a frame; if they

@@ -33,3 +33,10 @@ void __not_in_flash_func(draw_rect)(const picture_t *picture, int x, int y, int 
         }
     }
 }
+
+void __not_in_flash_func(draw_bytes)(const uint16_t *dots, int count, uint8_t *bytes) {
+    for (int i = 0; i < count; i++) {
+        bytes[2 * i] = (uint8_t)(dots[i] >> 8);
+        bytes[2 * i + 1] = (uint8_t)(dots[i] & 0xFF);
+    }
+}

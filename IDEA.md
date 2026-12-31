@@ -35,9 +35,10 @@ What to build on top (which game or demo) is **not decided yet**. Get the screen
 
 The Pico has its header pins fitted (Russell, 31 Dec 2026). The screen's details as its listing gives them, pin by pin, and the two smaller screens: [screens.md](screens.md).
 
-## Wiring (planned, not tested)
+## Wiring (tested)
 
-The names were checked against the labels printed on the screen, 31 Dec 2026: they match ([screens.md](screens.md)).
+**Tested 31 Dec 2026:** wired as below, the screen fills red, green and blue, each the right colour. The names
+were checked against the labels printed on the screen: they match ([screens.md](screens.md)).
 Pico signals are 3.3V only. The same wiring drawn as it looks on a breadboard, hole by hole: [wiring.md](wiring.md).
 
 | Screen pin | Pico pin | Physical pin |

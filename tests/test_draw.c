@@ -106,6 +106,23 @@ static void test_rect_with_enormous_numbers_is_safe(void) {
     TEST_ASSERT_EQUAL_INT(0, count(0x6666));
 }
 
+static void test_bytes_puts_the_high_half_of_each_dot_first(void) {
+    const uint16_t dots[3] = {0xF800, 0x1234, 0x00FF};
+    uint8_t bytes[8];
+    const uint8_t expected[8] = {0xF8, 0x00, 0x12, 0x34, 0x00, 0xFF, 0xAA, 0xAA};
+    memset(bytes, 0xAA, sizeof bytes);      // the last two are guards: they must be left alone
+    draw_bytes(dots, 3, bytes);
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(expected, bytes, 8);
+}
+
+static void test_bytes_with_no_dots_writes_nothing(void) {
+    const uint16_t dots[1] = {0xFFFF};
+    uint8_t bytes[2] = {0xAA, 0xAA};
+    const uint8_t expected[2] = {0xAA, 0xAA};
+    draw_bytes(dots, 0, bytes);
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(expected, bytes, 2);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_colour_packs_red_green_blue);
@@ -116,5 +133,7 @@ int main(void) {
     RUN_TEST(test_rect_wholly_outside_draws_nothing);
     RUN_TEST(test_rect_with_no_size_or_a_negative_size_draws_nothing);
     RUN_TEST(test_rect_with_enormous_numbers_is_safe);
+    RUN_TEST(test_bytes_puts_the_high_half_of_each_dot_first);
+    RUN_TEST(test_bytes_with_no_dots_writes_nothing);
     return UNITY_END();
 }

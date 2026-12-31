@@ -24,7 +24,7 @@ screen yet, and the demo itself is still to be decided.
 | Part | Details |
 |---|---|
 | Board | Raspberry Pi Pico 2 W (RP2350) |
-| Screen | LAFVIN 4.0" TFT, 480x320, ST7796S chip, 4-wire SPI (pin labels checked against the board; not yet wired) |
+| Screen | LAFVIN 4.0" TFT, 480x320, ST7796S chip, 4-wire SPI (wired and showing colours, 31 Dec 2026) |
 | Maybe later | Two DollaTek 1.8" TFTs, 128x160, ST7735 chip, SPI |
 
 ## Building and running

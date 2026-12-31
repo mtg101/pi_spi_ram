@@ -38,6 +38,7 @@ pico_sdk_init()
 set(OUR_FILES
     src/main.c
     src/draw.c
+    src/screen.c
     )
 
 add_executable(pi_spi_ram ${OUR_FILES})
@@ -56,9 +57,11 @@ pico_enable_stdio_uart(pi_spi_ram 1)
 pico_enable_stdio_usb(pi_spi_ram 1)
 
 # pico_cyw43_arch_none: the wireless chip, only because the onboard LED hangs off it
+# hardware_spi: the Pico's SPI unit, which sends the bytes to the screen
 target_link_libraries(pi_spi_ram
     pico_stdlib
     pico_cyw43_arch_none
+    hardware_spi
     )
 
 # create map/bin/hex/uf2 files

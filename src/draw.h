@@ -31,4 +31,8 @@ void draw_fill(const picture_t *picture, uint16_t colour);
 // Any part that hangs off the edge of the picture is left out, so any numbers are safe.
 void draw_rect(const picture_t *picture, int x, int y, int across, int down, uint16_t colour);
 
+// Turns dots into the bytes the screen wants on the wire: two for each dot, the high half of
+// the colour first. bytes needs room for twice as many bytes as there are dots.
+void draw_bytes(const uint16_t *dots, int count, uint8_t *bytes);
+
 #endif
