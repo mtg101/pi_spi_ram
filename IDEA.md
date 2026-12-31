@@ -57,19 +57,32 @@ Pico signals are 3.3V only. The same wiring drawn as it looks on a breadboard, h
 - **SDO (MISO), the screen talking back, is wanted** (Russell, 31 Dec 2026) for reading things from the chip, starting with which line it is painting. Planned: SDO to GP4 (SPI0 RX, physical pin 6). **Not at the first picture, and not before checking SDO is a 3.3V signal** with the screen powered from 5V (a multimeter on the pin, nothing connected to it).
 - **Colour: 16 bits a dot** (RGB565, 2 bytes), decided 31 Dec 2026. The chip's other choice, 18 bits, costs a third byte for a difference nobody would notice.
 
-## Speed budget (calculated, not measured)
+## Speed budget (the full screen measured, the rest worked out from it)
 
-RGB565 is 2 bytes per dot. One 60 fps frame lasts 16.7 ms.
+RGB565 is 2 bytes per dot, so the full screen is 307,200 bytes. One 60 fps frame lasts 16.7 ms.
 
-| What is sent | Bytes | Time at 62.5 MHz | Best possible fps |
+**Measured on the board, 31 Dec 2026** (the Pico timing a fill of the whole screen with one colour; SPI mode 3):
+
+| Wire speed | Full screen sent in | Full screens a second |
+|---|---|---|
+| 18.75 MHz | 131.5 ms | 7.6 |
+| 25 MHz | 98.7 ms | 10.1 |
+| 37.5 MHz | 65.9 ms | 15.2 |
+| 75 MHz | 33.0 ms | 30.3 |
+
+All four showed clean, solid colours. **75 MHz is the fastest this Pico can make** (its 150 MHz clock divided by
+two), and five times what the chip's datasheet promises, so it is "works on this board with these wires", not a
+guarantee. It has only been tried with plain colours so far: a picture with fine detail is a harder test.
+
+**Worked out from that, at 75 MHz** (not measured):
+
+| What is sent | Bytes | Time | Best possible fps |
 |---|---|---|---|
-| Full screen, 480x320 | 307,200 | 39.3 ms | ~25 |
-| Half the screen | 153,600 | 19.7 ms | ~50 |
-| The most that fits in one 60 fps frame | about 130,000 | 16.7 ms | 60 |
+| Full screen, 480x320 | 307,200 | 33.0 ms (measured) | 30 |
+| Half the screen | 153,600 | 16.5 ms | 60 |
+| The most that fits in one 60 fps frame | about 155,000 | 16.7 ms | 60 |
 
-Expect a bit less in real life: about 20-25 fps for the full screen.
-
-So at 60 fps, about 4 dots in every 10 (roughly 42% of the screen) can change each frame, less a little for the commands that say where each piece goes.
+So at 60 fps, about half the screen's dots can change each frame, less a little for the commands that say where each piece goes.
 
 RAM: one full-screen buffer is 307 KB and fits in the Pico's 520 KB, leaving about 200 KB. Two do not fit.
 
@@ -88,9 +101,10 @@ RAM: one full-screen buffer is 307 KB and fits in the Pico's 520 KB, leaving abo
 
 ## Gotchas
 
-- **SPI speed comes in steps.** At a 150 MHz system clock the choices near the top are 75 or 37.5 MHz. At 125 MHz you can get 62.5 MHz. **The ST7796S datasheet only promises about 15 MHz** (checked 31 Dec 2026: [screens.md](screens.md)); faster is common in practice but has to be found by trying. The sums in the speed budget assume 62.5 MHz, so they are the hopeful case.
+- **SPI speed comes in steps.** At a 150 MHz system clock the choices near the top are 75 or 37.5 MHz. **The ST7796S datasheet only promises about 15 MHz** (checked 31 Dec 2026: [screens.md](screens.md)); 75 MHz works on this board all the same (measured, plain colours only: the speed budget above).
+- **Use SPI mode 3, not the default mode 0.** In mode 0 the Pico's SPI unit pauses 1.5 ticks after every byte (measured: a fill took 156.0 ms at 18.75 MHz, against 131.5 ms in mode 3). The screen reads the data on the same clock edge in both.
 - **Changing the system clock can leave the SPI clock (`clk_peri`) on 48 MHz.** Set `clk_peri` to follow the system clock, then call `spi_init`, and print the speed it returns.
-- **Start slow.** Get a picture at about 20 MHz before going faster. If it glitches, shorten the wires or slow down.
+- **If the picture glitches,** shorten the wires or slow down: 37.5 MHz is the next speed below 75.
 - **Colours wrong?** Check the byte order (the screen wants the high byte first) and the RGB/BGR setting.
 - **The Pico 2 W's onboard LED is on the wireless chip**, not a normal GPIO, so ordinary blink code won't work.
 - **Tearing:** the chip has a sync signal (TE) but this board doesn't bring it out to a pin, so a faint line may appear during fast movement. A possible way round (asking the chip which line it's painting, over the SDO pin) is in [screens.md](screens.md).
@@ -98,8 +112,8 @@ RAM: one full-screen buffer is 307 KB and fits in the Pico's 520 KB, leaving abo
 ## Milestones
 
 1. Build and flash a hello-world that prints over USB serial.
-2. Wire the screen and fill it with red, green, then blue at about 20 MHz.
-3. Raise the SPI speed to 62.5 MHz and measure the full-screen fps.
+2. Wire the screen and fill it with red, green, then blue at about 20 MHz. Done, 31 Dec 2026.
+3. Raise the SPI speed and measure the full-screen fps. Done, 31 Dec 2026: 75 MHz, 30 a second.
 4. Read something back from the screen, then work out how sending only what changed and the chip's scrolling fit together, from the measured numbers.
 5. Bounce a ball around the whole screen, then scroll the whole picture, each with its fps measured.
 6. Decide what to make, and how to control it (buttons are not chosen yet).

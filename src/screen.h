@@ -16,6 +16,11 @@
 // (the nearest it can make that isn't faster).
 uint32_t screen_start(uint32_t speed_hz);
 
+// Changes the clock speed. The answer is the speed the Pico really uses. The Pico makes its
+// SPI clock by dividing its own 150 MHz clock by an even number, so the only speeds on offer
+// near the top are 75, 37.5, 25 and 18.75 MHz.
+uint32_t screen_set_speed(uint32_t speed_hz);
+
 // Fills the whole screen with one colour (16-bit, as draw_colour makes).
 void screen_fill(uint16_t colour);
 

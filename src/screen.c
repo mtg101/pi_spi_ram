@@ -73,6 +73,12 @@ uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz) {
     // The clock and data wires are handed to the Pico's SPI unit, which shifts the bits
     // out by itself, 8 at a time, highest bit first.
     uint32_t real_hz = spi_init(spi0, speed_hz);
+
+    // "Mode 3": the clock wire rests high between bytes, and the screen reads the data wire
+    // each time the clock goes up. The screen reads on the same edge as in the usual setting
+    // (mode 0, clock resting low), but in mode 0 the Pico's SPI unit pauses for one and a half
+    // ticks after every byte; in mode 3 it sends them back to back.
+    spi_set_format(spi0, 8, SPI_CPOL_1, SPI_CPHA_1, SPI_MSB_FIRST);
     gpio_set_function(PIN_SCK, GPIO_FUNC_SPI);
     gpio_set_function(PIN_SDI, GPIO_FUNC_SPI);
 
@@ -99,6 +105,10 @@ uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz) {
     message(CMD_PICTURE_ON, NULL, 0);
     sleep_ms(20);
     return real_hz;
+}
+
+uint32_t __not_in_flash_func(screen_set_speed)(uint32_t speed_hz) {
+    return spi_set_baudrate(spi0, speed_hz);
 }
 
 void __not_in_flash_func(screen_fill)(uint16_t colour) {

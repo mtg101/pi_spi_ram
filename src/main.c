@@ -1,6 +1,7 @@
 // pi_spi_ram: the first picture.
 //
-// Fills the big screen with red, then green, then blue, a second each, over and over.
+// Fills the big screen with red, then green, then blue, a second each, over and over,
+// each round at a different clock speed, to find out how fast this screen will go.
 // Every half second it also prints a counted line and switches the onboard LED over.
 
 #include <stdio.h>
@@ -12,8 +13,11 @@
 #include "draw.h"
 #include "screen.h"
 
-// How fast the screen's clock ticks: a careful speed for the first picture.
-#define SCREEN_SPEED_HZ (20 * 1000 * 1000)
+// The speeds to try for the screen's clock, slowest first: each gets one round of red, green
+// and blue (three seconds), then the next, round and round. They are the four fastest the Pico
+// can make (its 150 MHz clock divided by 8, 6, 4 and 2).
+#define SPEED_COUNT 4
+static const uint32_t speeds_hz[SPEED_COUNT] = {18750000, 25000000, 37500000, 75000000};
 
 // Where the code lives:
 //
@@ -30,7 +34,7 @@ int __not_in_flash_func(main)(void) {
     // so the wireless chip has to be started before the LED can be used.
     bool led_ok = (cyw43_arch_init() == 0);
 
-    uint32_t screen_hz = screen_start(SCREEN_SPEED_HZ);
+    uint32_t screen_hz = screen_start(speeds_hz[0]);
 
     // The three colours, and their names for the printed line.
     const uint16_t colours[3] = {draw_colour(255, 0, 0), draw_colour(0, 255, 0), draw_colour(0, 0, 255)};
@@ -45,6 +49,10 @@ int __not_in_flash_func(main)(void) {
         // A new colour every second line (once a second), timed with the Pico's own clock.
         unsigned which = (count / 2) % 3;
         if (count % 2 == 0) {
+            if (which == 0) {
+                // A new round of colours: move on to the next speed.
+                screen_hz = screen_set_speed(speeds_hz[(count / 6) % SPEED_COUNT]);
+            }
             uint32_t before = time_us_32();
             screen_fill(colours[which]);
             fill_us = time_us_32() - before;

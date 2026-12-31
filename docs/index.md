@@ -17,6 +17,33 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-31: Full speed: 30 whole screens a second
+
+How fast will the wire go? The Pico makes its SPI clock by dividing its own 150 MHz clock by an even number, so
+near the top there are only four speeds to pick from: 18.75, 25, 37.5 and 75 MHz. (The 62.5 MHz in the first
+sums belongs to the older Pico, whose clock is 125 MHz.) Rather than flash four programs, one program tries
+them all: each round of red, green and blue runs at the next speed up, and the Pico times every fill.
+
+| Wire speed | Full screen sent in (measured) | Full screens a second |
+|---|---|---|
+| 18.75 MHz | 131.5 ms | 7.6 |
+| 25 MHz | 98.7 ms | 10.1 |
+| 37.5 MHz | 65.9 ms | 15.2 |
+| 75 MHz | 33.0 ms | 30.3 |
+
+All four gave clean, solid colours on the screen, the wipe visibly quicker at each step. 75 MHz is five times
+what the chip's datasheet promises, down ordinary breadboard wires. The first sums hoped for 20 to 25 full
+screens a second; it's 30, and half the screen's dots can change in a 60-a-second frame.
+
+Two things behind those numbers:
+
+- **The pause between bytes is gone.** The first picture took 156.0 ms a fill at 18.75 MHz because the Pico's
+  SPI unit paused after every byte. One setting changed ("mode 3": the clock wire rests high, not low; the
+  screen reads the data on the same edge either way) and the same fill takes 131.5 ms. The times now match the
+  plain sum, 8 ticks a byte, to within half a millisecond.
+- **Plain colours are an easy test.** Every dot is the same, so some kinds of mistake can't show. A real
+  picture with fine detail, sent at 75 MHz, is next.
+
 ## 2026-12-31: The first picture: red, green, blue
 
 The screen is wired and it works, first try. Eight wires on two breadboards (the Pico on one, the screen on the

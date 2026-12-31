@@ -73,14 +73,15 @@ chip's facts; whether this board behaves the same is still to be tested.
 | DC pin | Low for a command, high for data | 92 |
 | How often it repaints the glass | 60 times a second by default; adjustable (command B1h) | 50, 213 |
 
-**The speed limit matters.** The plan's 62.5 MHz is four times the datasheet's 15 MHz. People do run this chip
-far above the datasheet figure (from memory, not checked), but it isn't promised. At 15 MHz the sums are: the
-whole screen about 6 times a second, or about 1 dot in 10 at 60 fps. Only measuring on this board will say.
+**The speed limit, and what this board really does.** The datasheet promises 15 MHz. **Measured 31 Dec 2026:
+this board shows clean plain colours at 75 MHz,** five times that and the fastest the Pico can make: the whole
+screen sent in 33.0 ms, 30 times a second ([IDEA.md](IDEA.md) has the table). That is "works here, with these
+wires", not a promise, and a picture with fine detail hasn't been tried yet.
 
 **Where the limit comes from:**
 
 - **Not SPI itself:** SPI is just a clock wire and a data wire, with no speed of its own. The Pico can tick it at
-  62.5 MHz or more.
+  up to 75 MHz.
 - **The chip's promise:** its input needs each bit held steady for a while, and Sitronix only guarantees 66 ns a
   tick. A hint that there's room: the same table asks for the clock to be high for only 15 ns and low for only
   15 ns, which is a 30 ns tick, about 33 MHz.

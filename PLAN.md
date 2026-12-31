@@ -12,28 +12,27 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 ## Do next, in order
 
-### Now: full speed
+### Now: a real picture
 
-The screen is wired and fills red, green and blue: 156 ms a fill at 18.75 MHz, measured (devlog, 31 Dec).
+The screen is wired and fills with plain colours at 75 MHz, the Pico's fastest: the whole screen in 33.0 ms,
+30 times a second, measured (devlog, 31 Dec).
 
-1. **Full speed.** First get rid of the pause between bytes (the Pico's SPI unit adds 1.5 clock ticks after every
-   byte in the setting we use; the other setting the screen's chip accepts, "mode 3", should send them back to
-   back: untested). Then raise the SPI speed to 62.5 MHz and measure the full-screen fps. Passes when the measured
-   number is in the devlog beside IDEA.md's estimate (about 20-25).
-2. **Which way up?** Draw something that isn't the same both ways round (a marker in one corner) to see whether
-   the picture is mirrored, and settle with Russell which edge the pins are on.
-3. **Read something back from the screen** (Russell, 31 Dec: "it would be interesting to read something back and
+1. **A real picture, and which way up?** Hold a whole 480x320 picture in RAM and send it: the test pictures
+   (colour bars, ramps, rectangles) and a marker in one corner. Shows whether 75 MHz is still clean with fine
+   detail (plain colours are an easy test), whether the picture is mirrored, and lets Russell settle which
+   edge the pins are on. Passes when the devlog says what was seen at 75 MHz and which way up we chose.
+2. **Read something back from the screen** (Russell, 31 Dec: "it would be interesting to read something back and
    use it"). Check SDO's voltage, wire it to GP4, then in order: read the chip's ID (proves reading works at
    all); ask which line it's painting (command 45h) and see whether the answers sweep through a frame; if they
    do, try timing the sending by it to stop tearing. Passes when the devlog says what this board answers, with
    the numbers. It may answer nothing: that's a result too.
-4. **Work out how sending only what changed and the chip's scrolling fit together,** from the measured numbers:
+3. **Work out how sending only what changed and the chip's scrolling fit together,** from the measured numbers:
    how many dots can change in a frame at the speed found, and whether both can be used at once (the timings
    are the hard part). Both are wanted whatever the speed ([IDEA.md](IDEA.md)). Passes when IDEA.md says how
    a frame is built and sent, and what the fps target is.
-5. **A bouncing ball, anywhere on the whole screen,** then **the whole picture scrolling.** Each passes when its
+4. **A bouncing ball, anywhere on the whole screen,** then **the whole picture scrolling.** Each passes when its
    fps is measured and in the devlog; the target comes from the step before.
-6. **Decide what to make,** and how to control it (no buttons chosen yet).
+5. **Decide what to make,** and how to control it (no buttons chosen yet).
 
 ## Later
 
