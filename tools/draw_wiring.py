@@ -7,6 +7,7 @@
     wiring           the Pico 2 W on a breadboard and the eight wires to the screen
     wiring_step1     the same, built in steps: the three power wires
     wiring_step2     then the five signal wires
+    wiring_step3     then the one wire for reading back from the screen
 
 Why a script: the wiring is a short list (WIRES, below), so changing a diagram means changing a
 line, and git shows exactly what changed. Done the way the Catford Coding Club project draws its
@@ -36,7 +37,7 @@ OUT = ROOT / "diagrams"
 # The screen's 14 pins, in order from the corner, as printed on its back.
 SCREEN_PINS = ["VCC", "GND", "CS", "RESET", "DC/RS", "SDI(MOSI)", "SCK", "LED",
                "SDO(MISO)", "T_CLK", "T_CS", "T_DIN", "T_DO", "T_IRQ"]
-LATER = {"SDO(MISO)"}                                   # wired later, not for the first picture
+LATER = set()                                           # pins to be wired later (none now)
 SD_HOLES = ["SD_CS", "SD_MOSI", "SD_MISO", "SD_SCK"]
 
 # The Pico 2 W's pins. With the USB socket on the left: pins 1 to 20 along the bottom edge,
@@ -64,6 +65,7 @@ WIRES = [
     ("DC/RS", 21, "green", "says whether a byte is a command or picture data", 2),
     ("SDI(MOSI)", 25, "blue", "the data, Pico to screen", 2),
     ("SCK", 24, "yellow", "the clock that times each bit", 2),
+    ("SDO(MISO)", 6, "grey", "the screen\u2019s answers, screen to Pico", 3),
 ]
 
 # The debug probe's message wires, already in place (pico2w.md): Pico pin, colour.
@@ -73,6 +75,7 @@ STEP_TITLES = {
     None: "The big screen on a breadboard",
     1: "Step 1: the three power wires",
     2: "Step 2: the five signal wires",
+    3: "Step 3: the wire for reading back",
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -113,7 +116,7 @@ B2_COLS = range(-5, 30)                              # counted from the screen's
 
 COLOURS = {
     "red": "#d62828", "black": "#222222", "purple": "#8e44ad", "orange": "#f08c00",
-    "brown": "#7a4a21", "green": "#2e9e44", "blue": "#2a6fdb", "yellow": "#f2c200",
+    "brown": "#7a4a21", "green": "#2e9e44", "blue": "#2a6fdb", "yellow": "#f2c200", "grey": "#b8bec6",
 }
 FONT = "font-family:'Segoe UI',Arial,sans-serif"
 
@@ -302,7 +305,9 @@ def build_wiring(step=None):
     used_pins = {wire[1] for wire in shown} | {pin for pin, _ in PROBE}
     draw_screen_board(out, [SCREEN_PINS.index(wire[0]) for wire in shown])
     draw_screen(out)
-    draw_breadboard(out, [pico_hole(wire[1])[0] for wire in shown], [pin for pin, _ in PROBE])
+    top_cols = [pico_hole(wire[1])[0] for wire in shown if wire[1] > 20]
+    bottom_cols = [wire[1] for wire in shown if wire[1] <= 20]
+    draw_breadboard(out, top_cols, bottom_cols + [pin for pin, _ in PROBE])
     draw_pico(out, used_pins)
     # The probe's wires leave off the bottom of the picture.
     for pin, colour in PROBE:
@@ -310,22 +315,23 @@ def build_wiring(step=None):
         out.append(f'<g opacity="0.55"><line x1="{x}" y1="{y}" x2="{x}" y2="{end}" stroke="#111" stroke-width="8" stroke-linecap="round"/>'
                    f'<line x1="{x}" y1="{y}" x2="{x}" y2="{end}" stroke="{COLOURS[colour]}" stroke-width="5" stroke-linecap="round"/>'
                    f'<rect x="{x - 7}" y="{y - 7}" width="14" height="14" rx="2" fill="#111"/></g>')
-    for pin, _ in PROBE:      # the printed names again, on tags over the probe's wires
-        x, y = col_x(pin), ROW_Y["a"] + 28
-        out.append(f'<rect x="{x - 11}" y="{y - 12}" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>')
-        out.append(text(x, y, board_label(pin, False), 11, "#111", weight="bold"))
     out.append(text(col_x(3) + 22, BB_Y + BB_H + 30, "to the debug probe (already wired)", 13, "#555", "start"))
     # Earlier steps' wires first and faded, so the new ones sit on top.
     for wire in sorted(shown, key=lambda w: (step is not None and w[4] == step, WIRES.index(w))):
         name, pin, colour, _, wire_step = wire
         col, _ = pico_hole(pin)
         x0 = SCR_PIN_X0 + SCREEN_PINS.index(name) * P
-        draw_wire(out, x0, B2_ROWS[0], col_x(col), ROW_Y["j"], colour,
+        draw_wire(out, x0, B2_ROWS[0], col_x(col), ROW_Y["j"] if pin > 20 else ROW_Y["a"], colour,
                   faded=step is not None and wire_step != step, glow=step is not None and wire_step == step)
 
     # The names printed along the top go on last, each right above its holes. One with a wire gets a
     # white tag, so the wire can't hide it.
-    wired_cols = {pico_hole(wire[1])[0] for wire in shown}
+    # The names printed along the bottom again, on tags, for the columns with a wire.
+    for pin in bottom_cols + [pin for pin, _ in PROBE]:
+        x, y = col_x(pin), ROW_Y["a"] + 28
+        out.append(f'<rect x="{x - 11}" y="{y - 12}" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>')
+        out.append(text(x, y, board_label(pin, False), 11, "#111", weight="bold"))
+    wired_cols = set(top_cols)
     for col in range(1, COLS + 1):
         x, y = col_x(col), ROW_Y["j"] - 22
         if col in wired_cols:
@@ -405,8 +411,7 @@ def build_screen_pins():
         out.append(text(x + 4, by + board_h - 28, name, 11, "#fff", "start", rotate=-90))
 
     y = by + board_h + 50
-    for colour, words in (("#1d7a35", "Pins 1 to 8: wired for the first picture."),
-                          ("#c46a00", "Pin 9, SDO(MISO): the screen talking back. Wired later, once its voltage is checked."),
+    for colour, words in (("#1d7a35", "Pins 1 to 9: wired. Pin 9, SDO(MISO), is the screen talking back to the Pico."),
                           ("#8a8a8a", "Pins 10 to 14, the T_ pins: the touch layer. Not used.")):
         out.append(f'<circle cx="88" cy="{y - 5:.1f}" r="9" fill="{colour}"/>')
         out.append(text(110, y, words, 15, anchor="start"))
@@ -424,6 +429,7 @@ DIAGRAMS = {
     "wiring": lambda: build_wiring(None),
     "wiring_step1": lambda: build_wiring(1),
     "wiring_step2": lambda: build_wiring(2),
+    "wiring_step3": lambda: build_wiring(3),
 }
 
 

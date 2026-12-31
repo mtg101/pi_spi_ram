@@ -51,10 +51,12 @@ Pico signals are 3.3V only. The same wiring drawn as it looks on a breadboard, h
 | SDI (MOSI) | GP19 (SPI0 TX) | 25 |
 | SCK | GP18 (SPI0 SCK) | 24 |
 | LED (backlight) | 3V3(OUT) | 36 |
+| SDO (MISO) | GP4 (SPI0 RX) | 6 |
 
 - VCC uses VBUS because the Pico has only one 3V3(OUT) pin, and the backlight uses it.
 - Leave all the T_ (touch) pins unconnected. Never connect a 5V signal to a Pico GPIO.
-- **SDO (MISO), the screen talking back, is wanted** (Russell, 31 Dec 2026) for reading things from the chip, starting with which line it is painting. Planned: SDO to GP4 (SPI0 RX, physical pin 6). **Not at the first picture, and not before checking SDO is a 3.3V signal** with the screen powered from 5V (a multimeter on the pin, nothing connected to it).
+- **SDO (MISO), the screen talking back, is wired to GP4 and works** (31 Dec 2026): the chip gives its name, and says which line it is painting. Its voltage was checked first (3.3V signals). What it answers, and the quirks: [screens.md](screens.md).
+- **The screen is used upright:** 320 across, 480 down (Russell, 31 Dec 2026: "portrait mode is fine"). Then the picture's rows are the lines the glass is painted by, which is what tear-free sending needs.
 - **Colour: 16 bits a dot** (RGB565, 2 bytes), decided 31 Dec 2026. The chip's other choice, 18 bits, costs a third byte for a difference nobody would notice.
 
 ## Speed budget (the full screen measured, the rest worked out from it)
@@ -91,6 +93,16 @@ simplest code (the Pico waits while each one goes).
 
 Those count drawing and sending time only. Printing the half-second status line costs about 3% more (22.4 and
 21.1 by counting pictures against the clock).
+
+**Better than the base, measured the same day:**
+
+| Way | Each picture | Frames a second | Tears? |
+|---|---|---|---|
+| The picture kept in RAM in the wire's byte order, sent flat out | 32.8 ms | 30.3 | Yes |
+| The same, each send started in step with the glass's repaint | 32.8 ms, then a wait | 28.9 (half the glass's 57.74) | **No** |
+
+In step needs the screen upright (320 across, 480 down), so the picture's rows are the lines the glass is
+painted by, and leaves under 2 ms between pictures for drawing. How: [screens.md](screens.md).
 
 **Worked out from the fill, at 75 MHz** (not measured):
 

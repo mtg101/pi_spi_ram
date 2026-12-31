@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1710" viewBox="0 0 900 1710">
-<rect width="900" height="1710" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1741" viewBox="0 0 900 1741">
+<rect width="900" height="1741" fill="#fff"/>
 <text x="450.0" y="48.0" font-size="26" fill="#222" text-anchor="middle" font-weight="600" style="font-family:'Segoe UI',Arial,sans-serif">The big screen on a breadboard</text>
 <rect x="20" y="250" width="860" height="264" rx="10" fill="#f2f2ee" stroke="#cfcfc8"/>
 <rect x="150" y="378" width="20" height="78" rx="4" fill="#c9ecd0"/>
@@ -10,6 +10,7 @@
 <rect x="246" y="378" width="20" height="78" rx="4" fill="#c9ecd0"/>
 <rect x="270" y="378" width="20" height="78" rx="4" fill="#c9ecd0"/>
 <rect x="294" y="378" width="20" height="78" rx="4" fill="#c9ecd0"/>
+<rect x="342" y="378" width="20" height="78" rx="4" fill="#c9ecd0"/>
 <rect x="36" y="272" width="8" height="8" fill="#555"/>
 <rect x="60" y="272" width="8" height="8" fill="#555"/>
 <rect x="84" y="272" width="8" height="8" fill="#555"/>
@@ -345,7 +346,7 @@
 <rect x="322" y="342" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
 <text x="332.0" y="336.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 332.0 336.0)">LED</text>
 <rect x="346" y="342" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
-<text x="356.0" y="336.0" font-size="10" fill="#f0a3b0" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 356.0 336.0)">SDO(MISO)</text>
+<text x="356.0" y="336.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 356.0 336.0)">SDO(MISO)</text>
 <rect x="370" y="342" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
 <text x="380.0" y="336.0" font-size="10" fill="#f0a3b0" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 380.0 336.0)">T_CLK</text>
 <rect x="394" y="342" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
@@ -480,6 +481,7 @@
 <rect x="548.0" y="728" width="20" height="120" rx="4" fill="#c9ecd0"/>
 <rect x="452.0" y="728" width="20" height="120" rx="4" fill="#c9ecd0"/>
 <rect x="476.0" y="728" width="20" height="120" rx="4" fill="#c9ecd0"/>
+<rect x="212.0" y="896" width="20" height="120" rx="4" fill="#c9ecd0"/>
 <rect x="92.0" y="896" width="20" height="120" rx="4" fill="#c9ecd0"/>
 <rect x="116.0" y="896" width="20" height="120" rx="4" fill="#c9ecd0"/>
 <rect x="140.0" y="896" width="20" height="120" rx="4" fill="#c9ecd0"/>
@@ -808,7 +810,7 @@
 <text x="150.0" y="1032.0" font-size="11" fill="#222" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">G</text>
 <text x="174.0" y="1032.0" font-size="11" fill="#777" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">2</text>
 <text x="198.0" y="1032.0" font-size="11" fill="#777" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">3</text>
-<text x="222.0" y="1032.0" font-size="11" fill="#777" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">4</text>
+<text x="222.0" y="1032.0" font-size="11" fill="#222" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">4</text>
 <text x="246.0" y="1032.0" font-size="11" fill="#777" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">5</text>
 <text x="270.0" y="1032.0" font-size="11" fill="#777" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">G</text>
 <text x="294.0" y="1032.0" font-size="11" fill="#777" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">6</text>
@@ -869,7 +871,7 @@
 <circle cx="198.0" cy="788" r="6" fill="#d4af37" stroke="#7d6a1c"/>
 <text x="202.0" y="800.0" font-size="10.5" fill="#ffe45c" text-anchor="end" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 202.0 800.0)">3V3(OUT)</text>
 <circle cx="222.0" cy="956" r="6" fill="#d4af37" stroke="#7d6a1c"/>
-<text x="226.0" y="944.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 226.0 944.0)">GP4</text>
+<text x="226.0" y="944.0" font-size="10.5" fill="#ffe45c" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 226.0 944.0)">GP4</text>
 <circle cx="222.0" cy="788" r="6" fill="#d4af37" stroke="#7d6a1c"/>
 <text x="226.0" y="800.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 226.0 800.0)">VREF</text>
 <circle cx="246.0" cy="956" r="6" fill="#d4af37" stroke="#7d6a1c"/>
@@ -939,12 +941,6 @@
 <g opacity="0.55"><line x1="102.0" y1="1004" x2="102.0" y2="1148" stroke="#111" stroke-width="8" stroke-linecap="round"/><line x1="102.0" y1="1004" x2="102.0" y2="1148" stroke="#f2c200" stroke-width="5" stroke-linecap="round"/><rect x="95.0" y="997" width="14" height="14" rx="2" fill="#111"/></g>
 <g opacity="0.55"><line x1="126.0" y1="1004" x2="126.0" y2="1148" stroke="#111" stroke-width="8" stroke-linecap="round"/><line x1="126.0" y1="1004" x2="126.0" y2="1148" stroke="#f08c00" stroke-width="5" stroke-linecap="round"/><rect x="119.0" y="997" width="14" height="14" rx="2" fill="#111"/></g>
 <g opacity="0.55"><line x1="150.0" y1="1004" x2="150.0" y2="1148" stroke="#111" stroke-width="8" stroke-linecap="round"/><line x1="150.0" y1="1004" x2="150.0" y2="1148" stroke="#222222" stroke-width="5" stroke-linecap="round"/><rect x="143.0" y="997" width="14" height="14" rx="2" fill="#111"/></g>
-<rect x="91.0" y="1020" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>
-<text x="102.0" y="1032.0" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">TX</text>
-<rect x="115.0" y="1020" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>
-<text x="126.0" y="1032.0" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">RX</text>
-<rect x="139.0" y="1020" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>
-<text x="150.0" y="1032.0" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">G</text>
 <text x="172.0" y="1144.0" font-size="13" fill="#555" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">to the debug probe (already wired)</text>
 <g>
 <path d="M160.0,396.0 C160.0,476.0 102.0,630.0 102.0,740.0" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
@@ -994,6 +990,20 @@
 <rect x="297" y="389" width="14" height="14" rx="2" fill="#111"/>
 <rect x="479.0" y="733" width="14" height="14" rx="2" fill="#111"/>
 </g>
+<g>
+<path d="M352.0,396.0 C352.0,476.0 222.0,894.0 222.0,1004.0" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+<path d="M352.0,396.0 C352.0,476.0 222.0,894.0 222.0,1004.0" fill="none" stroke="#b8bec6" stroke-width="5" stroke-linecap="round"/>
+<rect x="345" y="389" width="14" height="14" rx="2" fill="#111"/>
+<rect x="215.0" y="997" width="14" height="14" rx="2" fill="#111"/>
+</g>
+<rect x="211.0" y="1020" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="222.0" y="1032.0" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">4</text>
+<rect x="91.0" y="1020" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="102.0" y="1032.0" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">TX</text>
+<rect x="115.0" y="1020" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="126.0" y="1032.0" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">RX</text>
+<rect x="139.0" y="1020" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>
+<text x="150.0" y="1032.0" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">G</text>
 <rect x="91.0" y="706" width="22" height="16" rx="4" fill="#fff" stroke="#333" stroke-width="1.2"/>
 <text x="102.0" y="718.0" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">5V</text>
 <text x="126.0" y="718.0" font-size="11" fill="#777" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">Vs</text>
@@ -1057,15 +1067,18 @@
 <line x1="74" y1="1453" x2="112" y2="1453" stroke="#111" stroke-width="9" stroke-linecap="round"/>
 <line x1="74" y1="1453" x2="112" y2="1453" stroke="#f2c200" stroke-width="6" stroke-linecap="round"/>
 <text x="128.0" y="1458.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif"><tspan font-weight='bold'>Screen SCK</tspan> to hole <tspan font-weight='bold'>j at 18</tspan> (Pico pin 24, GP18): the clock that times each bit.</text>
-<polygon points="74,1500 112,1500 93,1472" fill="#ffd400" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
-<text x="93.0" y="1495.0" font-size="16" fill="#222" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">!</text>
-<text x="128.0" y="1494.0" font-size="15" fill="#b00020" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">Unplug both USB cables before touching a wire.</text>
-<polygon points="74,1538 112,1538 93,1510" fill="#ffd400" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
-<text x="93.0" y="1533.0" font-size="16" fill="#222" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">!</text>
-<text x="128.0" y="1532.0" font-size="15" fill="#b00020" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">The hole at 5V goes to the screen’s VCC and nowhere else: 5V on a GP pin can break the Pico.</text>
-<text x="64.0" y="1574.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">The names along the breadboard’s edges are the ones printed on it. A number is a GP pin: 19 is GP19.</text>
-<text x="64.0" y="1598.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">At the screen, each wire goes in a hole in line with its pin (shaded). The screen is face up with its pins</text>
-<text x="64.0" y="1622.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">toward the Pico, so VCC is on the left. Check against the names on its back (the other picture).</text>
-<text x="64.0" y="1646.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">The G between 18 and 17 is a ground in the middle of the signal wires: skip it. Any colour of wire works.</text>
-<text x="64.0" y="1670.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">Shaded: the holes joined to a pin in use. A wire can go in line i or j of the same column.</text>
+<line x1="74" y1="1484" x2="112" y2="1484" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+<line x1="74" y1="1484" x2="112" y2="1484" stroke="#b8bec6" stroke-width="6" stroke-linecap="round"/>
+<text x="128.0" y="1489.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif"><tspan font-weight='bold'>Screen SDO(MISO)</tspan> to hole <tspan font-weight='bold'>a at 4</tspan> (Pico pin 6, GP4): the screen’s answers, screen to Pico.</text>
+<polygon points="74,1531 112,1531 93,1503" fill="#ffd400" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="93.0" y="1526.0" font-size="16" fill="#222" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">!</text>
+<text x="128.0" y="1525.0" font-size="15" fill="#b00020" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">Unplug both USB cables before touching a wire.</text>
+<polygon points="74,1569 112,1569 93,1541" fill="#ffd400" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="93.0" y="1564.0" font-size="16" fill="#222" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">!</text>
+<text x="128.0" y="1563.0" font-size="15" fill="#b00020" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">The hole at 5V goes to the screen’s VCC and nowhere else: 5V on a GP pin can break the Pico.</text>
+<text x="64.0" y="1605.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">The names along the breadboard’s edges are the ones printed on it. A number is a GP pin: 19 is GP19.</text>
+<text x="64.0" y="1629.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">At the screen, each wire goes in a hole in line with its pin (shaded). The screen is face up with its pins</text>
+<text x="64.0" y="1653.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">toward the Pico, so VCC is on the left. Check against the names on its back (the other picture).</text>
+<text x="64.0" y="1677.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">The G between 18 and 17 is a ground in the middle of the signal wires: skip it. Any colour of wire works.</text>
+<text x="64.0" y="1701.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">Shaded: the holes joined to a pin in use. A wire can go in line i or j of the same column.</text>
 </svg>

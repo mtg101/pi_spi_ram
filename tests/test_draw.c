@@ -124,6 +124,21 @@ static void test_bytes_with_no_dots_writes_nothing(void) {
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected, bytes, 2);
 }
 
+static void test_wire_colour_changes_the_two_bytes_over(void) {
+    TEST_ASSERT_EQUAL_HEX16(0x00F8, draw_wire_colour(0xF800));
+    TEST_ASSERT_EQUAL_HEX16(0x3412, draw_wire_colour(0x1234));
+    TEST_ASSERT_EQUAL_HEX16(0xFFFF, draw_wire_colour(0xFFFF));
+    TEST_ASSERT_EQUAL_HEX16(0x1234, draw_wire_colour(draw_wire_colour(0x1234)));    // twice is back where it began
+}
+
+static void test_wire_colour_dots_are_already_the_bytes_draw_bytes_would_make(void) {
+    const uint16_t plain[2] = {0xF800, 0x1234};
+    const uint16_t ready[2] = {draw_wire_colour(0xF800), draw_wire_colour(0x1234)};
+    uint8_t bytes[4];
+    draw_bytes(plain, 2, bytes);
+    TEST_ASSERT_EQUAL_MEMORY(bytes, ready, 4);      // true on a low-byte-first computer: the PC and the Pico both are
+}
+
 // The test pictures are checked whole by the picture tests; these check a few telling dots.
 #define BIG_ACROSS 480
 #define BIG_DOWN 320
@@ -181,6 +196,8 @@ int main(void) {
     RUN_TEST(test_rect_with_enormous_numbers_is_safe);
     RUN_TEST(test_bytes_puts_the_high_half_of_each_dot_first);
     RUN_TEST(test_bytes_with_no_dots_writes_nothing);
+    RUN_TEST(test_wire_colour_changes_the_two_bytes_over);
+    RUN_TEST(test_wire_colour_dots_are_already_the_bytes_draw_bytes_would_make);
     RUN_TEST(test_colour_bars_start_white_and_end_black);
     RUN_TEST(test_ramps_go_from_black_to_full_colour);
     RUN_TEST(test_which_way_is_different_in_every_corner_and_not_the_same_mirrored);

@@ -3,21 +3,22 @@ Made by tools/mem_report.py from the build's map file. Don't edit by hand.
 Every size is given in bytes and in KiB (1 KiB = 1,024 bytes).
 
 RAM: the main block is 524,288 bytes (512.0 KiB)
-  RAM, ours: code                                       1,984 bytes      1.9 KiB
-  RAM, ours: variables                                308,160 bytes    300.9 KiB
-  RAM, Pico SDK: code                                   1,172 bytes      1.1 KiB
+  RAM, ours: code                                       2,932 bytes      2.9 KiB
+  RAM, ours: variables                                307,228 bytes    300.0 KiB
+  RAM, Pico SDK: code                                   1,316 bytes      1.3 KiB
   RAM, Pico SDK: variables                              1,023 bytes      1.0 KiB
   RAM, USB serial (in the SDK): code                    2,820 bytes      2.8 KiB
   RAM, USB serial (in the SDK): variables               1,890 bytes      1.8 KiB
   RAM, wireless chip's driver: variables                2,414 bytes      2.4 KiB
   RAM, C library: code                                  1,548 bytes      1.5 KiB
-  RAM, RAM-to-flash stepping stones: code                 112 bytes      0.1 KiB
-  RAM, padding between pieces                              25 bytes      0.0 KiB
-RAM used                                              321,148 bytes    313.6 KiB
-RAM free                                              203,140 bytes    198.4 KiB
+  RAM, RAM-to-flash stepping stones: code                 144 bytes      0.1 KiB
+  RAM, padding between pieces                              29 bytes      0.0 KiB
+RAM used                                              321,344 bytes    313.8 KiB
+RAM free                                              202,944 bytes    198.2 KiB
 
 Our own big things in RAM (1,024 bytes (1.0 KiB) or more), counted in the lines above
   big: picture_dots                                   307,200 bytes    300.0 KiB
+  big: main                                             1,620 bytes      1.6 KiB
 
 Stacks: outside the main block, in two side blocks of 4,096 bytes (4.0 KiB) each
   stack, first core                                     2,048 bytes      2.0 KiB
@@ -25,8 +26,8 @@ Stacks: outside the main block, in two side blocks of 4,096 bytes (4.0 KiB) each
 
 Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
   flash, ours: constants                                   12 bytes      0.0 KiB
-  flash, everyone's: text strings                       1,560 bytes      1.5 KiB
-  flash, Pico SDK: code                                18,618 bytes     18.2 KiB
+  flash, everyone's: text strings                       1,584 bytes      1.5 KiB
+  flash, Pico SDK: code                                19,018 bytes     18.6 KiB
   flash, Pico SDK: constants                              501 bytes      0.5 KiB
   flash, Pico SDK: other                                  168 bytes      0.2 KiB
   flash, USB serial (in the SDK): code                  8,412 bytes      8.2 KiB
@@ -38,6 +39,6 @@ Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
   flash, C library: code                                  208 bytes      0.2 KiB
   flash, C library: other                                   8 bytes      0.0 KiB
   flash, RAM-to-flash stepping stones: code               144 bytes      0.1 KiB
-flash used (with the copy of what loads into RAM)     276,200 bytes    269.7 KiB
+flash used (with the copy of what loads into RAM)     277,752 bytes    271.2 KiB
 
 All of our functions run from RAM.

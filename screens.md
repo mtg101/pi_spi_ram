@@ -31,7 +31,7 @@ Pin 1 (VCC) is at the end marked on the board; the labels are printed on the bac
 | 6 | SDI(MOSI) | Data into the screen | Yes |
 | 7 | SCK | Clock | Yes |
 | 8 | LED | Backlight: high is lit; connect to 3.3V for always on | Yes |
-| 9 | SDO(MISO) | Data out of the screen; not needed if nothing is read back | No |
+| 9 | SDO(MISO) | Data out of the screen: its answers when asked something | Yes |
 | 10 | T_CLK | Touch clock | No |
 | 11 | T_CS | Touch chip select, low to enable | No |
 | 12 | T_DIN | Touch data in | No |
@@ -131,7 +131,39 @@ when the screen lies on its side **with the pins on the right.**
   the glass (commands 35h, 34h, 44h). **This board doesn't bring the TE signal out to a pin,** so it can't be
   used as an interrupt.
 - **A way round it:** the chip can be asked which line it's painting right now (command 45h, "get scanline").
-  That needs the SDO pin wired (one more wire) and a slow read. Whether this board answers it is to be tested.
+  That needs the SDO pin wired (one more wire) and a slow read.
+
+### What the screen says when asked (measured 31 Dec 2026)
+
+SDO wired to GP4, read at 3.9 MHz (the datasheet promises answers up to 6.7 MHz).
+
+| Question | Answer | Meaning |
+|---|---|---|
+| D3h, who are you? | 7796 | An ST7796, as the listing says |
+| 0Ch, colour depth? | 55 | The 16 bits a dot we set, read back |
+| 0Ah, power mode? | 9C | Awake, picture on |
+| 04h, the older "who are you?" | FF FF FF | Never filled in at the factory |
+| 45h, which line are you painting? | 0 to 483, sweeping | **It works on this board** |
+
+Three things the datasheet doesn't make plain:
+
+- **An answer longer than one byte arrives one clock tick late:** the chip sends one empty tick first, so the
+  bits have to be shifted along by one.
+- **After a long answer the chip mis-hears what comes next.** For a thousandth of a second or two after
+  answering D3h or 45h, the next thing said to it goes wrong: a question gets the answer 0, and a picture sent
+  then put the chip to sleep (white screen; its power mode read 0C, not 9C). A thousandth of a second was too
+  short a wait, two was enough; the code waits two and a half. Why isn't known.
+- **The glass is painted in 484 steps:** lines 0 to 479, then 4 more as a short rest, starting at the end away
+  from the pins.
+- **It repaints 57.74 times a second** (measured over a third of a second), not the datasheet's default 60.
+
+**Sending in step with the repaint stops tearing** (seen 31 Dec 2026). With the screen upright, the picture's
+rows are the lines the glass is painted by. Start each send when the painting is just past the top (line 8) and
+the painting stays ahead all the way down; its next lap doesn't catch up, because a whole picture takes 32.8 ms
+to send and two repaints take 34.6 ms. One picture for every two repaints: 28.9 a second, with no tear.
+
+SDO's voltage was checked before wiring: T_IRQ, which rests at the board's own "high", read 3.3V; SDO itself
+about 1V, drifting, as the chip lets go of it when not answering.
 - Without either, the Pico can still keep the chip's repaint rate and its own sending in a known relation, and
   small changed pieces tear far less than a whole-screen redraw.
 

@@ -40,3 +40,7 @@ void __not_in_flash_func(draw_bytes)(const uint16_t *dots, int count, uint8_t *b
         bytes[2 * i + 1] = (uint8_t)(dots[i] & 0xFF);
     }
 }
+
+uint16_t __not_in_flash_func(draw_wire_colour)(uint16_t colour) {
+    return (uint16_t)((colour << 8) | (colour >> 8));
+}

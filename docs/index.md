@@ -17,6 +17,67 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-31: No more tearing
+
+A white bar sliding across the screen, sent as fast as the wire allows, tears: somewhere along it, one part of
+the bar is a step ahead of the rest, and the break wanders. That's the glass being repainted (57.74 times a
+second, measured) while a new picture is only part-way in.
+
+The cure is to send in step. The chip says which line it is painting, so: ask, work out when the painting will
+next be just past the top, and start sending then. The painting runs down the glass about twice as fast as the
+picture arrives, so it stays ahead all the way; and its next lap never catches the sending up, because a whole
+picture takes 32.8 ms to send and two repaints take 34.6. Every repaint then shows one whole picture, old or
+new, never half of each. **Seen on the screen: free-running, the bar tears; in step, it doesn't.**
+
+| Way | Frames a second (measured) | Tears? |
+|---|---|---|
+| The base from this morning (bytes swapped as it sends) | 23.1 | Yes |
+| Picture kept in RAM in the wire's byte order, sent flat out | 30.3 | Yes |
+| The same, in step with the glass | 28.9 (27.9 with a status line printed twice a second) | No |
+
+What it took:
+
+- **The picture is kept in the wire's byte order.** Swapping each dot's two bytes during the send cost 10 ms a
+  picture, and at 43 ms the painting's next lap would catch up. Drawn with the bytes already changed over, the
+  picture goes out exactly as it sits in RAM: 32.8 ms, the wire's own limit.
+- **The screen is upright for this,** 320 across and 480 down, so the picture's rows are the very lines the
+  glass is painted by.
+- **The Pico keeps the beat itself.** It asks the chip only twice a second and counts the time in between on
+  its own clock, having first measured the repaint to a fine figure (two readings a third of a second apart).
+
+Two bugs on the way, both worth remembering:
+
+- **A white screen.** The chip had gone to sleep. It turns out that for a moment after one of its longer answers
+  the chip mis-hears whatever comes next, and "here comes a picture" was heard as "sleep". Found without anyone
+  looking at the screen: the Pico asked the chip its power mode after each stage of starting up, and it said
+  awake, awake, asleep. Cure: a pause of 2.5 thousandths of a second after each long answer.
+- **A tear that sat still, a tenth of the way from the pins end.** That pause was being counted as part of
+  "when the chip answered", so every send started 2.5 thousandths of a second late: just late enough for the
+  painting's next lap to catch the last tenth. A tear that stays put means steady timing that's off by a fixed
+  amount, and where it sits says by how much.
+
+## 2026-12-31: The screen answers back
+
+A ninth wire: SDO, the screen's own "talking" wire, to the Pico's GP4. First a check with a multimeter that the
+screen talks at 3.3V and not 5V, since a Pico pin can't take 5V: the board's resting "high" level read 3.3V.
+Then the Pico asked questions, slowly (3.9 MHz), and the screen answered:
+
+- **"Who are you?" 7796.** The chip is the ST7796 the listing said.
+- **"What colour depth?" 55.** The very setting we sent it earlier, coming back. Proof that reading works.
+- **"Which line are you painting?" 282, 340, 398, 456...** asked 2 ms apart. The chip repaints the glass line by
+  line and will say where it has got to. This was the one that might not have worked on this board. It does.
+
+Two quirks, found by experiment:
+
+- **Longer answers arrive one clock tick late.** "7796" first showed up as "3BCB", which is the same bits moved
+  along by one. The chip sends one empty tick before it starts.
+- **After a long answer the chip mis-hears what comes next.** At first only one ask in eight got an answer; the
+  rest got 0. Asking four different ways changed nothing. Pauses did: two thousandths of a second of quiet and
+  it answers. (What the quiet is really for turned up in the next entry, the hard way.)
+
+From the answers: the glass is painted in 484 steps (480 lines and a short rest), a little under 60 times a
+second. That's the clock a moving picture has to keep time with to avoid tearing. Next: try to.
+
 ## 2026-12-31: Real pictures
 
 Plain colours were an easy test, so next: a whole picture held in the Pico's RAM (307,200 bytes, one 16-bit

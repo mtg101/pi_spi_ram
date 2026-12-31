@@ -20,6 +20,7 @@
 
 // The Pico's pins, by GP number (wiring.md). GP18 and GP19 are two of the pins the Pico's
 // first SPI unit ("spi0") can use for its clock and its data out.
+#define PIN_SDO 4       // the data, screen to Pico (only used when reading)
 #define PIN_DC 16       // command or data
 #define PIN_CS 17       // "I'm talking to you"
 #define PIN_SCK 18      // the clock
@@ -35,6 +36,23 @@
 #define CMD_PICTURE_DATA 0x2C   // picture data follows
 #define CMD_DIRECTION 0x36      // which way round the picture goes, and the colour order
 #define CMD_COLOUR_DEPTH 0x3A   // how many bits per dot
+
+// The clock speed for reading. The datasheet promises answers at up to 6.7 MHz; this asks for
+// 4 MHz and gets 3.9 (150 MHz divided by 38).
+#define READ_SPEED_HZ (4 * 1000 * 1000)
+
+// After one of the longer answers (the chip's name, the line being painted) the chip mis-hears
+// whatever is said to it next for a while: found by experiment, 31 Dec 2026. A question asked
+// too soon gets the answer 0, and a picture sent too soon put the chip to sleep. A thousandth
+// of a second was too short a wait and two was enough; this is two and a half, in millionths.
+#define QUIET_US 2500
+
+// The clock speed in use for sending, so it can be put back after a read.
+static uint32_t send_speed_hz;
+
+// The picture's size, which depends on which way up the screen was started.
+static int across = SCREEN_WIDTH;
+static int down = SCREEN_HEIGHT;
 
 // One row of the screen as bytes, ready to send: two bytes for each dot.
 static uint16_t row_dots[SCREEN_WIDTH];
@@ -58,7 +76,7 @@ static void __not_in_flash_func(message)(uint8_t command, const uint8_t *data, s
     gpio_put(PIN_CS, 1);
 }
 
-uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz) {
+uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz, bool upright) {
     // The three wires we work by hand: all outputs, CS resting high (not talking).
     gpio_init(PIN_CS);
     gpio_put(PIN_CS, 1);
@@ -81,6 +99,12 @@ uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz) {
     spi_set_format(spi0, 8, SPI_CPOL_1, SPI_CPHA_1, SPI_MSB_FIRST);
     gpio_set_function(PIN_SCK, GPIO_FUNC_SPI);
     gpio_set_function(PIN_SDI, GPIO_FUNC_SPI);
+    send_speed_hz = speed_hz;
+
+    // The wire the screen answers on. The screen lets go of it when it isn't answering, so a
+    // gentle pull towards zero (a resistor inside the Pico) stops it drifting about.
+    gpio_set_function(PIN_SDO, GPIO_FUNC_SPI);
+    gpio_pull_down(PIN_SDO);
 
     // Restart the chip with its RESET wire (low, then high), then by command as well.
     // The waits are the datasheet's: the chip needs time to wake.
@@ -97,9 +121,12 @@ uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz) {
     const uint8_t depth = 0x55;
     message(CMD_COLOUR_DEPTH, &depth, 1);
 
-    // 28h: the picture lies on its side (480 across, 320 down), and the chip's colour order
-    // is set to suit this glass. If red and blue come out swapped, this is the number to change.
-    const uint8_t direction = 0x28;
+    // 28h: the picture lies on its side (480 across, 320 down). 48h: upright (320 across, 480
+    // down). Both also set the chip's colour order to suit this glass: if red and blue come
+    // out swapped, these are the numbers to change.
+    const uint8_t direction = upright ? 0x48 : 0x28;
+    across = upright ? SCREEN_HEIGHT : SCREEN_WIDTH;
+    down = upright ? SCREEN_WIDTH : SCREEN_HEIGHT;
     message(CMD_DIRECTION, &direction, 1);
 
     message(CMD_PICTURE_ON, NULL, 0);
@@ -108,14 +135,28 @@ uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz) {
 }
 
 uint32_t __not_in_flash_func(screen_set_speed)(uint32_t speed_hz) {
+    send_speed_hz = speed_hz;
     return spi_set_baudrate(spi0, speed_hz);
 }
 
-// Says "the picture data that follows fills the whole screen": columns 0 to 479, rows 0 to 319.
+void __not_in_flash_func(screen_read)(uint8_t command, uint8_t *answer, size_t count) {
+    spi_set_baudrate(spi0, READ_SPEED_HZ);
+    gpio_put(PIN_CS, 0);
+    gpio_put(PIN_DC, 0);
+    spi_write_blocking(spi0, &command, 1);
+    gpio_put(PIN_DC, 1);
+    // To read, the Pico keeps the clock ticking (sending zeros, which the screen ignores)
+    // and notes what the screen puts on the SDO wire at each tick.
+    spi_read_blocking(spi0, 0x00, answer, count);
+    gpio_put(PIN_CS, 1);
+    spi_set_baudrate(spi0, send_speed_hz);
+}
+
+// Says "the picture data that follows fills the whole screen": every column and every row.
 // Each number is sent as two bytes, high byte first. CS must already be low.
 static void __not_in_flash_func(whole_screen)(void) {
-    const uint8_t columns[4] = {0, 0, (SCREEN_WIDTH - 1) >> 8, (SCREEN_WIDTH - 1) & 0xFF};
-    const uint8_t rows[4] = {0, 0, (SCREEN_HEIGHT - 1) >> 8, (SCREEN_HEIGHT - 1) & 0xFF};
+    const uint8_t columns[4] = {0, 0, (uint8_t)((across - 1) >> 8), (uint8_t)((across - 1) & 0xFF)};
+    const uint8_t rows[4] = {0, 0, (uint8_t)((down - 1) >> 8), (uint8_t)((down - 1) & 0xFF)};
     send_command(CMD_COLUMNS, columns, sizeof columns);
     send_command(CMD_ROWS, rows, sizeof rows);
     send_command(CMD_PICTURE_DATA, NULL, 0);
@@ -126,25 +167,59 @@ void __not_in_flash_func(screen_send)(const picture_t *picture) {
     // half first. So each row is turned into bytes just before it is sent.
     gpio_put(PIN_CS, 0);
     whole_screen();
-    for (int y = 0; y < SCREEN_HEIGHT; y++) {
-        draw_bytes(picture->dots + y * SCREEN_WIDTH, SCREEN_WIDTH, row_bytes);
-        spi_write_blocking(spi0, row_bytes, sizeof row_bytes);
+    for (int y = 0; y < down; y++) {
+        draw_bytes(picture->dots + y * across, across, row_bytes);
+        spi_write_blocking(spi0, row_bytes, (size_t)across * 2);
     }
     gpio_put(PIN_CS, 1);
+}
+
+void __not_in_flash_func(screen_send_ready)(const picture_t *picture) {
+    gpio_put(PIN_CS, 0);
+    whole_screen();
+    spi_write_blocking(spi0, (const uint8_t *)picture->dots, (size_t)across * (size_t)down * 2);
+    gpio_put(PIN_CS, 1);
+}
+
+// An answer longer than one byte arrives one clock tick late (the chip sends one empty tick
+// first), so the three bytes read are joined up and shifted along by one bit, and the top 16
+// bits of what's left are the number.
+static uint16_t __not_in_flash_func(late_answer)(uint8_t command, uint64_t *when_us) {
+    uint8_t answer[3];
+    screen_read(command, answer, sizeof answer);
+    if (when_us != NULL) {
+        *when_us = time_us_64();
+    }
+    sleep_us(QUIET_US);
+    uint32_t bits = ((uint32_t)answer[0] << 16) | ((uint32_t)answer[1] << 8) | answer[2];
+    return (uint16_t)(bits >> 7);
+}
+
+uint16_t __not_in_flash_func(screen_chip)(void) {
+    // D3h answers with an empty byte, then the name in two bytes.
+    uint8_t answer[4];
+    screen_read(0xD3, answer, sizeof answer);
+    sleep_us(QUIET_US);
+    uint32_t bits = ((uint32_t)answer[1] << 16) | ((uint32_t)answer[2] << 8) | answer[3];
+    return (uint16_t)(bits >> 7);
+}
+
+uint16_t __not_in_flash_func(screen_line)(uint64_t *when_us) {
+    return late_answer(0x45, when_us);
 }
 
 void __not_in_flash_func(screen_fill)(uint16_t colour) {
 
     // Every row is the same, so one row is made ready and sent 320 times.
-    for (int x = 0; x < SCREEN_WIDTH; x++) {
+    for (int x = 0; x < across; x++) {
         row_dots[x] = colour;
     }
-    draw_bytes(row_dots, SCREEN_WIDTH, row_bytes);
+    draw_bytes(row_dots, across, row_bytes);
 
     gpio_put(PIN_CS, 0);
     whole_screen();
-    for (int y = 0; y < SCREEN_HEIGHT; y++) {
-        spi_write_blocking(spi0, row_bytes, sizeof row_bytes);
+    for (int y = 0; y < down; y++) {
+        spi_write_blocking(spi0, row_bytes, (size_t)across * 2);
     }
     gpio_put(PIN_CS, 1);
 }

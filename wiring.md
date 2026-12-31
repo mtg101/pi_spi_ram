@@ -2,7 +2,7 @@
 
 How the big screen is wired to the Pico 2 W, drawn the way it looks on a breadboard from above.
 
-**Wired and tested, 31 Dec 2026:** with these eight wires the screen fills red, green and blue, each the right
+**Wired and tested, 31 Dec 2026:** with the first eight wires the screen fills red, green and blue, each the right
 colour. The pin names match the labels on the real screen ([screens.md](screens.md)); the same wiring as a
 plain table is in [IDEA.md](IDEA.md).
 
@@ -24,7 +24,7 @@ The back of the screen, lying face down with its pins at the top: the way its la
 | 6 | SDI(MOSI) | Yes |
 | 7 | SCK | Yes |
 | 8 | LED | Yes |
-| 9 | SDO(MISO) | Later |
+| 9 | SDO(MISO) | Yes (the ninth wire: step 3) |
 | 10 to 14 | T_CLK, T_CS, T_DIN, T_DO, T_IRQ | No: the touch layer |
 | (four holes) | SD_CS, SD_MOSI, SD_MISO, SD_SCK | No: the SD card slot, no pins fitted |
 
@@ -33,7 +33,7 @@ The back of the screen, lying face down with its pins at the top: the way its la
 Seen from above: the Pico across its breadboard's middle gap with its USB socket off the left end, and beyond
 it the screen, lying face up on a second breadboard of its own, pins toward the Pico.
 
-![The Pico 2 W on a breadboard with eight coloured wires to the screen's pins](diagrams/wiring.png)
+![The Pico 2 W on a breadboard with nine coloured wires to the screen's pins](diagrams/wiring.png)
 
 The Pico's breadboard is the kind made for a Pico: along both edges it has a short name printed for each Pico
 pin, not numbers. **A number is a GP pin** (19 is GP19); TX and RX are GP0 and GP1; G is a ground; 5V is VBUS,
@@ -55,6 +55,7 @@ At the screen's end, each wire goes into the screen's breadboard in a hole in li
 | 6 | SDI(MOSI) | j at 19 | 25, GP19 | The data, Pico to screen |
 | 7 | SCK | j at 18 | 24, GP18 | The clock that times each bit |
 | 8 | LED | j at 3V (label 5 along) | 36, 3V3(OUT) | Backlight, always on |
+| 9 | SDO(MISO) | a at 4 (label 6 along, on the TX/RX edge) | 6, GP4 | The screen's answers, screen to Pico |
 
 ## Step by step
 
@@ -63,6 +64,10 @@ Three wires, then five: the new ones glow, the ones already in are faded.
 ![Step 1: the three power wires](diagrams/wiring_step1.png)
 
 ![Step 2: the five signal wires](diagrams/wiring_step2.png)
+
+Then one more, for the screen to answer back:
+
+![Step 3: the wire for reading back](diagrams/wiring_step3.png)
 
 ## Take care
 
@@ -94,10 +99,15 @@ Already wired, and unchanged by any of this ([pico2w.md](pico2w.md) has the deta
 in line a at TX, RX and the first G (GP0, GP1, GND), and its debug plug goes on the three pins marked DEBUG in the middle of
 the Pico, which aren't on the breadboard at all.
 
-## Later: the screen talking back
+## The screen talking back
 
-SDO(MISO), screen pin 9, is planned to go to GP4: Pico pin 6, so **line a or b at 4.** Not until it's been checked
-that the screen sends 3.3V on that pin and not 5V ([PLAN.md](PLAN.md)).
+SDO(MISO), screen pin 9, goes to GP4: Pico pin 6, so **line a or b at 4,** the sixth column from the USB end on
+the TX/RX edge. It crosses over the Pico to get there.
+
+Checked with a multimeter before wiring (31 Dec 2026, screen powered): VCC 5V; T_IRQ, which rests at the board's
+own "high" level, 3.3V; SDO itself about 1V, drifting, because the chip lets go of that wire when it isn't
+answering. So the board's signals are 3.3V, safe for a Pico pin. For the first try a resistor (1k to 10k) in the
+wire is belt and braces.
 
 ## After wiring
 
