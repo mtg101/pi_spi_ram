@@ -31,6 +31,24 @@ void draw_fill(const picture_t *picture, uint16_t colour);
 // Any part that hangs off the edge of the picture is left out, so any numbers are safe.
 void draw_rect(const picture_t *picture, int x, int y, int across, int down, uint16_t colour);
 
+// Fills a disc (a filled circle): its centre, and how many dots from the centre to the edge.
+// Any part off the edge of the picture is left out.
+void draw_disc(const picture_t *picture, int centre_x, int centre_y, int radius, uint16_t colour);
+
+// A rectangle: its top-left corner, then how many dots across and down.
+typedef struct {
+    int x;
+    int y;
+    int across;
+    int down;
+} rect_t;
+
+// The smallest rectangle that holds both of two rectangles. One with no size doesn't count.
+rect_t draw_around(rect_t first, rect_t second);
+
+// The part of a rectangle that is inside the picture (no size at all if none of it is).
+rect_t draw_inside(const picture_t *picture, rect_t rect);
+
 // A colour with its two bytes changed over: the order the screen wants them on the wire. A
 // picture drawn only with colours like this can be sent to the screen exactly as it sits in
 // RAM, with no work per dot. (The Pico keeps the low byte of a number first; the wire wants

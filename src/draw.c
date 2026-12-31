@@ -44,3 +44,52 @@ void __not_in_flash_func(draw_bytes)(const uint16_t *dots, int count, uint8_t *b
 uint16_t __not_in_flash_func(draw_wire_colour)(uint16_t colour) {
     return (uint16_t)((colour << 8) | (colour >> 8));
 }
+
+void __not_in_flash_func(draw_disc)(const picture_t *picture, int centre_x, int centre_y, int radius, uint16_t colour) {
+    if (radius < 0 || radius > 10000) {
+        return;
+    }
+    // One row at a time, from the top of the disc to the bottom. "half" is how far the disc
+    // reaches left and right of the centre on that row: the largest whole number whose square,
+    // added to the square of the row's distance from the centre, still fits inside the radius
+    // squared (Pythagoras). It only ever grows towards the middle row and shrinks after it.
+    int half = 0;
+    for (int dy = -radius; dy <= radius; dy++) {
+        int room = radius * radius - dy * dy;
+        while ((half + 1) * (half + 1) <= room) {
+            half++;
+        }
+        while (half * half > room) {
+            half--;
+        }
+        draw_rect(picture, centre_x - half, centre_y + dy, 2 * half + 1, 1, colour);
+    }
+}
+
+rect_t __not_in_flash_func(draw_around)(rect_t first, rect_t second) {
+    if (first.across <= 0 || first.down <= 0) {
+        return second;
+    }
+    if (second.across <= 0 || second.down <= 0) {
+        return first;
+    }
+    int left = first.x < second.x ? first.x : second.x;
+    int top = first.y < second.y ? first.y : second.y;
+    int right = first.x + first.across > second.x + second.across ? first.x + first.across : second.x + second.across;
+    int bottom = first.y + first.down > second.y + second.down ? first.y + first.down : second.y + second.down;
+    rect_t around = {left, top, right - left, bottom - top};
+    return around;
+}
+
+rect_t __not_in_flash_func(draw_inside)(const picture_t *picture, rect_t rect) {
+    int left = rect.x < 0 ? 0 : rect.x;
+    int top = rect.y < 0 ? 0 : rect.y;
+    int right = rect.x + rect.across > picture->width ? picture->width : rect.x + rect.across;
+    int bottom = rect.y + rect.down > picture->height ? picture->height : rect.y + rect.down;
+    rect_t inside = {left, top, right - left, bottom - top};
+    if (inside.across <= 0 || inside.down <= 0) {
+        rect_t nothing = {0, 0, 0, 0};
+        return nothing;
+    }
+    return inside;
+}

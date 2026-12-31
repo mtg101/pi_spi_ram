@@ -9,6 +9,8 @@
 #ifndef PICTURES_H
 #define PICTURES_H
 
+#include <stdbool.h>
+
 #include "draw.h"
 
 // Eight upright bars, like a TV test card: white, yellow, cyan, green, magenta, red, blue, black.
@@ -25,5 +27,28 @@ void pictures_ramps(const picture_t *picture);
 // mirrored or turned), and two patches of the finest detail there is, one-dot stripes and a
 // one-dot chessboard, which are the hardest thing to send cleanly down a fast wire.
 void pictures_which_way(const picture_t *picture);
+
+// A backdrop that can be put back a piece at a time: fills the given rectangle of the picture
+// with what the backdrop has there (a blue that deepens down the picture, with a pale line
+// every 40 rows). Each dot's colour depends only on where it is, so the ground behind a moving
+// thing can be mended without keeping a second copy of the picture.
+//
+// wire true: colours go in with their bytes changed over, ready to send (draw_wire_colour).
+void pictures_backdrop(const picture_t *picture, rect_t rect, bool wire);
+
+// The backdrop with three balls on it (one hanging off an edge), as the bouncing-ball demo
+// draws them: for the picture tests.
+void pictures_balls(const picture_t *picture);
+
+// A card for testing scrolling: the backdrop, two slanting stripes from corner to corner (a
+// break in a slanting stripe shows up at once if the picture is ever shown in two halves that
+// don't line up), a yellow ball near the top and a red square near the bottom, so top and
+// bottom can be told apart when it wraps round.
+//
+// wire true: colours go in with their bytes changed over, ready to send.
+void pictures_scroll_card(const picture_t *picture, bool wire);
+
+// Every letter shape there is (text.c), at size 4, with a smaller line below: white on black.
+void pictures_letters(const picture_t *picture);
 
 #endif

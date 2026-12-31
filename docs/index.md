@@ -17,6 +17,70 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-31: Scrolling for three bytes a frame
+
+The screen's chip can scroll by itself. Tell it which line of its memory to show first and the whole picture
+moves up the glass, what leaves the top coming round at the bottom. No dots are sent: one command, three bytes.
+A test card (two slanting stripes, a ball, a square) glided up the screen at 58 steps a second, smooth, at one
+line a step and at four.
+
+The question that mattered for mixing scrolling with everything else: when does the chip act on a new
+position? At once, part-way down a repaint, would mean a tear. So the Pico sent two positions in every repaint,
+"half-way down the card" in the middle and "the top of the card" later, and moved that second command about
+to see which position won:
+
+| Second command sent at | Seen |
+|---|---|
+| Line 440 | A steady picture |
+| Line 481, in the glass's short rest | A steady picture |
+| Line 4, just after the top | Flashing between the two |
+
+Never the top half of the card shown twice, which is what acting at once would look like. So the chip notes
+the position and takes it up once a repaint, at the top; the flashing is the second command arriving right at
+that moment, sometimes just before and sometimes just after. **Scrolling can't tear on this screen.**
+
+Also in this step:
+
+- **Lines held still.** The chip can keep strips at the top and bottom fixed while the rest scrolls. The test
+  ran with a 48-line label strip that stayed put over the moving card.
+- **Letters.** The three still spells looked alike and couldn't be told apart (Russell: "can we have a letter
+  to indicate please"), so the project now has its own block letters: capitals, digits, full stop and colon,
+  5 dots by 7, any size. They'll put the frame rate on the screen later.
+- **The program is in pieces now:** the shared start-up and status line in one file, each demo in its own
+  (the ball, the scroll test), and one line that picks which runs.
+
+## 2026-12-31: A bouncing ball, 58 times a second
+
+The first moving thing built the way the rest will be: draw into the Pico's own copy of the picture, then send
+only what changed. A yellow ball bounces around the whole screen over a backdrop of deepening blue with pale
+lines across it.
+
+For each new position the Pico mends the backdrop where the ball was, draws the ball where it is, and sends one
+small rectangle holding both places: 3,960 bytes, where the whole picture is 307,200. It sends it just after
+the glass's painting has passed below that rectangle, so the painting never meets a change half-made.
+
+| | This morning's base | The ball |
+|---|---|---|
+| Frames a second | 23 | 58: one for every repaint of the glass |
+| Tearing | Yes | None |
+| Sent each frame | 307,200 bytes, 43 ms | 3,960 bytes, 0.45 ms |
+| Drawing each frame | 2.7 ms | 0.11 ms |
+
+All measured by the Pico. On the screen (Russell): smooth, the ball always whole and round, the backdrop
+untouched behind it, every edge reached. The wire now sits idle for 97% of each frame, which is the room
+everything else will be built in.
+
+- **The backdrop is worked out, not stored.** There's no room in RAM for a second copy of the picture to mend
+  from, so the backdrop is a rule: each dot's colour depends only on where it is. Any rectangle of it can be
+  drawn again on demand.
+- **A bug the numbers caught:** the first version showed 112 frames a second in bursts. When the ball moved up
+  the screen, the line to wait for moved up too, the wait saw "only just past it" and let a second position
+  through in the same repaint. Now it never goes twice in one repaint.
+- **The glass's clock drifts.** It measured 57.74 repaints a second earlier and 57.90 an hour later, most
+  likely warming up. The Pico measures it at every start and checks twice a second.
+- **It does hit a corner.** A sum on the PC says dead on, bottom right, 39 seconds after starting, then a bottom
+  corner again every 2 minutes 53 seconds.
+
 ## 2026-12-31: No more tearing
 
 A white bar sliding across the screen, sent as fast as the wire allows, tears: somewhere along it, one part of

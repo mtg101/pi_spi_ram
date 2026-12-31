@@ -19,18 +19,18 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 The screen shows whole pictures from the Pico's RAM at 75 MHz, the Pico's fastest, and answers questions over a
 ninth wire. Sent in step with the glass's repaint, a whole picture shows with no tearing 28.9 times a second;
-flat out and tearing, 30.3 (devlog, 31 Dec).
+flat out and tearing, 30.3. A bouncing ball, sending only the rectangle that changed, runs at one frame for
+every repaint, 58 a second, with no tearing. The chip's own scrolling moves the whole picture 58 steps a second
+for three bytes a step, and can't tear (devlog, 31 Dec).
 
-1. **Work out how sending only what changed and the chip's scrolling fit together,** from the measured numbers:
-   how many dots can change in a frame at the speed found, and whether both can be used at once (the timings
-   are the hard part). Both are wanted whatever the speed ([IDEA.md](IDEA.md)). Known now: in step, a whole picture
-   leaves under 2 ms for drawing, so drawing must happen while sending (the Pico's hardware doing the sending, DMA,
-   or the second core drawing), or less than the whole screen must be sent. Also to settle: 60 a second needs
-   about half the screen or less sent each time; and the test pictures and `screen_send` still use the slow
-   byte order. Passes when IDEA.md says how
-   a frame is built and sent, and what the fps target is.
-2. **A bouncing ball, anywhere on the whole screen,** then **the whole picture scrolling.** Each passes when its
-   fps is measured and in the devlog; the target comes from the step before.
+1. **Agree the frame design.** It's written as a proposal in [IDEA.md](IDEA.md) ("How a frame is built and
+   sent"); the ball is built that way and works. Passes when Russell has said yes or changed it.
+2. **Mix them: a scrolling ground with things moving over it.** How it should fit together, from what's been
+   measured: each frame, send the new scroll position (three bytes; it can't tear), draw and send the few rows
+   that are about to come round at the bottom (640 bytes a row), and redraw whatever sits over the ground (a
+   thing that stays put on the screen has to move in the chip's memory as the ground scrolls). A strip held
+   still at the top for the score or the frame rate. Passes when a ball bounces over an endless scrolling ground
+   at one frame a repaint, with the numbers in the devlog.
 3. **Decide what to make,** and how to control it (no buttons chosen yet).
 
 ## Later

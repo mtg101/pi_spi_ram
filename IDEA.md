@@ -129,6 +129,21 @@ RAM: one full-screen picture is 307,200 bytes. Measured with it in place (31 Dec
 - Movement is kept smooth by sending only what changed and by the chip's scrolling (see The idea, above); how they fit together is a step in [PLAN.md](PLAN.md).
 - Print the measured fps, draw time and send time through the debug probe (UART on GP0 and GP1, which the screen doesn't use).
 
+## How a frame is built and sent (proposed 31 Dec 2026: not yet agreed by Russell, partly untested)
+
+| Question | Proposal | Standing |
+|---|---|---|
+| The fps target | One new frame for every repaint of the glass: 57.74 a second | Target |
+| The Pico's picture | One whole picture in RAM (307,200 bytes), the Pico's copy of what the screen shows. Everything is drawn there first | In use |
+| Byte order | Everything is drawn in the wire's byte order, so nothing is swapped while sending | Measured: 32.8 ms a whole picture, against 43.2 |
+| What's sent each frame | Only the rectangles that changed. For a moving thing: one rectangle holding where it was and where it is | Seen working: a ball at 58 a second, 3,960 bytes a frame |
+| Avoiding tears | A rectangle is sent when the painting isn't inside it. Less than half the screen wide (it goes down the screen faster than the painting): once the painting has passed its bottom. Wider: just after the painting passes its top | Both seen working |
+| Keeping time | The Pico's own clock, corrected by asking the chip where the painting is twice a second | Seen working |
+| Mending the ground behind a moving thing | The backdrop is something that can be worked out again for any rectangle, so no second copy of the picture is needed (there's no room for one) | Seen working |
+| Scrolling | The chip's own scroll command moves the whole picture; only the newly uncovered rows are sent. Upright, that is up and down. Strips at the top and bottom can be held still | Seen working at 58 steps a second. The chip takes up a new position once a repaint, at the top, so it cannot tear ([screens.md](screens.md)). Sending the uncovered rows: not tried yet |
+| When too much changes for one repaint | One frame for every two repaints (28.87 a second), still without tearing. About 253 full-width lines fit in one repaint | Sums; the whole-screen case seen working |
+| Drawing time | Small changes leave most of each 17.3 ms free. Big ones need the sending done in the background (DMA) or the second core drawing | Not started |
+
 ## Gotchas
 
 - **SPI speed comes in steps.** At a 150 MHz system clock the choices near the top are 75 or 37.5 MHz. **The ST7796S datasheet only promises about 15 MHz** (checked 31 Dec 2026: [screens.md](screens.md)); 75 MHz works on this board all the same (measured: the speed budget above).
@@ -145,5 +160,5 @@ RAM: one full-screen picture is 307,200 bytes. Measured with it in place (31 Dec
 2. Wire the screen and fill it with red, green, then blue at about 20 MHz. Done, 31 Dec 2026.
 3. Raise the SPI speed and measure the full-screen fps. Done, 31 Dec 2026: 75 MHz, 30 a second.
 4. Read something back from the screen, then work out how sending only what changed and the chip's scrolling fit together, from the measured numbers.
-5. Bounce a ball around the whole screen, then scroll the whole picture, each with its fps measured.
+5. Bounce a ball around the whole screen (done, 31 Dec 2026: 58 a second, no tearing), then scroll the whole picture (done the same day: 58 steps a second), each with its fps measured.
 6. Decide what to make, and how to control it (buttons are not chosen yet).

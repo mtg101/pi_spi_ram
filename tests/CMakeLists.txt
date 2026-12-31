@@ -23,6 +23,7 @@ endforeach()
 set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/draw.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pictures.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/text.c
 )
 
 # Unity, the test framework (someone else's code: see unity/LICENSE.txt).

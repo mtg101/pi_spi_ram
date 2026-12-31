@@ -157,6 +157,19 @@ Three things the datasheet doesn't make plain:
   from the pins.
 - **It repaints 57.74 times a second** (measured over a third of a second), not the datasheet's default 60.
 
+**The chip's own scrolling** (seen 31 Dec 2026, screen upright). Command 37h says which line of the chip's
+memory to show first, and the picture moves up the glass with what leaves the top coming round at the bottom:
+58 steps a second for three bytes a step, no dots sent. Command 33h holds lines still at the top and bottom
+while the rest scrolls: a 48-line label strip stayed put over a scrolling card.
+
+- **A new scroll position is not taken up at once.** The chip notes it and takes it up once in each repaint,
+  at about the moment the painting starts again from the top. Found by sending two positions every repaint
+  and seeing which one showed: the second command at line 440 or 481 gave a steady picture; at line 4 the
+  picture flashed between the two, so that is where the chip looks. (In an earlier run 481 flashed too: the
+  Pico's idea of the line is only good to a few lines.)
+- **So scrolling cannot tear,** whenever in the repaint the command is sent. To be sure which repaint it lands
+  in, send it well before the bottom: by line 440 or so.
+
 **Sending in step with the repaint stops tearing** (seen 31 Dec 2026). With the screen upright, the picture's
 rows are the lines the glass is painted by. Start each send when the painting is just past the top (line 8) and
 the painting stays ahead all the way down; its next lap doesn't catch up, because a whole picture takes 32.8 ms

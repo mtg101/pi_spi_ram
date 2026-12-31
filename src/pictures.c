@@ -3,6 +3,7 @@
 #include "pictures.h"
 
 #include "ram.h"
+#include "text.h"
 
 void __not_in_flash_func(pictures_colour_bars)(const picture_t *picture) {
     static const uint8_t bars[8][3] = {
@@ -71,4 +72,59 @@ void __not_in_flash_func(pictures_which_way)(const picture_t *picture) {
             draw_rect(picture, 340 + x, 170 + y, 1, 1, white);
         }
     }
+}
+
+void __not_in_flash_func(pictures_backdrop)(const picture_t *picture, rect_t rect, bool wire) {
+    rect = draw_inside(picture, rect);
+    for (int y = rect.y; y < rect.y + rect.down; y++) {
+        int depth = y * 255 / (picture->height - 1);      // 0 at the top row, 255 at the bottom
+        uint16_t colour = (y % 40 == 0) ? draw_colour(120, 140, 200)
+                                        : draw_colour((uint8_t)(depth / 4), 0, (uint8_t)(48 + depth / 2));
+        draw_rect(picture, rect.x, y, rect.across, 1, wire ? draw_wire_colour(colour) : colour);
+    }
+}
+
+void __not_in_flash_func(pictures_balls)(const picture_t *picture) {
+    rect_t all = {0, 0, picture->width, picture->height};
+    pictures_backdrop(picture, all, false);
+    draw_disc(picture, 80, 100, 20, draw_colour(255, 220, 0));
+    draw_disc(picture, 200, 300, 20, draw_colour(255, 220, 0));
+    draw_disc(picture, picture->width - 5, 400, 20, draw_colour(255, 220, 0));    // hanging off the right edge
+}
+
+void __not_in_flash_func(pictures_scroll_card)(const picture_t *picture, bool wire) {
+    int across = picture->width, down = picture->height;
+    uint16_t white = draw_colour(255, 255, 255);
+    uint16_t orange = draw_colour(255, 128, 0);
+    uint16_t yellow = draw_colour(255, 220, 0);
+    uint16_t red = draw_colour(255, 0, 0);
+    if (wire) {
+        white = draw_wire_colour(white);
+        orange = draw_wire_colour(orange);
+        yellow = draw_wire_colour(yellow);
+        red = draw_wire_colour(red);
+    }
+    rect_t all = {0, 0, across, down};
+    pictures_backdrop(picture, all, wire);
+
+    // Two stripes 8 dots wide, one from the top-left corner to the bottom-right, the other
+    // from the top-right to the bottom-left, drawn a row at a time.
+    for (int y = 0; y < down; y++) {
+        int x = y * (across - 8) / (down - 1);
+        draw_rect(picture, x, y, 8, 1, white);
+        draw_rect(picture, across - 8 - x, y, 8, 1, orange);
+    }
+    draw_disc(picture, across / 2, 50, 24, yellow);
+    draw_rect(picture, across / 2 - 24, down - 74, 48, 48, red);
+}
+
+void __not_in_flash_func(pictures_letters)(const picture_t *picture) {
+    uint16_t white = draw_colour(255, 255, 255);
+    draw_fill(picture, draw_colour(0, 0, 0));
+    text_draw(picture, 20, 20, "ABCDEFGHIJKLM", 4, white);
+    text_draw(picture, 20, 70, "NOPQRSTUVWXYZ", 4, white);
+    text_draw(picture, 20, 120, "0123456789 .:", 4, white);
+    text_draw(picture, 20, 190, "small letters come out as capitals", 2, draw_colour(255, 220, 0));
+    text_draw(picture, 20, 230, "58.02 FRAMES A SECOND: NO TEARING", 2, draw_colour(0, 255, 0));
+    text_draw(picture, 20, 270, "SIZE 1: THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG 0123456789", 1, white);
 }

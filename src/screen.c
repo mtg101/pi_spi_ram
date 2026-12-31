@@ -181,6 +181,47 @@ void __not_in_flash_func(screen_send_ready)(const picture_t *picture) {
     gpio_put(PIN_CS, 1);
 }
 
+void __not_in_flash_func(screen_send_part)(const picture_t *picture, rect_t part) {
+    if (part.across <= 0 || part.down <= 0) {
+        return;
+    }
+    // Which columns, which rows (first and last of each, two bytes a number, high byte first),
+    // then the dots.
+    int last_x = part.x + part.across - 1, last_y = part.y + part.down - 1;
+    const uint8_t columns[4] = {(uint8_t)(part.x >> 8), (uint8_t)(part.x & 0xFF), (uint8_t)(last_x >> 8), (uint8_t)(last_x & 0xFF)};
+    const uint8_t rows[4] = {(uint8_t)(part.y >> 8), (uint8_t)(part.y & 0xFF), (uint8_t)(last_y >> 8), (uint8_t)(last_y & 0xFF)};
+    gpio_put(PIN_CS, 0);
+    send_command(CMD_COLUMNS, columns, sizeof columns);
+    send_command(CMD_ROWS, rows, sizeof rows);
+    send_command(CMD_PICTURE_DATA, NULL, 0);
+    if (part.across == picture->width) {
+        // Full width: the rows sit one after another in RAM, so they go as one piece.
+        spi_write_blocking(spi0, (const uint8_t *)(picture->dots + part.y * picture->width),
+                           (size_t)part.across * (size_t)part.down * 2);
+    } else {
+        for (int y = part.y; y <= last_y; y++) {
+            spi_write_blocking(spi0, (const uint8_t *)(picture->dots + y * picture->width + part.x), (size_t)part.across * 2);
+        }
+    }
+    gpio_put(PIN_CS, 1);
+}
+
+void __not_in_flash_func(screen_scroll_area)(int still_at_top, int still_at_bottom) {
+    // 33h: three numbers, two bytes each, high byte first: lines held still at the top, lines
+    // that scroll, lines held still at the bottom. They must add up to 480.
+    int scrolling = SCREEN_WIDTH - still_at_top - still_at_bottom;
+    const uint8_t numbers[6] = {(uint8_t)(still_at_top >> 8), (uint8_t)(still_at_top & 0xFF),
+                                (uint8_t)(scrolling >> 8), (uint8_t)(scrolling & 0xFF),
+                                (uint8_t)(still_at_bottom >> 8), (uint8_t)(still_at_bottom & 0xFF)};
+    message(0x33, numbers, sizeof numbers);
+}
+
+void __not_in_flash_func(screen_scroll_to)(int line) {
+    // 37h: one number, two bytes, high byte first.
+    const uint8_t number[2] = {(uint8_t)(line >> 8), (uint8_t)(line & 0xFF)};
+    message(0x37, number, sizeof number);
+}
+
 // An answer longer than one byte arrives one clock tick late (the chip sends one empty tick
 // first), so the three bytes read are joined up and shifted along by one bit, and the top 16
 // bits of what's left are the number.
@@ -222,4 +263,77 @@ void __not_in_flash_func(screen_fill)(uint16_t colour) {
         spi_write_blocking(spi0, row_bytes, (size_t)across * 2);
     }
     gpio_put(PIN_CS, 1);
+}
+
+// --- Keeping time with the glass (screen.h says what for) ---
+
+#define LINES_PER_REPAINT 484   // 480 lines of picture and 4 of rest (measured 31 Dec 2026)
+
+// One whole repaint, in thousand-millionths of a second, and a moment when the painting was at
+// line 0, in millionths of a second on the Pico's clock. The first is the usual figure until
+// screen_find_beat has measured it.
+static uint64_t repaint_ns = 17320000;
+static uint64_t top_us;
+
+// The moment the last screen_wait_for_line waited for.
+static uint64_t last_wait_us;
+
+void __not_in_flash_func(screen_find_top)(void) {
+    uint64_t now;
+    uint32_t line = screen_line(&now);
+    top_us = now - (line * repaint_ns / LINES_PER_REPAINT) / 1000;
+}
+
+void __not_in_flash_func(screen_find_beat)(void) {
+    // First roughly, from two asks a few thousandths of a second apart: less than one repaint,
+    // so the lines in between can simply be counted.
+    uint64_t first_us, second_us;
+    uint32_t first = screen_line(&first_us);
+    sleep_us(3500);
+    uint32_t second = screen_line(&second_us);
+    uint32_t lines = (second + LINES_PER_REPAINT - first) % LINES_PER_REPAINT;
+    if (lines != 0) {       // 0 would mean no sensible answer (the wire is out?): keep the usual figure
+        repaint_ns = (second_us - first_us) * 1000 * LINES_PER_REPAINT / lines;
+    }
+
+    // Then finely, from two "top" moments a third of a second apart: the rough figure says how
+    // many repaints went by in between, and dividing the time by that gives a much finer one.
+    screen_find_top();
+    uint64_t early_top = top_us;
+    sleep_ms(300);
+    screen_find_top();
+    uint64_t gap_ns = (top_us - early_top) * 1000;
+    uint64_t repaints = (gap_ns + repaint_ns / 2) / repaint_ns;
+    if (repaints > 0) {
+        repaint_ns = gap_ns / repaints;
+    }
+}
+
+uint32_t __not_in_flash_func(screen_repaints_x100)(void) {
+    return (uint32_t)(100000000000ull / repaint_ns);
+}
+
+void __not_in_flash_func(screen_wait_for_line)(int line) {
+    // Bring "the last time the painting was at the top" up to date, by whole repaints.
+    uint64_t now = time_us_64();
+    uint64_t repaint_us = repaint_ns / 1000;
+    if (now > top_us + repaint_us) {
+        uint64_t steps = (now - top_us) * 1000 / repaint_ns;
+        top_us += steps * repaint_ns / 1000;
+    }
+    // When the painting reaches the line in this repaint. If that was more than a few lines
+    // ago (20 lines is about 0.7 thousandths of a second), wait for the next time round.
+    uint64_t line_us = repaint_us / LINES_PER_REPAINT;
+    uint64_t when_us = top_us + (uint64_t)line * repaint_ns / LINES_PER_REPAINT / 1000;
+    if (now > when_us + 20 * line_us) {
+        when_us += repaint_us;
+    }
+    // Never twice in one repaint for nearly the same line: if the last wait ended less than a
+    // quarter of a repaint before this moment (the line asked for has moved up the screen a
+    // little), take the next time round. Two waits in one repaint for lines far apart are fine.
+    if (when_us < last_wait_us + repaint_us / 4) {
+        when_us += repaint_us;
+    }
+    last_wait_us = when_us;
+    busy_wait_until(from_us_since_boot(when_us));
 }

@@ -48,6 +48,46 @@ uint16_t screen_chip(void);
 // of its longer answers (screen.c says more).
 uint16_t screen_line(uint64_t *when_us);
 
+// Keeping time with the glass.
+//
+// The chip repaints the glass line by line, top to bottom, about 58 times a second. A change
+// sent while the painting is passing through it shows half old and half new for one repaint:
+// a tear. So changes are sent when the painting is somewhere else, and for that the Pico has
+// to know where the painting is at any moment. Asking the chip is slow (screen_line), so the
+// Pico asks now and then and keeps count in between on its own clock.
+//
+// screen_find_beat: measures how long one repaint takes. Call once, after screen_start (it
+// takes about a third of a second).
+// screen_find_top: asks the chip where the painting is, to correct the Pico's count. Call a
+// couple of times a second (it takes 2.5 thousandths of a second).
+// screen_repaints_x100: repaints a second as measured, times a hundred (5774 is 57.74).
+// screen_wait_for_line: waits until the painting reaches the given line (0 to 483). If it is
+// there or only just past, returns at once; but never twice in the same repaint for nearly the
+// same line, so calling it once for each frame gives one frame for each repaint.
+void screen_find_beat(void);
+void screen_find_top(void);
+uint32_t screen_repaints_x100(void);
+void screen_wait_for_line(int line);
+
+// Sends one rectangle of a picture to the same place on the screen. The picture must be the
+// screen's size and drawn in the wire's byte order (draw_wire_colour), and the rectangle
+// inside it (draw_inside).
+//
+// When to send, to avoid a tear: a rectangle less than half the screen wide goes down the
+// screen faster than the painting does, so send it once the painting has passed its bottom.
+// A wider one goes slower than the painting: send it just after the painting passes its top.
+void screen_send_part(const picture_t *picture, rect_t part);
+
+// The chip's own scrolling. It moves the picture up the glass without any dots being sent:
+// the chip simply starts showing its memory from a different line.
+//
+// screen_scroll_area: says which part scrolls. So many lines at the top and at the bottom of
+// the glass are held still (0 and 0 for the whole screen); the lines between scroll.
+// screen_scroll_to: the line of the chip's memory to show at the top of the scrolling part.
+// It must be one of that part's own lines. What goes off the top comes round at the bottom.
+void screen_scroll_area(int still_at_top, int still_at_bottom);
+void screen_scroll_to(int line);
+
 // Fills the whole screen with one colour (16-bit, as draw_colour makes).
 void screen_fill(uint16_t colour);
 

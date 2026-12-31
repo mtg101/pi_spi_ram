@@ -27,7 +27,13 @@ static void put_number(FILE *file, unsigned value, int bytes) {
     }
 }
 
+static int save_picture(const char *folder, const char *name, const picture_t *shown);
+
 static int save(const char *folder, const char *name) {
+    return save_picture(folder, name, &picture);
+}
+
+static int save_picture(const char *folder, const char *name, const picture_t *shown) {
     char path[1024];
     snprintf(path, sizeof path, "%s/%s.raw", folder, name);
     FILE *file = fopen(path, "wb");
@@ -35,10 +41,10 @@ static int save(const char *folder, const char *name) {
         fprintf(stderr, "frames: could not write %s\n", path);
         return 1;
     }
-    put_number(file, ACROSS, 4);
-    put_number(file, DOWN, 4);
-    for (int i = 0; i < ACROSS * DOWN; i++) {
-        put_number(file, dots[i], 2);
+    put_number(file, (unsigned)shown->width, 4);
+    put_number(file, (unsigned)shown->height, 4);
+    for (int i = 0; i < shown->width * shown->height; i++) {
+        put_number(file, shown->dots[i], 2);
     }
     fclose(file);
     printf("frames: wrote %s\n", path);
@@ -67,6 +73,20 @@ int main(int argc, char **argv) {
     memset(dots, 0, sizeof dots);
     pictures_which_way(&picture);
     failed |= save(argv[1], "which_way");
+
+    memset(dots, 0, sizeof dots);
+    pictures_letters(&picture);
+    failed |= save(argv[1], "letters");
+
+    // The screen upright, 320 across and 480 down: the same memory, the other way round.
+    const picture_t upright = {dots, DOWN, ACROSS};
+    memset(dots, 0, sizeof dots);
+    pictures_balls(&upright);
+    failed |= save_picture(argv[1], "balls", &upright);
+
+    memset(dots, 0, sizeof dots);
+    pictures_scroll_card(&upright, false);
+    failed |= save_picture(argv[1], "scroll_card", &upright);
 
     return failed;
 }
