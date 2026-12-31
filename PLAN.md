@@ -15,9 +15,6 @@ None open.
 The hello-world is on the board and working, with its messages arriving through the debug probe, and the tests
 are set up: `python tools/run_tests.py` ([tests.md](tests.md); devlog, 31 Dec).
 
-- **The board test tried for real** (`python tools/run_tests.py --board`): written but never run. Russell says
-  when the board is plugged in.
-
 1. **First picture.** Check every pin label on the screen against IDEA.md's wiring table, wire it (USB unplugged),
    and fill the screen red, green, then blue at about 20 MHz. Passes when all three colours are right. If it stays
    blank, swap the DC level first ([screens.md](screens.md) says why).

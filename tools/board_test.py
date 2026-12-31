@@ -24,8 +24,10 @@ from serial.tools import list_ports
 ROOT = Path(__file__).resolve().parent.parent
 ELF = ROOT / "build" / "pi_spi_ram.elf"
 
-# The Raspberry Pi Debug Probe's USB identity.
+# USB identities: the Raspberry Pi Debug Probe, and the Pico's own USB serial port.
+# The program prints the same lines to both.
 PROBE_VID, PROBE_PID = 0x2E8A, 0x000C
+PICO_VID, PICO_PID = 0x2E8A, 0x0009
 
 # What the program prints every half second (src/main.c).
 LINE = re.compile(r"pi_spi_ram hello (\d+): system clock (\d+) Hz, LED (on|off), red 0x([0-9A-F]{4})")
@@ -65,17 +67,35 @@ def flash():
     return True
 
 
-def find_probe_port():
-    for port in list_ports.comports():
-        if port.vid == PROBE_VID and port.pid == PROBE_PID:
-            return port.device
+def find_ports():
+    """The serial ports the program's lines arrive on: the probe's first, then the Pico's own."""
+    ports = list(list_ports.comports())
+    found = [port.device for port in ports if (port.vid, port.pid) == (PROBE_VID, PROBE_PID)]
+    found += [port.device for port in ports if (port.vid, port.pid) == (PICO_VID, PICO_PID)]
+    return found
+
+
+def open_port(port_names, tries=10):
+    """Opens the first port that will open. Only one program can have a serial port open at a
+    time, so a port a serial monitor is using is skipped. The Pico's own port also vanishes
+    for a second or two when the Pico restarts, hence the tries."""
+    said = set()
+    for _ in range(tries):
+        for name in port_names or find_ports():
+            try:
+                return serial.Serial(name, 115200, timeout=0.2)
+            except serial.SerialException:
+                if name not in said:
+                    said.add(name)
+                    print(f"  {name} won't open (is a serial monitor using it?)")
+        time.sleep(0.5)
     return None
 
 
-def listen(port_name, seconds):
-    """Every whole line that arrives in the time given."""
+def listen(port, seconds):
+    """Every whole line that arrives on the open port in the time given."""
     lines = []
-    with serial.Serial(port_name, 115200, timeout=0.2) as port:
+    with port:
         end = time.monotonic() + seconds
         pending = b""
         while time.monotonic() < end:
@@ -96,12 +116,14 @@ def main():
     if not args.no_flash and not flash():
         return 1
 
-    port_name = args.port or find_probe_port()
-    if port_name is None:
-        print("board test: no debug probe serial port found (is the probe's USB cable in?)")
+    port = open_port([args.port] if args.port else None)
+    if port is None:
+        print("board test: no serial port to listen on. Is the probe's USB cable in, and is a serial")
+        print("            monitor holding its port? Close the monitor (or stop its monitoring) and try again.")
         return 1
+    port_name = port.port
 
-    lines = listen(port_name, args.seconds)
+    lines = listen(port, args.seconds)
     hellos = [LINE.search(line) for line in lines]
     hellos = [match for match in hellos if match]
     print(f"  {port_name}: {len(lines)} lines in {args.seconds:g} s, {len(hellos)} of them hello lines")

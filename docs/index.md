@@ -29,7 +29,10 @@ and says pass or fail for each:
 - draws three whole 480x320 frames on the PC and compares them, dot for dot, with pictures kept in the repo;
 - runs cppcheck, which reads the code looking for likely mistakes.
 
-A seventh, only when asked: put the program on the real board and check what it prints.
+A seventh, only when asked: put the program on the real board and check what it prints. Its first try failed
+for a homely reason: the serial monitor in VS Code had the probe's port open, and only one program can have a
+serial port at a time. Now it says so and listens on the Pico's own USB port instead. With that, 7 of 7 pass: the
+Pico itself reports that red is 0xF800, worked out by the same drawing code the PC tests check.
 
 That works because the code is now split in two: files that touch the Pico's hardware, and files that only do
 sums on a picture in memory. The second kind doesn't care what computer it's on, so it can be tested in a

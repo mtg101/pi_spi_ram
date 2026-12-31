@@ -74,6 +74,10 @@ serial port for a few seconds (pyserial) and checks the lines the program prints
 line, the 150 MHz clock, the LED changing, and a colour worked out by the drawing code on the Pico itself; later,
 measured numbers such as `fps=24.8`. The program is the demo itself, not a special test program.
 
+Only one program can have a serial port open at a time. If a serial monitor is holding the probe's port, the
+test says so and listens on the Pico's own USB port instead (the program prints the same lines to both). Tried on
+the board 31 Dec 2026: 7 of 7 pass.
+
 **Run only when Russell asks,** having said the board is wired and plugged in ([pico2w.md](pico2w.md) has the
 probe's wiring).
 
