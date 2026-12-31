@@ -85,6 +85,10 @@ int main(int argc, char **argv) {
     failed |= save_picture(argv[1], "balls", &upright);
 
     memset(dots, 0, sizeof dots);
+    pictures_ground_card(&upright);
+    failed |= save_picture(argv[1], "ground", &upright);
+
+    memset(dots, 0, sizeof dots);
     pictures_scroll_card(&upright, false);
     failed |= save_picture(argv[1], "scroll_card", &upright);
 

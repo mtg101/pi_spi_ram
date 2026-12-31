@@ -21,17 +21,13 @@ The screen shows whole pictures from the Pico's RAM at 75 MHz, the Pico's fastes
 ninth wire. Sent in step with the glass's repaint, a whole picture shows with no tearing 28.9 times a second;
 flat out and tearing, 30.3. A bouncing ball, sending only the rectangle that changed, runs at one frame for
 every repaint, 58 a second, with no tearing. The chip's own scrolling moves the whole picture 58 steps a second
-for three bytes a step, and can't tear (devlog, 31 Dec).
+for three bytes a step, and can't tear. Mixed together, a ball bounces over an endless scrolling ground under
+a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 Dec).
 
 1. **Agree the frame design.** It's written as a proposal in [IDEA.md](IDEA.md) ("How a frame is built and
-   sent"); the ball is built that way and works. Passes when Russell has said yes or changed it.
-2. **Mix them: a scrolling ground with things moving over it.** How it should fit together, from what's been
-   measured: each frame, send the new scroll position (three bytes; it can't tear), draw and send the few rows
-   that are about to come round at the bottom (640 bytes a row), and redraw whatever sits over the ground (a
-   thing that stays put on the screen has to move in the chip's memory as the ground scrolls). A strip held
-   still at the top for the score or the frame rate. Passes when a ball bounces over an endless scrolling ground
-   at one frame a repaint, with the numbers in the devlog.
-3. **Decide what to make,** and how to control it (no buttons chosen yet).
+   sent"); the ball and the mixed demo are built that way and work. Passes when Russell has said yes or
+   changed it.
+2. **Decide what to make,** and how to control it (no buttons chosen yet).
 
 ## Later
 

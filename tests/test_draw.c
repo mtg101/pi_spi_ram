@@ -354,6 +354,57 @@ static void test_scroll_card_has_its_stripes_ball_and_square_and_a_wire_twin(voi
     }
 }
 
+static void test_ground_is_a_chessboard_with_a_pale_band_every_200_rows(void) {
+    static uint16_t dots_here[320 * 432];
+    const picture_t ring = {dots_here, 320, 432};
+    pictures_ground(&ring, 0, 320, 0, 432, false);
+    uint16_t dark = draw_colour(0, 0, 72), light = draw_colour(0, 28, 120), pale = draw_colour(120, 140, 200);
+    TEST_ASSERT_EQUAL_HEX16(pale, dots_here[0 * 320 + 100]);        // rows 0 to 3 are the pale band
+    TEST_ASSERT_EQUAL_HEX16(pale, dots_here[3 * 320 + 319]);
+    TEST_ASSERT_EQUAL_HEX16(dark, dots_here[4 * 320 + 0]);          // then the squares: 40 dots each way
+    TEST_ASSERT_EQUAL_HEX16(dark, dots_here[39 * 320 + 39]);
+    TEST_ASSERT_EQUAL_HEX16(light, dots_here[39 * 320 + 40]);
+    TEST_ASSERT_EQUAL_HEX16(light, dots_here[40 * 320 + 39]);
+    TEST_ASSERT_EQUAL_HEX16(dark, dots_here[40 * 320 + 40]);
+    TEST_ASSERT_EQUAL_HEX16(pale, dots_here[200 * 320 + 5]);        // the next pale band
+    TEST_ASSERT_EQUAL_HEX16(pale, dots_here[400 * 320 + 5]);
+}
+
+static void test_ground_goes_round_the_ring_and_a_piece_matches_the_whole(void) {
+    static uint16_t whole[320 * 432];
+    static uint16_t later[320 * 432];
+    const picture_t first = {whole, 320, 432};
+    const picture_t second = {later, 320, 432};
+    // World rows 1000 to 1431, all at once: row 1000 lands on ring row 1000 - 2 * 432 = 136.
+    pictures_ground(&first, 0, 320, 1000, 432, false);
+    TEST_ASSERT_EQUAL_HEX16(draw_colour(120, 140, 200), whole[136 * 320 + 7]);     // 1000 is a pale row
+    TEST_ASSERT_EQUAL_HEX16(draw_colour(120, 140, 200), whole[(1200 % 432) * 320 + 7]);
+    // The same world rows arriving two at a time, as scrolling does it, give the same ring.
+    memset(later, 0x55, sizeof later);
+    for (int row = 1000; row < 1432; row += 2) {
+        pictures_ground(&second, 0, 320, row, 2, false);
+    }
+    TEST_ASSERT_EQUAL_MEMORY(whole, later, sizeof whole);
+    // Mending a piece (as after a ball has been over it), across the join in the ring.
+    draw_disc(&second, 100, 431, 20, 0xFFE0);
+    draw_disc(&second, 100, -1, 20, 0xFFE0);
+    pictures_ground(&second, 80, 41, 1000 + (431 - 136) - 20, 41, false);
+    TEST_ASSERT_EQUAL_MEMORY(whole, later, sizeof whole);
+}
+
+static void test_ground_off_the_sides_or_before_the_start_is_safe(void) {
+    static uint16_t guarded[3 * 16 * 8];
+    const picture_t middle = {guarded + 128, 16, 8};
+    memset(guarded, 0x55, sizeof guarded);
+    pictures_ground(&middle, -50, 500, 0, 100, true);       // wider than the ring, many times round it
+    pictures_ground(&middle, 5, 5, -3, 10, true);           // before the start of the world: nothing
+    for (int i = 0; i < 128; i++) {
+        TEST_ASSERT_EQUAL_HEX16(0x5555, guarded[i]);
+        TEST_ASSERT_NOT_EQUAL(0x5555, guarded[128 + i]);
+        TEST_ASSERT_EQUAL_HEX16(0x5555, guarded[256 + i]);
+    }
+}
+
 static void test_which_way_is_different_in_every_corner_and_not_the_same_mirrored(void) {
     memset(big_dots, 0x55, sizeof big_dots);
     pictures_which_way(&big);
@@ -397,6 +448,9 @@ int main(void) {
     RUN_TEST(test_backdrop_mends_only_its_rectangle_and_matches_the_whole);
     RUN_TEST(test_backdrop_for_the_wire_has_every_dots_bytes_changed_over);
     RUN_TEST(test_scroll_card_has_its_stripes_ball_and_square_and_a_wire_twin);
+    RUN_TEST(test_ground_is_a_chessboard_with_a_pale_band_every_200_rows);
+    RUN_TEST(test_ground_goes_round_the_ring_and_a_piece_matches_the_whole);
+    RUN_TEST(test_ground_off_the_sides_or_before_the_start_is_safe);
     RUN_TEST(test_text_draws_the_letter_i_dot_for_dot);
     RUN_TEST(test_text_at_size_two_doubles_every_dot_and_small_letters_are_capitals);
     RUN_TEST(test_text_leaves_a_gap_for_a_shape_it_has_not_got_and_is_safe_off_the_edge);

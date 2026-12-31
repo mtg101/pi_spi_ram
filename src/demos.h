@@ -11,4 +11,8 @@ void demo_ball(void);
 // The whole picture scrolled by the chip's own scroll command: no dots are sent at all.
 void demo_scroll(void);
 
+// A ball bouncing over an endless scrolling ground, with the frame rate in a strip held still
+// at the top: the chip's scrolling and sending-what-changed, together.
+void demo_mixed(void);
+
 #endif

@@ -17,6 +17,40 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2026-12-31: A ball over an endless scrolling ground
+
+The pieces put together: a chessboard ground of two blues scrolls up the screen without end, a yellow ball
+bounces around over it, and a strip at the top stays still and shows the frame rate. Russell: "smooth, no
+tearing, strip stable and clean, can't see any seams".
+
+Each frame the Pico does three things:
+
+1. **Draws in its own copy of the picture:** mends the ground where the ball was, draws the two rows of ground
+   that are about to come round at the bottom, and draws the ball in its new place.
+2. **Sends the new scroll position** (three bytes) while the glass's painting is near the top. The chip takes
+   it up at the next repaint, so it can't tear.
+3. **Sends what changed:** the two new rows and one small rectangle round the ball, each once the painting has
+   passed below it.
+
+Measured on the board:
+
+| What | Number |
+|---|---|
+| Frames a second | 55.98 (the glass repaints 57.87 a second) |
+| Drawing one frame | 181 millionths of a second |
+| Bytes sent each frame | 5,243 (a whole picture is 307,200) |
+| Sending them | 597 millionths of a second |
+
+So a frame's work takes under 0.8 ms of the 17.3 ms each repaint allows. The two frames a second short of the
+glass's rate are the Pico printing its status line and re-checking the glass's beat twice a second (about
+20 ms each time); Russell couldn't see the hitch.
+
+How the ground goes on for ever: the chip's memory below the strip is used as a ring of 432 rows. Row number
+N of the endless ground lives in ring row N mod 432, and the scroll position says which ring row is shown
+first. The ball stays put on the glass while the ground slides under it, so in the chip's memory the ball has
+to be redrawn two rows further on every frame, and where it straddles the join of the ring it is drawn in two
+pieces.
+
 ## 2026-12-31: Scrolling for three bytes a frame
 
 The screen's chip can scroll by itself. Tell it which line of its memory to show first and the whole picture

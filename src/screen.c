@@ -329,9 +329,10 @@ void __not_in_flash_func(screen_wait_for_line)(int line) {
         when_us += repaint_us;
     }
     // Never twice in one repaint for nearly the same line: if the last wait ended less than a
-    // quarter of a repaint before this moment (the line asked for has moved up the screen a
-    // little), take the next time round. Two waits in one repaint for lines far apart are fine.
-    if (when_us < last_wait_us + repaint_us / 4) {
+    // sixteenth of a repaint (30 lines) before this moment (the line asked for has moved up the
+    // screen a little), take the next time round. Two waits in one repaint for lines further
+    // apart than that are fine.
+    if (when_us < last_wait_us + repaint_us / 16) {
         when_us += repaint_us;
     }
     last_wait_us = when_us;

@@ -40,6 +40,7 @@ set(OUR_FILES
     src/stage.c
     src/demo_ball.c
     src/demo_scroll.c
+    src/demo_mixed.c
     src/draw.c
     src/pictures.c
     src/text.c

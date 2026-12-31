@@ -128,3 +128,45 @@ void __not_in_flash_func(pictures_letters)(const picture_t *picture) {
     text_draw(picture, 20, 230, "58.02 FRAMES A SECOND: NO TEARING", 2, draw_colour(0, 255, 0));
     text_draw(picture, 20, 270, "SIZE 1: THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG 0123456789", 1, white);
 }
+
+void __not_in_flash_func(pictures_ground)(const picture_t *ring, int x, int across, int first_row, int how_many, bool wire) {
+    if (first_row < 0 || ring->height <= 0) {
+        return;
+    }
+    if (x < 0) {
+        across += x;
+        x = 0;
+    }
+    if (x + across > ring->width) {
+        across = ring->width - x;
+    }
+    uint16_t blues[2] = {draw_colour(0, 0, 72), draw_colour(0, 28, 120)};
+    uint16_t pale = draw_colour(120, 140, 200);
+    if (wire) {
+        blues[0] = draw_wire_colour(blues[0]);
+        blues[1] = draw_wire_colour(blues[1]);
+        pale = draw_wire_colour(pale);
+    }
+    for (int row = first_row; row < first_row + how_many; row++) {
+        int y = row % ring->height;
+        if (row % 200 < 4) {
+            draw_rect(ring, x, y, across, 1, pale);
+            continue;
+        }
+        // Along the row, one run of dots for each chessboard square it crosses.
+        for (int left = x; left < x + across;) {
+            int square = left / 40;
+            int right = (square + 1) * 40;
+            if (right > x + across) {
+                right = x + across;
+            }
+            draw_rect(ring, left, y, right - left, 1, blues[(square + row / 40) & 1]);
+            left = right;
+        }
+    }
+}
+
+void __not_in_flash_func(pictures_ground_card)(const picture_t *picture) {
+    pictures_ground(picture, 0, picture->width, 0, picture->height, false);
+    draw_disc(picture, picture->width / 2, picture->height / 3, 20, draw_colour(255, 220, 0));
+}

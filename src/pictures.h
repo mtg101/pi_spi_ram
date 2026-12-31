@@ -48,6 +48,22 @@ void pictures_balls(const picture_t *picture);
 // wire true: colours go in with their bytes changed over, ready to send.
 void pictures_scroll_card(const picture_t *picture, bool wire);
 
+// An endless ground for scrolling over: a chessboard of two blues, 40 dots to a square, with a
+// pale band every 200 rows. Like the backdrop it is worked out, not stored: each dot's colour
+// depends only on where it is in the "world", a picture as wide as the screen and as long as
+// you like.
+//
+// Draws world rows first_row, first_row + 1, ... (how_many of them, first_row 0 or more), from
+// column x for across dots, into a picture used as a ring: world row w goes in the picture's
+// row (w mod the picture's height). So as the world scrolls by, each new world row lands on
+// the picture row that the oldest one has just left, which is how the screen's chip scrolls.
+//
+// wire true: colours go in with their bytes changed over, ready to send.
+void pictures_ground(const picture_t *ring, int x, int across, int first_row, int how_many, bool wire);
+
+// The first rows of the ground with a ball on it, for the picture tests.
+void pictures_ground_card(const picture_t *picture);
+
 // Every letter shape there is (text.c), at size 4, with a smaller line below: white on black.
 void pictures_letters(const picture_t *picture);
 
