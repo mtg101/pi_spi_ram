@@ -1,0 +1,4 @@
+title: pi_spi_ram
+description: Devlog for a 60 fps demo on a 4" SPI screen driven by a Raspberry Pi Pico 2 W.
+theme: minima
+markdown: kramdown

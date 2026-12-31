@@ -1,0 +1,13 @@
+# Pico SDK build output
+build/
+
+# Python leftovers
+__pycache__/
+*.pyc
+
+# OS clutter
+Thumbs.db
+desktop.ini
+
+# Things Claude has moved out of the project, to delete by hand (never committed)
+_to_delete/

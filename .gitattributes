@@ -1,0 +1,9 @@
+# Text files are stored with LF line endings in git; Windows checkouts get CRLF.
+* text=auto
+
+# Binary files: never touch line endings, never try to diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.uf2 binary
