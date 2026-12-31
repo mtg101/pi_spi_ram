@@ -1,0 +1,56 @@
+# Generated Cmake Pico project file
+
+cmake_minimum_required(VERSION 3.13)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Initialise pico_sdk from installed location
+# (note this can come from environment, CMake cache etc)
+
+# == DO NOT EDIT THE FOLLOWING LINES for the Raspberry Pi Pico VS Code Extension to work ==
+if(WIN32)
+    set(USERHOME $ENV{USERPROFILE})
+else()
+    set(USERHOME $ENV{HOME})
+endif()
+set(sdkVersion 2.3.0)
+set(toolchainVersion 15_2_Rel1)
+set(picotoolVersion 2.3.0)
+set(picoVscode ${USERHOME}/.pico-sdk/cmake/pico-vscode.cmake)
+if (EXISTS ${picoVscode})
+    include(${picoVscode})
+endif()
+# ====================================================================================
+set(PICO_BOARD pico2_w CACHE STRING "Board type")
+
+# Pull in Raspberry Pi Pico SDK (must be before project)
+include(pico_sdk_import.cmake)
+
+project(pi_spi_ram C CXX ASM)
+
+# Initialise the Raspberry Pi Pico SDK
+pico_sdk_init()
+
+add_executable(pi_spi_ram
+    pi_spi_ram.c
+    )
+
+pico_set_program_name(pi_spi_ram "pi_spi_ram")
+pico_set_program_version(pi_spi_ram "0.1")
+
+# Messages (printf) go out both ways:
+#  - UART: pins GP0/GP1, read through the debug probe
+#  - USB: the Pico's own USB cable, as a serial port
+pico_enable_stdio_uart(pi_spi_ram 1)
+pico_enable_stdio_usb(pi_spi_ram 1)
+
+# pico_cyw43_arch_none: the wireless chip, only because the onboard LED hangs off it
+target_link_libraries(pi_spi_ram
+    pico_stdlib
+    pico_cyw43_arch_none
+    )
+
+# create map/bin/hex/uf2 files
+pico_add_extra_outputs(pi_spi_ram)

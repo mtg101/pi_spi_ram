@@ -42,15 +42,87 @@ This order matches the wiring table in [IDEA.md](IDEA.md).
 
 ### Things to know
 
-- **DC/RS: the listing is probably the wrong way round.** It says "high level: command, low level: data". The
-  usual rule for this family of chips is the opposite: low for a command, high for data. Start with the usual rule;
-  if the screen stays blank at the first-picture step, this is the first thing to swap.
+- **DC/RS: the listing has it the wrong way round.** It says "high level: command, low level: data" (so does the
+  LCD Wiki page for this module). The chip's datasheet shows the opposite: low for a command, high for data. Use
+  the datasheet's; if the screen stays blank at the first-picture step, this is still the first thing to swap.
 - **Backlight straight onto 3.3V** is what the listing itself suggests, as IDEA.md plans.
 - **There's a small jumper marked J1** by the power chip on the back. Not explained in the listing. A guess, from
   the small screen below which labels its own: it is for running the board from 3.3V instead of 5V. Leave it alone.
 - **The seller's example code** (seen in a customer's picture) is Arduino code using libraries called LCDWIKI_GUI,
   LCDWIKI_SPI and LCDWIKI_TOUCH, in a pack called "4.0inch_SPI_Module". So the board looks like the LCD Wiki
   4.0" SPI module, whose pages should have the chip's start-up commands. Not fetched yet.
+
+### What the chip's datasheet says (ST7796S, Sitronix, V1.0, 2014/11)
+
+Read 31 Dec 2026 from https://www.displayfuture.com/Display/datasheet/controller/ST7796s.pdf (a copy is in
+`reference/`; it's marked confidential, so it isn't in git). Page numbers are the datasheet's. These are the
+chip's facts; whether this board behaves the same is still to be tested.
+
+| What | The datasheet says | Page |
+|---|---|---|
+| The chip's own picture memory | 320 x 480 dots, 18 bits each | 8 |
+| Colours it can be sent over SPI | **16 bits a dot** (5 red, 6 green, 5 blue; 2 bytes; 65K colours) or **18 bits a dot** (6, 6, 6; 3 bytes; 262K colours). Nothing smaller: no 8-bit or 12-bit | 92-93 |
+| 24 bits a dot | A setting exists, but the SPI pages show only 16 and 18, and the memory holds 18 anyway | 190 |
+| Fastest clock when writing | One tick every 66 ns: **about 15 MHz** | 53 |
+| Fastest clock when reading back | One tick every 150 ns: about 6.7 MHz | 53 |
+| DC pin | Low for a command, high for data | 92 |
+| How often it repaints the glass | 60 times a second by default; adjustable (command B1h) | 50, 213 |
+
+**The speed limit matters.** The plan's 62.5 MHz is four times the datasheet's 15 MHz. People do run this chip
+far above the datasheet figure (from memory, not checked), but it isn't promised. At 15 MHz the sums are: the
+whole screen about 6 times a second, or about 1 dot in 10 at 60 fps. Only measuring on this board will say.
+
+**Where the limit comes from:**
+
+- **Not SPI itself:** SPI is just a clock wire and a data wire, with no speed of its own. The Pico can tick it at
+  62.5 MHz or more.
+- **The chip's promise:** its input needs each bit held steady for a while, and Sitronix only guarantees 66 ns a
+  tick. A hint that there's room: the same table asks for the clock to be high for only 15 ns and low for only
+  15 ns, which is a 30 ns tick, about 33 MHz.
+- **The wires:** 20 cm jumper wires smear fast signals. Shorter wires, faster clock.
+- **Not the glass:** it's repainted from the chip's memory 60 times a second whatever we do. (Liquid crystal is a
+  little slow to change, which blurs fast movement slightly: a different thing.)
+- **The real root: one bit at a time.** The chip also has parallel inputs (8, 16 or 18 bits a tick) and a phone
+  style fast link (MIPI), but this board only wires up SPI.
+
+**What else the chip can do:**
+
+- **Scrolling,** two commands (pages 178 and 185-186):
+  - **33h, "set up the scrolling area"** (sent once): three numbers, in lines along the chip's 480-dot length: a
+    fixed strip at one end, the scrolling band, a fixed strip at the other end. They must add up to 480.
+  - **37h, "scroll to here"** (sent whenever the picture should move): one number, which line of the chip's
+    memory is shown first in the band. Add 1 each frame and the band slides by one line. Three bytes in all.
+  - The chip's memory doesn't change: the chip just starts reading it from a different line, wrapping round. So
+    what slides off one end comes back on the other, and new scenery has to be painted into the strip that's
+    about to appear.
+  - One direction only, along the 480 length: sideways with the screen in landscape. The band is always the
+    screen's full width the other way.
+  - The datasheet says a new scroll position takes effect "at the next Panel Scan to avoid tearing effect": the
+    chip waits for its own repaint, so **scrolling shouldn't tear.**
+  - It wants the plain way of filling memory while scrolling (MADCTL's MV bit at 0), which affects how
+    landscape drawing is done. To work out at the scrolling step.
+- **These settings are for the whole screen, not per area:** 8-colour mode, invert, turning and mirroring,
+  colour depth. The only ones that take an area are scrolling (a band) and partial mode (a band stays live, the
+  rest goes blank).
+- **Turning and mirroring** (36h): landscape or portrait, flipped either way, and red/blue swapped.
+- **8-colour mode** (39h on, 38h off): shows only the top bit of each of red, green and blue. It changes what's
+  shown, not how much is sent.
+- **Partial mode** (30h, 12h): only a band of the screen stays live.
+- **Invert** (21h, 20h), **display off/on** (28h, 29h), **sleep** (10h, 11h).
+- **Reading back** (needs the SDO pin wired): the chip's ID (04h, D3h), and the colours in its memory (2Eh,
+  always as 18 bits). Useful for board tests: the Pico can check the picture really arrived.
+- **Brightness commands** (51h, 53h, 55h) exist, but on this board the backlight is wired to the LED pin, so they
+  probably do nothing here (a guess). Dimming would be done by the Pico pulsing the LED pin.
+
+**Tearing and "vblank":**
+
+- The chip has a signal for exactly this, called TE (tearing effect): it pulses when the chip finishes painting
+  the glass (commands 35h, 34h, 44h). **This board doesn't bring the TE signal out to a pin,** so it can't be
+  used as an interrupt.
+- **A way round it:** the chip can be asked which line it's painting right now (command 45h, "get scanline").
+  That needs the SDO pin wired (one more wire) and a slow read. Whether this board answers it is to be tested.
+- Without either, the Pico can still keep the chip's repaint rate and its own sending in a known relation, and
+  small changed pieces tear far less than a whole-screen redraw.
 
 ## The small ones: DollaTek 1.8" TFT (Amazon UK B07F9JH2LN), two bought
 

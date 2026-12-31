@@ -19,11 +19,28 @@ What changed, what was learned, what's next.
 
 ## 2026-12-31: The project is set up
 
-The screen has arrived (a LAFVIN 4.0" TFT, 480x320) and there's an idea: a 256x192 window, ZX Spectrum size,
-redrawn whole 60 times a second, because the full screen is too much to send that fast. The sums say the full
-screen manages about 25 fps at best and the window about 79; none of that is measured yet.
+The screen has arrived (a LAFVIN 4.0" TFT, 480x320) and the aim is smooth movement across the whole of
+it. The sums say the wire can carry the full screen about 25 times a second at best, or about 4 dots in every 10
+at 60 fps, so the trick will be in what gets sent; none of that is measured yet.
 
-Today: the repo, the plan and this devlog. No code yet, and the language isn't chosen: C/C++ or Rust. The two
+Today: the repo, the plan and this devlog. The language is C with the Pico SDK: Rust was tempting, but this
+project is for learning the Pico and hardware, and C has the best support. There's a hello-world that builds
+(a counted line and a flashing LED); it hasn't been on the board yet. The two
 listings were read and written up in [screens.md](https://github.com/mtg101/pi_spi_ram/blob/main/screens.md): the
 big screen's 14 pins are in the order the wiring plan expected, and the listing's note on the DC pin looks back
-to front, which is worth knowing before the first blank screen. Next: choose the language, then a hello-world through the debug probe.
+to front, which is worth knowing before the first blank screen. 
+Then the chip's datasheet (ST7796S), which changed the picture:
+
+- Over SPI it takes 16 or 18 bits a dot and nothing smaller. 16 it is: a third byte for colours nobody would
+  notice isn't worth it.
+- It only promises a clock of about 15 MHz, a quarter of the 62.5 the sums assumed. People run it faster, and
+  its own timing table hints at room, but the real figure for this board has to be measured.
+- It can scroll its picture by itself for three bytes, without tearing, in one direction.
+- It has a "finished painting" signal, but this board doesn't bring it out. It can be asked which line it's
+  painting, though, over the one wire we weren't going to connect. That's now a step in the plan.
+
+Whatever speed turns up, the plan is to use what the screen's hardware offers: send only what changed, and let
+the chip do the scrolling. How the tests will work is settled too
+([tests.md](https://github.com/mtg101/pi_spi_ram/blob/main/tests.md)), though none are built.
+
+Next: the hello-world onto the board through the debug probe.

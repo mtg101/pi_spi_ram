@@ -19,7 +19,19 @@ planned wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.m
 - **IDEA.md is the design:** when a planned thing there is tested (wiring, a speed), mark it measured and correct it.
 - **Before committing:** the docs are up to date (plan, devlog, README, IDEA).
 
+## Tests
+
+How testing works, and every decision: [tests.md](tests.md). Not built yet (a step in the plan). The rules:
+
+- **A changed or new expected picture is accepted only on Russell's yes,** after he's looked at old and new.
+- **Board tests run only when Russell asks,** having said the board is wired and plugged in.
+- Once `tools/run_tests.py` exists: run it before saying anything's done.
+
 ## Git and GitHub
+
+- **Dependabot's pull requests** (once the GitHub test run exists): when one's tests pass, squash-merge it and
+  delete its branch (`gh pr merge <n> --squash --delete-branch`), `git pull --ff-only`, check `main` still passes.
+  No need to tell Russell about updates that pass; if one fails, don't merge and tell him what failed.
 
 - Solo project: commits go straight on `main`. Commit and push only when Russell says to, or after asking and
   getting a yes.
@@ -28,13 +40,16 @@ planned wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.m
 
 ## On the PC
 
-- **The language isn't decided** (C/C++ with the Pico SDK, or Rust with Embassy): it's a question in PLAN.md.
-  If Rust: embedded Rust crates change fast, so check a crate's current version and its own Pico 2 W (RP2350)
-  example before using it, rather than writing from memory.
+- **The language is C with the Pico SDK** (chosen 31 Dec 2026: the project is for learning the Pico and hardware).
+  Plain C, not C++. Comments explain the hardware in plain words: the code is part of the learning.
 - **A question is open until Russell says it's decided.** "What about X?" is him thinking aloud: answer it, keep
   the question in the plan, and don't rewrite the docs as if X were chosen.
-- Rust is installed with rustup (stable). The Pico SDK (2.3.0) and its tools, `picotool` among them, are in
-  `%USERPROFILE%\.pico-sdk`, installed by the Raspberry Pi Pico extension.
+- The Pico SDK (2.3.0) and its tools (compiler, cmake, ninja, openocd, picotool) are in `%USERPROFILE%\.pico-sdk`,
+  installed by the Raspberry Pi Pico extension. To build without VS Code: put the toolchain, cmake and ninja
+  folders from there on the PATH, set `PICO_SDK_PATH`, then `cmake -S . -B build -G Ninja` and `ninja -C build`.
+  Build before saying a code change is done.
+- **Never flash the board or wire anything yourself:** Russell does both. Say what to do and wait.
+- `.vscode/` is committed (the extension needs it); keep the user's folder out of it (`${userHome}`).
 - `reference/` holds pictures saved from the shop listings: on this PC only, never committed (they aren't ours).
   What they say is written up in screens.md.
 - Sister projects in the folder beside this one: `pi2c_screen` (I2C OLED) and `mypi_blink`, both C with the Pico SDK.
