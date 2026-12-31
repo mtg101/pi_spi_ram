@@ -37,6 +37,10 @@ How testing works, and every decision: [tests.md](tests.md). Not built yet (a st
   getting a yes.
 - Only ever add to the history: no force push, amend, rebase or reset.
 - Nothing machine-specific or personal in what's committed. `build/` is never committed.
+- **Licences:** code is MIT ([LICENSE](LICENSE)), docs and our own pictures CC BY-SA 4.0
+  ([LICENSE-ASSETS.md](LICENSE-ASSETS.md)); the copyright name is "Kuro (https://github.com/mtg101)", not
+  Russell's full name. When someone else's code or files come into the repo (Unity, a font), add them to the
+  table in LICENSE-ASSETS.md in the same commit, and keep their own licence file with them.
 
 ## On the PC
 

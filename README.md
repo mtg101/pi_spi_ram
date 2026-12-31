@@ -48,5 +48,11 @@ Unplug both USB cables before wiring. The probe has two sockets: **D** (debug: p
 
 The wire colours are from memory of the official cable: check them against the mypi_blink setup, which worked.
 
+## Licence
+
+Free and open source: the code is [MIT](LICENSE), the docs and original pictures
+[CC BY-SA 4.0](LICENSE-ASSETS.md). Other people's parts keep their own licences, listed in
+[LICENSE-ASSETS.md](LICENSE-ASSETS.md).
+
 Sister projects: [pi2c_screen](https://github.com/mtg101/pi2c_screen) (an I2C OLED on a Pico) and
 [mypi_blink](https://github.com/mtg101/mypi_blink).
