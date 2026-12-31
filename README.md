@@ -11,7 +11,8 @@ yet, and the demo itself is still to be decided.
 
 - The idea, the hardware, the planned wiring and the sums: [IDEA.md](IDEA.md)
 - The screens, pin by pin, as their listings give them: [screens.md](screens.md)
-- How it's tested (decided, not built yet): [tests.md](tests.md)
+- How it's tested (decided, mostly not built yet): [tests.md](tests.md)
+- Where the memory goes, byte by byte, rewritten by every build: [memory-report.txt](memory-report.txt)
 - What's left to do, in order: [PLAN.md](PLAN.md)
 - Progress, newest first: the [devlog](docs/index.md), published at https://mtg101.github.io/pi_spi_ram/
 

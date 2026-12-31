@@ -7,7 +7,10 @@
             "isBuildCommand": true,
             "command": "${userHome}/.pico-sdk/ninja/v1.13.2/ninja",
             "args": ["-C", "${workspaceFolder}/build"],
-            "group": "build",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
             "presentation": {
                 "reveal": "always",
                 "panel": "dedicated"
@@ -16,6 +19,37 @@
             "windows": {
                 "command": "${env:USERPROFILE}/.pico-sdk/ninja/v1.13.2/ninja.exe"
             }
+        },
+        {
+            "label": "Clean Project",
+            "type": "process",
+            "command": "${userHome}/.pico-sdk/ninja/v1.13.2/ninja",
+            "args": ["-C", "${workspaceFolder}/build", "-t", "clean"],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": [],
+            "windows": {
+                "command": "${env:USERPROFILE}/.pico-sdk/ninja/v1.13.2/ninja.exe"
+            }
+        },
+        {
+            "label": "Rebuild Project (from scratch)",
+            "dependsOrder": "sequence",
+            "dependsOn": ["Clean Project", "Compile Project"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Memory Report",
+            "type": "process",
+            "command": "python",
+            "args": ["${workspaceFolder}/tools/mem_report.py", "--check", "--colour", "always"],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
         },
         {
             "label": "Run Project",

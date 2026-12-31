@@ -46,6 +46,11 @@ How testing works, and every decision: [tests.md](tests.md). Not built yet (a st
 
 - **The language is C with the Pico SDK** (chosen 31 Dec 2026: the project is for learning the Pico and hardware).
   Plain C, not C++. Comments explain the hardware in plain words: the code is part of the learning.
+- **Our code runs from RAM:** every function of ours is declared with `__not_in_flash_func(name)`. The SDK and
+  the wireless driver (kept for the onboard LED) stay in flash. The build fails if one of ours lands in flash.
+- **Memory is watched:** every build runs `tools/mem_report.py`, which rewrites `memory-report.txt` (kept in
+  git) and prints what changed since the last commit. When RAM or flash use changes, say by how much and why in
+  the message, and commit the new report with the change that caused it.
 - **A question is open until Russell says it's decided.** "What about X?" is him thinking aloud: answer it, keep
   the question in the plan, and don't rewrite the docs as if X were chosen.
 - The Pico SDK (2.3.0) and its tools (compiler, cmake, ninja, openocd, picotool) are in `%USERPROFILE%\.pico-sdk`,

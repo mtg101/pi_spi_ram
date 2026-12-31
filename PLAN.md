@@ -30,6 +30,7 @@ LED flashes and the PC shows the "pi_spi_ram hello" lines counting up.
    the one command is green here and the run is green on GitHub.
    - Install cppcheck on this PC (ask Russell before installing).
    - Unity copied into `tests/unity/`, its version and licence noted.
+   - The memory report (built: it runs in every build) added to the one command and the GitHub run.
    - `tools/run_tests.py`, the picture tool, the board-test script (`--board`, tried when the board's wired).
    - The GitHub workflow, and Dependabot set to watch it.
 2. **First picture.** Check every pin label on the screen against IDEA.md's wiring table, wire it (USB unplugged),
@@ -51,6 +52,9 @@ LED flashes and the PC shows the "pi_spi_ram hello" lines counting up.
 7. **Decide what to make,** and how to control it (no buttons chosen yet).
 
 ## Later
+
+- **Use both cores** (Russell, 31 Dec: "we'll certainly want to try using both the cores at some point just to
+  learn how it works"). A first try could be small: the second core flashing the LED or drawing half the picture.
 
 - The two small 1.8" screens ([screens.md](screens.md)) added to the demo.
 - The big screen's touch layer and SD card slot (not wired at first).

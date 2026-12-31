@@ -1,0 +1,41 @@
+pi_spi_ram: where the memory goes
+Made by tools/mem_report.py from the build's map file. Don't edit by hand.
+Every size is given in bytes and in KiB (1 KiB = 1,024 bytes).
+
+RAM: the main block is 524,288 bytes (512.0 KiB)
+  RAM, ours: code                                         116 bytes      0.1 KiB
+  RAM, Pico SDK: code                                   1,028 bytes      1.0 KiB
+  RAM, Pico SDK: variables                              1,023 bytes      1.0 KiB
+  RAM, USB serial (in the SDK): code                    2,820 bytes      2.8 KiB
+  RAM, USB serial (in the SDK): variables               1,890 bytes      1.8 KiB
+  RAM, wireless chip's driver: variables                2,414 bytes      2.4 KiB
+  RAM, C library: code                                  1,548 bytes      1.5 KiB
+  RAM, RAM-to-flash stepping stones: code                  88 bytes      0.1 KiB
+  RAM, padding between pieces                              21 bytes      0.0 KiB
+RAM used                                               10,948 bytes     10.7 KiB
+RAM free                                              513,340 bytes    501.3 KiB
+
+Our own big things in RAM (1,024 bytes (1.0 KiB) or more), counted in the lines above
+  none yet (the picture buffer will show here)
+
+Stacks: outside the main block, in two side blocks of 4,096 bytes (4.0 KiB) each
+  stack, first core                                     2,048 bytes      2.0 KiB
+  stack, second core (0 until that core is used)            0 bytes      0.0 KiB
+
+Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
+  flash, everyone's: text strings                       1,448 bytes      1.4 KiB
+  flash, Pico SDK: code                                18,366 bytes     17.9 KiB
+  flash, Pico SDK: constants                              501 bytes      0.5 KiB
+  flash, Pico SDK: other                                  168 bytes      0.2 KiB
+  flash, USB serial (in the SDK): code                  8,412 bytes      8.2 KiB
+  flash, USB serial (in the SDK): constants               170 bytes      0.2 KiB
+  flash, USB serial (in the SDK): other                     4 bytes      0.0 KiB
+  flash, wireless chip's driver: code                  11,980 bytes     11.7 KiB
+  flash, wireless chip's driver: constants                490 bytes      0.5 KiB
+  flash, wireless chip's firmware: constants          225,983 bytes    220.7 KiB
+  flash, C library: code                                  208 bytes      0.2 KiB
+  flash, C library: other                                   8 bytes      0.0 KiB
+  flash, RAM-to-flash stepping stones: code               144 bytes      0.1 KiB
+flash used (with the copy of what loads into RAM)     273,776 bytes    267.4 KiB
+
+All of our functions run from RAM.

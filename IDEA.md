@@ -74,6 +74,12 @@ RAM: one full-screen buffer is 307 KB and fits in the Pico's 520 KB, leaving abo
 ## Suggested approach
 
 - **C with the Pico SDK** (board `pico2_w`), chosen 31 Dec 2026. Russell: the project is for learning the Pico and hardware, and C has the best support and is easiest. Rust was considered.
+- **Our code runs from RAM, not flash** (Russell, 31 Dec 2026: for the challenge, and it's the fastest). Flash is where it's stored and loaded from at power-on. If things get too big, loading extra things from flash can be looked at later, with the core effects still in RAM.
+  - How: every function of ours is marked `__not_in_flash_func(...)`. A test checks none was missed ([tests.md](tests.md)).
+  - **The Pico SDK and the wireless chip's driver stay in flash,** because Russell wants the onboard LED kept (a simple "is it on?" check) and the LED hangs off the wireless chip, whose firmware is about 223 KiB: measured, it does not fit in RAM beside the picture.
+  - Not yet in RAM: our text strings and other constants (the compiler puts them in flash). Tables the effects need fast will be put in RAM by hand.
+- **RAM budget (measured from the build, 31 Dec 2026):** the main block is 512 KiB. The other 8 KiB of the 520 is two side blocks for the stacks: the first core's is 2 KiB; the second core gets one only when it's used. The hello-world uses 10.7 KiB. A 300 KiB picture leaves about 201 KiB. The live numbers are in [memory-report.txt](memory-report.txt), rewritten by every build.
+- **The ARM cores** (the chip also has RISC-V ones; ARM is what the build uses, and mypi_blink found RISC-V had trouble starting the wireless chip). There are two; using the second is not planned yet.
 - One full-screen buffer in RAM holding the picture; DMA sends it (or pieces of it) to the screen while the program gets on with drawing.
 - Movement is kept smooth by sending only what changed and by the chip's scrolling (see The idea, above); how they fit together is a step in [PLAN.md](PLAN.md).
 - Print the measured fps, draw time and send time through the debug probe (UART on GP0 and GP1, which the screen doesn't use).

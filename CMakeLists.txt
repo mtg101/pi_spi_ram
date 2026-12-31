@@ -54,3 +54,15 @@ target_link_libraries(pi_spi_ram
 
 # create map/bin/hex/uf2 files
 pico_add_extra_outputs(pi_spi_ram)
+
+# After every build: say where the memory went (RAM and flash, ours and everyone else's),
+# save it as memory-report.txt, and fail the build if a function of ours landed in flash.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_custom_command(TARGET pi_spi_ram POST_BUILD
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/tools/mem_report.py
+                --map ${CMAKE_CURRENT_BINARY_DIR}/pi_spi_ram.elf.map --check --colour always
+        VERBATIM)
+else()
+    message(WARNING "Python 3 not found: no memory report after the build (tools/mem_report.py)")
+endif()

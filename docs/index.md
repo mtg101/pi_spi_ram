@@ -43,4 +43,11 @@ Whatever speed turns up, the plan is to use what the screen's hardware offers: s
 the chip do the scrolling. How the tests will work is settled too
 ([tests.md](https://github.com/mtg101/pi_spi_ram/blob/main/tests.md)), though none are built.
 
+And a rule for the code: ours runs from RAM, not flash, for the challenge and the speed. The Pico SDK and the
+wireless chip's driver stay in flash, because the onboard LED hangs off that chip and its firmware (about 221 KiB)
+won't fit in RAM beside a 300 KiB picture. To stop memory creeping up unseen, every build now ends with a report
+of where each byte went (RAM and flash, ours and everyone else's), kept in git as
+[memory-report.txt](https://github.com/mtg101/pi_spi_ram/blob/main/memory-report.txt), and the build fails if a
+function of ours lands in flash. Today: 10.7 KiB of RAM used, of 512.
+
 Next: the hello-world onto the board through the debug probe.
