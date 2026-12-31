@@ -40,6 +40,10 @@ Pin 1 (VCC) is at the end marked on the board; the labels are printed on the bac
 
 This order matches the wiring table in [IDEA.md](IDEA.md).
 
+**Checked against the real board, 31 Dec 2026** (Russell's photo of its back): all 14 labels are printed there in
+exactly this order, and the board says "4.0 TFT SPI 480X320 V1.1". The SD card slot has its own four holes at the
+other end (SD_CS, SD_MOSI, SD_MISO, SD_SCK), with no pins fitted, so it can't get in the way.
+
 ### Things to know
 
 - **DC/RS: the listing has it the wrong way round.** It says "high level: command, low level: data" (so does the

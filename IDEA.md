@@ -37,7 +37,8 @@ The Pico has its header pins fitted (Russell, 31 Dec 2026). The screen's details
 
 ## Wiring (planned, not tested)
 
-Check every name against the labels printed on the screen before connecting. Pico signals are 3.3V only.
+The names were checked against the labels printed on the screen, 31 Dec 2026: they match ([screens.md](screens.md)).
+Pico signals are 3.3V only. The same wiring drawn as it looks on a breadboard, hole by hole: [wiring.md](wiring.md).
 
 | Screen pin | Pico pin | Physical pin |
 |---|---|---|

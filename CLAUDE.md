@@ -1,7 +1,7 @@
 # pi_spi_ram: Claude Code
 
 Claude Code loads this file at the start of every session. What's here: [README.md](README.md). The idea, hardware,
-planned wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.md](screens.md). The Pico 2 W itself (pins, the debug probe's wiring, official documents, what's tested): [pico2w.md](pico2w.md). What's left to do: [PLAN.md](PLAN.md). Progress: the devlog,
+planned wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.md](screens.md). The wiring on a breadboard: [wiring.md](wiring.md) (its pictures are drawn by `tools/draw_wiring.py`: when the wiring changes, change its list and redraw). The Pico 2 W itself (pins, the debug probe's wiring, official documents, what's tested): [pico2w.md](pico2w.md). What's left to do: [PLAN.md](PLAN.md). Progress: the devlog,
 [docs/index.md](docs/index.md), published by GitHub Pages at https://mtg101.github.io/pi_spi_ram/.
 
 ## Working with Russell on hardware

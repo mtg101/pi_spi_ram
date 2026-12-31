@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1292" viewBox="0 0 900 1292">
+<rect width="900" height="1292" fill="#fff"/>
+<text x="450.0" y="48.0" font-size="26" fill="#222" text-anchor="middle" font-weight="600" style="font-family:'Segoe UI',Arial,sans-serif">The big screen’s pins, from the back</text>
+<text x="450.0" y="78.0" font-size="15" fill="#444" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">As it looks lying face down, pins at the top. Pin 1 (VCC) is nearest the left corner.</text>
+<rect x="230.0" y="300" width="440" height="770.0" rx="4" fill="#c8102e" stroke="#8a0a1f" stroke-width="2"/>
+<circle cx="252.0" cy="322.0" r="9" fill="#fff" stroke="#8a0a1f" stroke-width="2"/>
+<circle cx="648.0" cy="322.0" r="9" fill="#fff" stroke="#8a0a1f" stroke-width="2"/>
+<circle cx="252.0" cy="1048.0" r="9" fill="#fff" stroke="#8a0a1f" stroke-width="2"/>
+<circle cx="648.0" cy="1048.0" r="9" fill="#fff" stroke="#8a0a1f" stroke-width="2"/>
+<rect x="299.1" y="292" width="253.4" height="20" fill="#f4d000" stroke="#b39a00"/>
+<rect x="305.6" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="308.1" cy="246" r="8.5" fill="#1d7a35"/>
+<text x="308.1" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">1</text>
+<text x="313.1" y="230.0" font-size="15" fill="#1d7a35" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 313.1 230.0)">VCC</text>
+<text x="311.1" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 311.1 322.0)">VCC</text>
+<rect x="323.7" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="326.2" cy="246" r="8.5" fill="#1d7a35"/>
+<text x="326.2" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">2</text>
+<text x="331.2" y="230.0" font-size="15" fill="#1d7a35" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 331.2 230.0)">GND</text>
+<text x="329.2" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 329.2 322.0)">GND</text>
+<rect x="341.8" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="344.3" cy="246" r="8.5" fill="#1d7a35"/>
+<text x="344.3" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">3</text>
+<text x="349.3" y="230.0" font-size="15" fill="#1d7a35" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 349.3 230.0)">CS</text>
+<text x="347.3" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 347.3 322.0)">CS</text>
+<rect x="359.9" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="362.4" cy="246" r="8.5" fill="#1d7a35"/>
+<text x="362.4" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">4</text>
+<text x="367.4" y="230.0" font-size="15" fill="#1d7a35" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 367.4 230.0)">RESET</text>
+<text x="365.4" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 365.4 322.0)">RESET</text>
+<rect x="378.0" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="380.5" cy="246" r="8.5" fill="#1d7a35"/>
+<text x="380.5" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">5</text>
+<text x="385.5" y="230.0" font-size="15" fill="#1d7a35" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 385.5 230.0)">DC/RS</text>
+<text x="383.5" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 383.5 322.0)">DC/RS</text>
+<rect x="396.1" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="398.6" cy="246" r="8.5" fill="#1d7a35"/>
+<text x="398.6" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">6</text>
+<text x="403.6" y="230.0" font-size="15" fill="#1d7a35" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 403.6 230.0)">SDI(MOSI)</text>
+<text x="401.6" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 401.6 322.0)">SDI(MOSI)</text>
+<rect x="414.2" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="416.7" cy="246" r="8.5" fill="#1d7a35"/>
+<text x="416.7" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">7</text>
+<text x="421.7" y="230.0" font-size="15" fill="#1d7a35" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 421.7 230.0)">SCK</text>
+<text x="419.7" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 419.7 322.0)">SCK</text>
+<rect x="432.4" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="434.9" cy="246" r="8.5" fill="#1d7a35"/>
+<text x="434.9" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">8</text>
+<text x="439.9" y="230.0" font-size="15" fill="#1d7a35" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 439.9 230.0)">LED</text>
+<text x="437.9" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 437.9 322.0)">LED</text>
+<rect x="450.5" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="453.0" cy="246" r="8.5" fill="#c46a00"/>
+<text x="453.0" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">9</text>
+<text x="458.0" y="230.0" font-size="15" fill="#c46a00" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 458.0 230.0)">SDO(MISO)</text>
+<text x="456.0" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 456.0 322.0)">SDO(MISO)</text>
+<rect x="468.6" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="471.1" cy="246" r="8.5" fill="#8a8a8a"/>
+<text x="471.1" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">10</text>
+<text x="476.1" y="230.0" font-size="15" fill="#8a8a8a" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 476.1 230.0)">T_CLK</text>
+<text x="474.1" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 474.1 322.0)">T_CLK</text>
+<rect x="486.7" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="489.2" cy="246" r="8.5" fill="#8a8a8a"/>
+<text x="489.2" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">11</text>
+<text x="494.2" y="230.0" font-size="15" fill="#8a8a8a" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 494.2 230.0)">T_CS</text>
+<text x="492.2" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 492.2 322.0)">T_CS</text>
+<rect x="504.8" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="507.3" cy="246" r="8.5" fill="#8a8a8a"/>
+<text x="507.3" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">12</text>
+<text x="512.3" y="230.0" font-size="15" fill="#8a8a8a" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 512.3 230.0)">T_DIN</text>
+<text x="510.3" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 510.3 322.0)">T_DIN</text>
+<rect x="522.9" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="525.4" cy="246" r="8.5" fill="#8a8a8a"/>
+<text x="525.4" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">13</text>
+<text x="530.4" y="230.0" font-size="15" fill="#8a8a8a" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 530.4 230.0)">T_DO</text>
+<text x="528.4" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 528.4 322.0)">T_DO</text>
+<rect x="541.0" y="260" width="5" height="46" fill="#b9b9b9" stroke="#777" stroke-width="0.7"/>
+<circle cx="543.5" cy="246" r="8.5" fill="#8a8a8a"/>
+<text x="543.5" y="250.0" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">14</text>
+<text x="548.5" y="230.0" font-size="15" fill="#8a8a8a" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 548.5 230.0)">T_IRQ</text>
+<text x="546.5" y="322.0" font-size="6.5" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 546.5 322.0)">T_IRQ</text>
+<rect x="432.4" y="400.1" width="26" height="34" fill="#111"/>
+<text x="626.0" y="700.4" font-size="15" fill="#fff" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 626.0 700.4)">4.0  TFT  SPI  480X320  V1.1</text>
+<rect x="260.8" y="638.8" width="127.6" height="223.3" rx="3" fill="#cfd3d6" stroke="#8d9296" stroke-width="2"/>
+<text x="324.6" y="746.4" font-size="14" fill="#555" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">SD card</text>
+<text x="324.6" y="764.4" font-size="14" fill="#555" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">slot</text>
+<circle cx="425.8" cy="1054.0" r="5" fill="#fff" stroke="#d4af37" stroke-width="2.5"/>
+<text x="429.8" y="1042.0" font-size="11" fill="#fff" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 429.8 1042.0)">SD_CS</text>
+<circle cx="443.9" cy="1054.0" r="5" fill="#fff" stroke="#d4af37" stroke-width="2.5"/>
+<text x="447.9" y="1042.0" font-size="11" fill="#fff" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 447.9 1042.0)">SD_MOSI</text>
+<circle cx="462.0" cy="1054.0" r="5" fill="#fff" stroke="#d4af37" stroke-width="2.5"/>
+<text x="466.0" y="1042.0" font-size="11" fill="#fff" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 466.0 1042.0)">SD_MISO</text>
+<circle cx="480.1" cy="1054.0" r="5" fill="#fff" stroke="#d4af37" stroke-width="2.5"/>
+<text x="484.1" y="1042.0" font-size="11" fill="#fff" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 484.1 1042.0)">SD_SCK</text>
+<circle cx="88" cy="1115.0" r="9" fill="#1d7a35"/>
+<text x="110.0" y="1120.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">Pins 1 to 8: wired for the first picture.</text>
+<circle cx="88" cy="1145.0" r="9" fill="#c46a00"/>
+<text x="110.0" y="1150.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">Pin 9, SDO(MISO): the screen talking back. Wired later, once its voltage is checked.</text>
+<circle cx="88" cy="1175.0" r="9" fill="#8a8a8a"/>
+<text x="110.0" y="1180.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">Pins 10 to 14, the T_ pins: the touch layer. Not used.</text>
+<circle cx="88" cy="1205.0" r="6" fill="#fff" stroke="#d4af37" stroke-width="3"/>
+<text x="110.0" y="1210.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">The four SD_ holes: the SD card slot’s own wires. No pins fitted. Not used.</text>
+<text x="64.0" y="1248.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">Turned face up with the pins toward you, the order flips: VCC is then on the left, as the breadboard</text>
+<text x="64.0" y="1270.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">picture shows.</text>
+</svg>

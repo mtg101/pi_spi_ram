@@ -12,6 +12,7 @@ screen yet, and the demo itself is still to be decided.
 
 - The idea, the hardware, the planned wiring and the sums: [IDEA.md](IDEA.md)
 - The screens, pin by pin, as their listings give them: [screens.md](screens.md)
+- The screen's wiring, drawn as it looks on a breadboard: [wiring.md](wiring.md)
 - The Pico 2 W: what it is, its pins, the debug probe's wiring and the official documents: [pico2w.md](pico2w.md)
 - How it's tested, and the one command that runs every test: [tests.md](tests.md)
 - Where the memory goes, byte by byte, rewritten by every build: [memory-report.txt](memory-report.txt)
@@ -23,7 +24,7 @@ screen yet, and the demo itself is still to be decided.
 | Part | Details |
 |---|---|
 | Board | Raspberry Pi Pico 2 W (RP2350) |
-| Screen | LAFVIN 4.0" TFT, 480x320, ST7796S chip, 4-wire SPI (as listed; not yet checked against the board) |
+| Screen | LAFVIN 4.0" TFT, 480x320, ST7796S chip, 4-wire SPI (pin labels checked against the board; not yet wired) |
 | Maybe later | Two DollaTek 1.8" TFTs, 128x160, ST7735 chip, SPI |
 
 ## Building and running

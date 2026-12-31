@@ -6,7 +6,9 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 ## Questions for Russell
 
-None open.
+- **How long is the breadboard, and how will the screen join it?** [wiring.md](wiring.md)'s pictures assume the
+  Pico at number 1 with the USB off the end, and wires with sockets pushed onto the screen's pins. The other
+  way (the screen's pins in a longer breadboard) isn't drawn. The answer says whether the pictures need redrawing.
 
 ## Do next, in order
 
@@ -15,7 +17,7 @@ None open.
 The hello-world is on the board and working, with its messages arriving through the debug probe, and the tests
 are set up: `python tools/run_tests.py` ([tests.md](tests.md); devlog, 31 Dec).
 
-1. **First picture.** Check every pin label on the screen against IDEA.md's wiring table, wire it (USB unplugged),
+1. **First picture.** The pin labels are checked (they match). Wire it on the breadboard as [wiring.md](wiring.md) shows (USB unplugged),
    and fill the screen red, green, then blue at about 20 MHz. Passes when all three colours are right. If it stays
    blank, swap the DC level first ([screens.md](screens.md) says why).
 2. **Full speed.** Raise the SPI speed to 62.5 MHz and measure the full-screen fps. Passes when the measured number

@@ -1,0 +1,643 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1471" viewBox="0 0 900 1471">
+<rect width="900" height="1471" fill="#fff"/>
+<text x="450.0" y="48.0" font-size="26" fill="#222" text-anchor="middle" font-weight="600" style="font-family:'Segoe UI',Arial,sans-serif">Step 1: the three power wires</text>
+<rect x="56" y="96" width="583.4" height="324" fill="#c8102e" stroke="#8a0a1f" stroke-width="2"/>
+<rect x="84.3" y="96" width="526.7" height="210.6" fill="#15171c" stroke="#000"/>
+<polygon points="52,84 52,88 72,98 92,88 112,98 132,88 152,98 172,88 192,98 212,88 232,98 252,88 272,98 292,88 312,98 332,88 352,98 372,88 392,98 412,88 432,98 452,88 472,98 492,88 512,98 532,88 552,98 572,88 592,98 612,88 632,98 652,88 672,98 663,84" fill="#fff"/>
+<text x="347.7" y="166.0" font-size="20" fill="#9aa3b5" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">the screen, face up</text>
+<text x="347.7" y="194.0" font-size="13" fill="#727b8c" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">(this is its bottom end: the rest is off the picture)</text>
+<circle cx="78.0" cy="398" r="9" fill="#fff" stroke="#8a0a1f" stroke-width="2"/>
+<circle cx="617.4" cy="398" r="9" fill="#fff" stroke="#8a0a1f" stroke-width="2"/>
+<rect x="154" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="164.0" y="384.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 164.0 384.0)">VCC</text>
+<rect x="178" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="188.0" y="384.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 188.0 384.0)">GND</text>
+<rect x="202" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="212.0" y="384.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 212.0 384.0)">CS</text>
+<rect x="226" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="236.0" y="384.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 236.0 384.0)">RESET</text>
+<rect x="250" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="260.0" y="384.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 260.0 384.0)">DC/RS</text>
+<rect x="274" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="284.0" y="384.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 284.0 384.0)">SDI(MOSI)</text>
+<rect x="298" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="308.0" y="384.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 308.0 384.0)">SCK</text>
+<rect x="322" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="332.0" y="384.0" font-size="11.5" fill="#fff" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 332.0 384.0)">LED</text>
+<rect x="346" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="356.0" y="384.0" font-size="10" fill="#f0a3b0" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 356.0 384.0)">SDO(MISO)</text>
+<rect x="370" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="380.0" y="384.0" font-size="10" fill="#f0a3b0" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 380.0 384.0)">T_CLK</text>
+<rect x="394" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="404.0" y="384.0" font-size="10" fill="#f0a3b0" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 404.0 384.0)">T_CS</text>
+<rect x="418" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="428.0" y="384.0" font-size="10" fill="#f0a3b0" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 428.0 384.0)">T_DIN</text>
+<rect x="442" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="452.0" y="384.0" font-size="10" fill="#f0a3b0" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 452.0 384.0)">T_DO</text>
+<rect x="466" y="390" width="12" height="12" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="476.0" y="384.0" font-size="10" fill="#f0a3b0" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 476.0 384.0)">T_IRQ</text>
+<text x="136.0" y="400.0" font-size="10" fill="#fff" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">pin 1</text>
+<text x="494.0" y="400.0" font-size="10" fill="#fff" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">pin 14</text>
+<rect x="72.0" y="560" width="756" height="494" rx="10" fill="#f2f2ee" stroke="#cfcfc8"/>
+<rect x="72.0" y="794" width="756" height="36" fill="#dcdcd6"/>
+<line x1="96.0" y1="578" x2="804.0" y2="578" stroke="#2a6fdb" stroke-width="2"/>
+<text x="84.0" y="606.0" font-size="18" fill="#2a6fdb" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">−</text>
+<text x="816.0" y="606.0" font-size="18" fill="#2a6fdb" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">−</text>
+<rect x="98.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="596" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="596" width="8" height="8" fill="#555"/>
+<line x1="96.0" y1="646" x2="804.0" y2="646" stroke="#d62828" stroke-width="2"/>
+<text x="84.0" y="630.0" font-size="18" fill="#d62828" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">+</text>
+<text x="816.0" y="630.0" font-size="18" fill="#d62828" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">+</text>
+<rect x="98.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="620" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="620" width="8" height="8" fill="#555"/>
+<line x1="96.0" y1="978" x2="804.0" y2="978" stroke="#2a6fdb" stroke-width="2"/>
+<text x="84.0" y="1006.0" font-size="18" fill="#2a6fdb" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">−</text>
+<text x="816.0" y="1006.0" font-size="18" fill="#2a6fdb" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">−</text>
+<rect x="98.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="996" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="996" width="8" height="8" fill="#555"/>
+<line x1="96.0" y1="1046" x2="804.0" y2="1046" stroke="#d62828" stroke-width="2"/>
+<text x="84.0" y="1030.0" font-size="18" fill="#d62828" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">+</text>
+<text x="816.0" y="1030.0" font-size="18" fill="#d62828" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">+</text>
+<rect x="98.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="1020" width="8" height="8" fill="#555"/>
+<rect x="92.0" y="668" width="20" height="120" rx="4" fill="#c9ecd0"/>
+<rect x="140.0" y="668" width="20" height="120" rx="4" fill="#c9ecd0"/>
+<rect x="188.0" y="668" width="20" height="120" rx="4" fill="#c9ecd0"/>
+<rect x="92.0" y="836" width="20" height="120" rx="4" fill="#c9ecd0"/>
+<rect x="116.0" y="836" width="20" height="120" rx="4" fill="#c9ecd0"/>
+<rect x="140.0" y="836" width="20" height="120" rx="4" fill="#c9ecd0"/>
+<text x="86.0" y="685.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">j</text>
+<text x="814.0" y="685.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">j</text>
+<rect x="98.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="676" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="676" width="8" height="8" fill="#555"/>
+<text x="86.0" y="709.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">i</text>
+<text x="814.0" y="709.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">i</text>
+<rect x="98.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="700" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="700" width="8" height="8" fill="#555"/>
+<text x="86.0" y="733.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">h</text>
+<text x="814.0" y="733.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">h</text>
+<rect x="98.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="724" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="724" width="8" height="8" fill="#555"/>
+<text x="86.0" y="757.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">g</text>
+<text x="814.0" y="757.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">g</text>
+<rect x="98.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="748" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="748" width="8" height="8" fill="#555"/>
+<text x="86.0" y="781.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">f</text>
+<text x="814.0" y="781.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">f</text>
+<rect x="98.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="772" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="772" width="8" height="8" fill="#555"/>
+<text x="86.0" y="853.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">e</text>
+<text x="814.0" y="853.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">e</text>
+<rect x="98.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="844" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="844" width="8" height="8" fill="#555"/>
+<text x="86.0" y="877.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">d</text>
+<text x="814.0" y="877.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">d</text>
+<rect x="98.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="868" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="868" width="8" height="8" fill="#555"/>
+<text x="86.0" y="901.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">c</text>
+<text x="814.0" y="901.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">c</text>
+<rect x="98.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="892" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="892" width="8" height="8" fill="#555"/>
+<text x="86.0" y="925.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">b</text>
+<text x="814.0" y="925.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">b</text>
+<rect x="98.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="916" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="916" width="8" height="8" fill="#555"/>
+<text x="86.0" y="949.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">a</text>
+<text x="814.0" y="949.0" font-size="13" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">a</text>
+<rect x="98.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="122.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="146.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="170.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="194.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="218.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="242.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="266.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="290.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="314.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="338.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="362.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="386.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="410.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="434.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="458.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="482.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="506.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="530.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="554.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="578.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="602.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="626.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="650.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="674.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="698.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="722.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="746.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="770.0" y="940" width="8" height="8" fill="#555"/>
+<rect x="794.0" y="940" width="8" height="8" fill="#555"/>
+<text x="102.0" y="972.0" font-size="12" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">1</text>
+<text x="198.0" y="972.0" font-size="12" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">5</text>
+<text x="318.0" y="972.0" font-size="12" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">10</text>
+<text x="438.0" y="972.0" font-size="12" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">15</text>
+<text x="558.0" y="972.0" font-size="12" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">20</text>
+<text x="678.0" y="972.0" font-size="12" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">25</text>
+<text x="798.0" y="972.0" font-size="12" fill="#888" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">30</text>
+<rect x="88.0" y="715" width="484.0" height="194" rx="6" fill="#1f7a45" stroke="#145530" stroke-width="2"/>
+<rect x="76.0" y="776.0" width="46" height="72" rx="4" fill="#c9c9c9" stroke="#8d8d8d" stroke-width="2"/>
+<text x="99.0" y="816.0" font-size="11" fill="#555" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 99.0 816.0)">USB</text>
+<rect x="148.0" y="798.0" width="30" height="28" rx="3" fill="#e8e8e8" stroke="#999"/>
+<circle cx="163.0" cy="812.0" r="7" fill="#fff" stroke="#999"/>
+<text x="163.0" y="792.0" font-size="8" fill="#d7f0df" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">BOOTSEL</text>
+<rect x="266.0" y="792.0" width="40" height="40" fill="#111"/>
+<text x="286.0" y="816.0" font-size="8" fill="#aaa" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">RP2350</text>
+<circle cx="352.0" cy="816.0" r="4.5" fill="#d4af37" stroke="#7d6a1c"/>
+<circle cx="366.0" cy="816.0" r="4.5" fill="#d4af37" stroke="#7d6a1c"/>
+<circle cx="380.0" cy="816.0" r="4.5" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="366.0" y="804.0" font-size="8" fill="#d7f0df" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">DEBUG</text>
+<rect x="420.0" y="788.0" width="96" height="48" rx="3" fill="#cfd3d6" stroke="#8d9296" stroke-width="2"/>
+<text x="468.0" y="816.0" font-size="10" fill="#555" text-anchor="middle" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">wireless</text>
+<text x="212.0" y="817.0" font-size="13" fill="#d7f0df" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">Pico 2 W</text>
+<circle cx="102.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="106.0" y="884.0" font-size="10.5" fill="#ffe45c" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 106.0 884.0)">GP0</text>
+<circle cx="102.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="106.0" y="740.0" font-size="10.5" fill="#ffe45c" text-anchor="end" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 106.0 740.0)">VBUS</text>
+<circle cx="126.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="130.0" y="884.0" font-size="10.5" fill="#ffe45c" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 130.0 884.0)">GP1</text>
+<circle cx="126.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="130.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 130.0 740.0)">VSYS</text>
+<circle cx="150.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="154.0" y="884.0" font-size="10.5" fill="#ffe45c" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 154.0 884.0)">GND</text>
+<circle cx="150.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="154.0" y="740.0" font-size="10.5" fill="#ffe45c" text-anchor="end" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 154.0 740.0)">GND</text>
+<circle cx="174.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="178.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 178.0 884.0)">GP2</text>
+<circle cx="174.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="178.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 178.0 740.0)">3V3_EN</text>
+<circle cx="198.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="202.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 202.0 884.0)">GP3</text>
+<circle cx="198.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="202.0" y="740.0" font-size="10.5" fill="#ffe45c" text-anchor="end" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 202.0 740.0)">3V3(OUT)</text>
+<circle cx="222.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="226.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 226.0 884.0)">GP4</text>
+<circle cx="222.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="226.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 226.0 740.0)">VREF</text>
+<circle cx="246.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="250.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 250.0 884.0)">GP5</text>
+<circle cx="246.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="250.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 250.0 740.0)">GP28</text>
+<circle cx="270.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="274.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 274.0 884.0)">GND</text>
+<circle cx="270.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="274.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 274.0 740.0)">GND</text>
+<circle cx="294.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="298.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 298.0 884.0)">GP6</text>
+<circle cx="294.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="298.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 298.0 740.0)">GP27</text>
+<circle cx="318.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="322.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 322.0 884.0)">GP7</text>
+<circle cx="318.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="322.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 322.0 740.0)">GP26</text>
+<circle cx="342.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="346.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 346.0 884.0)">GP8</text>
+<circle cx="342.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="346.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 346.0 740.0)">RUN</text>
+<circle cx="366.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="370.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 370.0 884.0)">GP9</text>
+<circle cx="366.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="370.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 370.0 740.0)">GP22</text>
+<circle cx="390.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="394.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 394.0 884.0)">GND</text>
+<circle cx="390.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="394.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 394.0 740.0)">GND</text>
+<circle cx="414.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="418.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 418.0 884.0)">GP10</text>
+<circle cx="414.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="418.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 418.0 740.0)">GP21</text>
+<circle cx="438.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="442.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 442.0 884.0)">GP11</text>
+<circle cx="438.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="442.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 442.0 740.0)">GP20</text>
+<circle cx="462.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="466.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 466.0 884.0)">GP12</text>
+<circle cx="462.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="466.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 466.0 740.0)">GP19</text>
+<circle cx="486.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="490.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 490.0 884.0)">GP13</text>
+<circle cx="486.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="490.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 490.0 740.0)">GP18</text>
+<circle cx="510.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="514.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 514.0 884.0)">GND</text>
+<circle cx="510.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="514.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 514.0 740.0)">GND</text>
+<circle cx="534.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="538.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 538.0 884.0)">GP14</text>
+<circle cx="534.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="538.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 538.0 740.0)">GP17</text>
+<circle cx="558.0" cy="896" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="562.0" y="884.0" font-size="9.5" fill="#bfe3cb" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 562.0 884.0)">GP15</text>
+<circle cx="558.0" cy="728" r="6" fill="#d4af37" stroke="#7d6a1c"/>
+<text x="562.0" y="740.0" font-size="9.5" fill="#bfe3cb" text-anchor="end" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif" transform="rotate(-90 562.0 740.0)">GP16</text>
+<text x="64.0" y="900.0" font-size="12" fill="#333" text-anchor="end" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">pin 1</text>
+<line x1="68.0" y1="896" x2="86.0" y2="896" stroke="#333" stroke-width="1.5"/>
+<rect x="580.0" y="885" width="52" height="22" rx="5" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="606.0" y="900.0" font-size="12" fill="#333" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">pin 20</text>
+<text x="64.0" y="732.0" font-size="12" fill="#333" text-anchor="end" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">pin 40</text>
+<line x1="68.0" y1="728" x2="86.0" y2="728" stroke="#333" stroke-width="1.5"/>
+<rect x="580.0" y="717" width="52" height="22" rx="5" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="606.0" y="732.0" font-size="12" fill="#333" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">pin 21</text>
+<g opacity="0.55"><line x1="102.0" y1="944" x2="102.0" y2="1088" stroke="#111" stroke-width="8" stroke-linecap="round"/><line x1="102.0" y1="944" x2="102.0" y2="1088" stroke="#f2c200" stroke-width="5" stroke-linecap="round"/><rect x="95.0" y="937" width="14" height="14" rx="2" fill="#111"/></g>
+<g opacity="0.55"><line x1="126.0" y1="944" x2="126.0" y2="1088" stroke="#111" stroke-width="8" stroke-linecap="round"/><line x1="126.0" y1="944" x2="126.0" y2="1088" stroke="#f08c00" stroke-width="5" stroke-linecap="round"/><rect x="119.0" y="937" width="14" height="14" rx="2" fill="#111"/></g>
+<g opacity="0.55"><line x1="150.0" y1="944" x2="150.0" y2="1088" stroke="#111" stroke-width="8" stroke-linecap="round"/><line x1="150.0" y1="944" x2="150.0" y2="1088" stroke="#222222" stroke-width="5" stroke-linecap="round"/><rect x="143.0" y="937" width="14" height="14" rx="2" fill="#111"/></g>
+<text x="172.0" y="1084.0" font-size="13" fill="#555" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">to the debug probe (already wired)</text>
+<g>
+<path d="M160.0,400.0 C160.0,480.0 102.0,570.0 102.0,680.0" fill="none" stroke="#fff27a" stroke-width="15" stroke-linecap="round" opacity="0.9"/>
+<path d="M160.0,400.0 C160.0,480.0 102.0,570.0 102.0,680.0" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+<path d="M160.0,400.0 C160.0,480.0 102.0,570.0 102.0,680.0" fill="none" stroke="#d62828" stroke-width="5" stroke-linecap="round"/>
+<rect x="153" y="396" width="14" height="20" rx="2" fill="#111"/>
+<rect x="95.0" y="673" width="14" height="14" rx="2" fill="#111"/>
+</g>
+<g>
+<path d="M184.0,400.0 C184.0,480.0 150.0,570.0 150.0,680.0" fill="none" stroke="#fff27a" stroke-width="15" stroke-linecap="round" opacity="0.9"/>
+<path d="M184.0,400.0 C184.0,480.0 150.0,570.0 150.0,680.0" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+<path d="M184.0,400.0 C184.0,480.0 150.0,570.0 150.0,680.0" fill="none" stroke="#222222" stroke-width="5" stroke-linecap="round"/>
+<rect x="177" y="396" width="14" height="20" rx="2" fill="#111"/>
+<rect x="143.0" y="673" width="14" height="14" rx="2" fill="#111"/>
+</g>
+<g>
+<path d="M328.0,400.0 C328.0,480.0 198.0,570.0 198.0,680.0" fill="none" stroke="#fff27a" stroke-width="15" stroke-linecap="round" opacity="0.9"/>
+<path d="M328.0,400.0 C328.0,480.0 198.0,570.0 198.0,680.0" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/>
+<path d="M328.0,400.0 C328.0,480.0 198.0,570.0 198.0,680.0" fill="none" stroke="#8e44ad" stroke-width="5" stroke-linecap="round"/>
+<rect x="321" y="396" width="14" height="20" rx="2" fill="#111"/>
+<rect x="191.0" y="673" width="14" height="14" rx="2" fill="#111"/>
+</g>
+<text x="111.0" y="662.0" font-size="12" fill="#555" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" stroke="#f2f2ee" stroke-width="4" paint-order="stroke">1</text>
+<text x="207.0" y="662.0" font-size="12" fill="#555" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" stroke="#f2f2ee" stroke-width="4" paint-order="stroke">5</text>
+<text x="327.0" y="662.0" font-size="12" fill="#555" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" stroke="#f2f2ee" stroke-width="4" paint-order="stroke">10</text>
+<text x="447.0" y="662.0" font-size="12" fill="#555" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" stroke="#f2f2ee" stroke-width="4" paint-order="stroke">15</text>
+<text x="567.0" y="662.0" font-size="12" fill="#555" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" stroke="#f2f2ee" stroke-width="4" paint-order="stroke">20</text>
+<text x="678.0" y="662.0" font-size="12" fill="#555" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" stroke="#f2f2ee" stroke-width="4" paint-order="stroke">25</text>
+<text x="798.0" y="662.0" font-size="12" fill="#555" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif" stroke="#f2f2ee" stroke-width="4" paint-order="stroke">30</text>
+<text x="64.0" y="1150.0" font-size="20" fill="#222" text-anchor="start" font-weight="600" style="font-family:'Segoe UI',Arial,sans-serif">The new wires</text>
+<line x1="74" y1="1176" x2="112" y2="1176" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+<line x1="74" y1="1176" x2="112" y2="1176" stroke="#d62828" stroke-width="6" stroke-linecap="round"/>
+<text x="128.0" y="1181.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif"><tspan font-weight='bold'>Screen VCC</tspan> to hole <tspan font-weight='bold'>j1</tspan> (Pico pin 40, VBUS): power for the screen: 5V from the USB cable.</text>
+<line x1="74" y1="1207" x2="112" y2="1207" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+<line x1="74" y1="1207" x2="112" y2="1207" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
+<text x="128.0" y="1212.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif"><tspan font-weight='bold'>Screen GND</tspan> to hole <tspan font-weight='bold'>j3</tspan> (Pico pin 38, GND): ground, the shared “zero”.</text>
+<line x1="74" y1="1238" x2="112" y2="1238" stroke="#111" stroke-width="9" stroke-linecap="round"/>
+<line x1="74" y1="1238" x2="112" y2="1238" stroke="#8e44ad" stroke-width="6" stroke-linecap="round"/>
+<text x="128.0" y="1243.0" font-size="15" fill="#222" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif"><tspan font-weight='bold'>Screen LED</tspan> to hole <tspan font-weight='bold'>j5</tspan> (Pico pin 36, 3V3(OUT)): the backlight, always on (3.3V).</text>
+<polygon points="74,1285 112,1285 93,1257" fill="#ffd400" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="93.0" y="1280.0" font-size="16" fill="#222" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">!</text>
+<text x="128.0" y="1279.0" font-size="15" fill="#b00020" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">Unplug both USB cables before touching a wire.</text>
+<polygon points="74,1323 112,1323 93,1295" fill="#ffd400" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+<text x="93.0" y="1318.0" font-size="16" fill="#222" text-anchor="middle" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">!</text>
+<text x="128.0" y="1317.0" font-size="15" fill="#b00020" text-anchor="start" font-weight="bold" style="font-family:'Segoe UI',Arial,sans-serif">j1 is 5V. It goes to the screen’s VCC and nowhere else: 5V on a GP pin can break the Pico.</text>
+<text x="64.0" y="1359.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">The screen is drawn face up, pins toward you, so VCC is on the left. Its names are printed on its back:</text>
+<text x="64.0" y="1383.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">read them before pushing a wire on (the other picture shows the back).</text>
+<text x="64.0" y="1407.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">Hole j18 is a ground in the middle of the signal wires: skip it. Any colour of wire works.</text>
+<text x="64.0" y="1431.0" font-size="14" fill="#333" text-anchor="start" font-weight="normal" style="font-family:'Segoe UI',Arial,sans-serif">Shaded: the holes joined to a pin in use. A wire can go in hole i or j of the same number.</text>
+</svg>
