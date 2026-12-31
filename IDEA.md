@@ -80,7 +80,19 @@ is not the wire: the picture in RAM holds each dot as one 16-bit number, and the
 other way round, so every row is swapped just before it is sent. Keeping the picture in RAM in wire order would
 get the 10 ms back (not tried).
 
-**Worked out from that, at 75 MHz** (not measured):
+**The base to beat** (measured 31 Dec 2026): whole pictures sent back to back, flat out, at 75 MHz, with the
+simplest code (the Pico waits while each one goes).
+
+| Way | Each picture | Frames a second |
+|---|---|---|
+| The wire's limit (a sum: 307,200 bytes at 75 MHz) | 32.8 ms | 30.5 |
+| Send only: the same picture again and again | 43.2 ms sending | 23.1 |
+| Draw and send: the whole picture drawn afresh each time | 2.7 ms drawing + 43.2 ms sending | 21.8 |
+
+Those count drawing and sending time only. Printing the half-second status line costs about 3% more (22.4 and
+21.1 by counting pictures against the clock).
+
+**Worked out from the fill, at 75 MHz** (not measured):
 
 | What is sent | Bytes | Time | Best possible fps |
 |---|---|---|---|

@@ -34,6 +34,9 @@ All four show well, the fine patches included. So 75 MHz holds for real pictures
   picture in RAM keeps each dot as one number, and the wire wants that number's two bytes the other way round,
   so every row gets swapped just before it goes. A fill did that once; a picture does it 320 times. That's
   10 ms to win back later.
+- **The base to beat: 23 frames a second.** Sending the same picture back to back, flat out: 23.1 a second.
+  Drawing the whole picture afresh before each send (2.7 ms): 21.8. Both measured. The wire's own limit is 30.5.
+  Everything from here on is measured against those.
 - **Drawing is quick:** 2.3 to 7.4 ms for these pictures, the slowest being the ramps (1,920 thin rectangles).
 - **RAM:** with the picture in place, 321,492 bytes are used and 202,796 are free.
 
