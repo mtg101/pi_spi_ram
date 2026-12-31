@@ -15,7 +15,6 @@ None open.
 The hello-world is on the board and working, with its messages arriving through the debug probe, and the tests
 are set up: `python tools/run_tests.py` ([tests.md](tests.md); devlog, 31 Dec).
 
-- **The tests' run on GitHub seen green** after its first push (and CodeQL checked, now there's C to scan).
 - **The board test tried for real** (`python tools/run_tests.py --board`): written but never run. Russell says
   when the board is plugged in.
 

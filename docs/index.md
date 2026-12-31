@@ -36,7 +36,8 @@ sums on a picture in memory. The second kind doesn't care what computer it's on,
 second on the PC, with no board plugged in. The first drawing code is small: make a 16-bit colour, fill the
 picture, fill a rectangle (cut to fit if it hangs off an edge). It costs 52 bytes of RAM on the Pico.
 
-The same command runs on GitHub at every push.
+The same command runs on GitHub at every push; its first run there passed all six, in 1 minute 38 seconds.
+GitHub's own scan of the C (CodeQL) found nothing.
 
 Caught on the very first run, which is the point:
 
