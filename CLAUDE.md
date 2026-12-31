@@ -1,7 +1,7 @@
 # pi_spi_ram: Claude Code
 
 Claude Code loads this file at the start of every session. What's here: [README.md](README.md). The idea, hardware,
-planned wiring and sums: [IDEA.md](IDEA.md). What's left to do: [PLAN.md](PLAN.md). Progress: the devlog,
+planned wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.md](screens.md). What's left to do: [PLAN.md](PLAN.md). Progress: the devlog,
 [docs/index.md](docs/index.md), published by GitHub Pages at https://mtg101.github.io/pi_spi_ram/.
 
 ## Working with Russell on hardware
@@ -28,5 +28,13 @@ planned wiring and sums: [IDEA.md](IDEA.md). What's left to do: [PLAN.md](PLAN.m
 
 ## On the PC
 
-- The Pico SDK (2.3.0) and its tools are in `%USERPROFILE%\.pico-sdk`, installed by the Raspberry Pi Pico extension.
+- **The language isn't decided** (C/C++ with the Pico SDK, or Rust with Embassy): it's a question in PLAN.md.
+  If Rust: embedded Rust crates change fast, so check a crate's current version and its own Pico 2 W (RP2350)
+  example before using it, rather than writing from memory.
+- **A question is open until Russell says it's decided.** "What about X?" is him thinking aloud: answer it, keep
+  the question in the plan, and don't rewrite the docs as if X were chosen.
+- Rust is installed with rustup (stable). The Pico SDK (2.3.0) and its tools, `picotool` among them, are in
+  `%USERPROFILE%\.pico-sdk`, installed by the Raspberry Pi Pico extension.
+- `reference/` holds pictures saved from the shop listings: on this PC only, never committed (they aren't ours).
+  What they say is written up in screens.md.
 - Sister projects in the folder beside this one: `pi2c_screen` (I2C OLED) and `mypi_blink`, both C with the Pico SDK.

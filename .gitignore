@@ -11,3 +11,9 @@ desktop.ini
 
 # Things Claude has moved out of the project, to delete by hand (never committed)
 _to_delete/
+
+# Pictures saved from the shop listings (other people's pictures: kept on this PC, never committed)
+reference/
+
+# Rust build output
+target/

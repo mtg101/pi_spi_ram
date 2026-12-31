@@ -23,5 +23,7 @@ The screen has arrived (a LAFVIN 4.0" TFT, 480x320) and there's an idea: a 256x1
 redrawn whole 60 times a second, because the full screen is too much to send that fast. The sums say the full
 screen manages about 25 fps at best and the window about 79; none of that is measured yet.
 
-Today: the repo, the plan and this devlog. No code, and the language isn't chosen. Next: choose it, then a
-hello-world over USB serial.
+Today: the repo, the plan and this devlog. No code yet, and the language isn't chosen: C/C++ or Rust. The two
+listings were read and written up in [screens.md](https://github.com/mtg101/pi_spi_ram/blob/main/screens.md): the
+big screen's 14 pins are in the order the wiring plan expected, and the listing's note on the DC pin looks back
+to front, which is worth knowing before the first blank screen. Next: choose the language, then a hello-world through the debug probe.

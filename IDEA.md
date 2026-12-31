@@ -23,9 +23,10 @@ What to build on top (which game or demo) is **not decided yet**. Get the screen
 | Screen power | 3.3V to 5V, according to the listing |
 | Touch | Resistive. Not needed, so leave it unwired |
 | SD card slot | On the screen board. Not needed at first |
+| Debug probe | Russell has one for the Pico (31 Dec 2026): programs go on, and messages come back, through it |
 | Wires | 8 female-to-female jumper wires, 20 cm or shorter |
 
-Check first: the Pico needs header pins fitted for these wires.
+The Pico has its header pins fitted (Russell, 31 Dec 2026). The screen's details as its listing gives them, pin by pin, and the two smaller screens: [screens.md](screens.md).
 
 ## Wiring (planned, not tested)
 
@@ -60,10 +61,10 @@ RAM: one full-screen buffer is 307 KB, so two do not fit in 520 KB. Two window b
 
 ## Suggested approach
 
-- C++ with the Pico SDK, using the official Raspberry Pi Pico extension for VS Code. Set the board to `pico2_w`.
+- **Language not decided:** C/C++ with the Pico SDK (board `pico2_w`), or Rust with Embassy. The comparison is in [PLAN.md](PLAN.md); the approach below is the same in either.
 - Two 256x192 buffers: draw into one while DMA sends the other.
 - Draw the border once, then only redraw parts that change.
-- Print the measured fps, draw time and send time over USB serial.
+- Print the measured fps, draw time and send time through the debug probe.
 
 ## Gotchas
 
