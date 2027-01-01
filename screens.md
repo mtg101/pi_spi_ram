@@ -204,10 +204,18 @@ serial line.
 Not noted in this first look, for when a scene uses one: what colour the blanked rows are in band mode, how
 different the four curves look, and how the dimming looks at its darkest.
 
-- **A harder one: every other row.** Send the odd rows one frame and the even rows the next, as old
-  televisions did. Half the bytes would just fit in one repaint (16.4 ms by sums), for full-screen motion at 58
-  half-frames a second with a slightly combed look. The catch: each row needs its own "here's where this
-  goes" message, which may eat the saving. To be measured before it's believed.
+- **Every other row (interlacing): tested 1 Jan 2027, works.** Send the even rows one frame and the odd
+  rows the next, as old televisions did, for full-screen motion at one half-picture a repaint. Each row sent
+  alone needs its own "this is for row y" message (6 bytes, with the width said once). Measured: a row costs
+  72.2 millionths of a second (68.3 for its 640 bytes of dots, 3.9 for the message and the Pico's own fuss),
+  so 240 rows take 17.34 ms against a repaint of 17.27 to 17.33 ms. It slips slowly behind the painting and
+  gives up one repaint every few seconds: 57.65 half-frames a second. Seen by Russell: smooth, no tearing.
+  - **The sending fills the whole repaint,** so there's no time to draw. A scene using it needs an effect
+    with no drawing, or its drawing done elsewhere meanwhile (the second core, or sending by DMA).
+  - **Thin horizontal lines flicker and show double** (seen: "strobing lines" on a card with one-row lines;
+    gone when they were rubbed out). A one-row line that moves an odd number of rows is drawn on this
+    frame's rows while its old place waits for the next frame. Big shapes and soft shading are fine.
+  - **A little narrower would buy margin:** at 304 dots wide each row saves 3.4 millionths of a second (sums).
 - **What the Amiga had that this screen hasn't: colour cycling.** There, changing one colour in the table
   changed every dot using it, for free. Here a changed colour means sending those dots again.
 - **Leave the chip's voltage settings alone** (contrast and flicker: C5h and its neighbours). Wrong values can

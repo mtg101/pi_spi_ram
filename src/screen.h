@@ -50,6 +50,16 @@ void screen_part_end(void);
 // where it goes).
 void screen_run(int x, int y, int count, const uint16_t *dots);
 
+// Sending whole rows one at a time, in any order (for interlacing: every other row). Say once
+// that what follows is full-width (screen_all_columns), then send each row with screen_row:
+// the row's number costs 6 bytes on top of its dots. The dots are in the wire's byte order.
+void screen_all_columns(void);
+void screen_row(int y, const uint16_t *dots);
+
+// The last moment the glass's painting was at this line, in millionths of a second on the
+// Pico's clock, worked out from the beat measured at the start.
+uint64_t screen_last_at_line(int line);
+
 // How long the glass's painting takes to move down one line, in thousand-millionths of a
 // second (about 35,000), as measured at the start.
 uint32_t screen_line_ns(void);

@@ -304,6 +304,19 @@ void __not_in_flash_func(screen_run)(int x, int y, int count, const uint16_t *do
     gpio_put(PIN_CS, 1);
 }
 
+void __not_in_flash_func(screen_all_columns)(void) {
+    const uint8_t columns[4] = {0, 0, (uint8_t)((across - 1) >> 8), (uint8_t)((across - 1) & 0xFF)};
+    message(CMD_COLUMNS, columns, sizeof columns);
+}
+
+void __not_in_flash_func(screen_row)(int y, const uint16_t *dots) {
+    const uint8_t rows[4] = {(uint8_t)(y >> 8), (uint8_t)(y & 0xFF), (uint8_t)(y >> 8), (uint8_t)(y & 0xFF)};
+    gpio_put(PIN_CS, 0);
+    send_command(CMD_ROWS, rows, sizeof rows);
+    send_command(CMD_PICTURE_DATA, (const uint8_t *)dots, (size_t)across * 2);
+    gpio_put(PIN_CS, 1);
+}
+
 void __not_in_flash_func(screen_scroll_area)(int still_at_top, int still_at_bottom) {
     // 33h: three numbers, two bytes each, high byte first: lines held still at the top, lines
     // that scroll, lines held still at the bottom. They must add up to 480.
@@ -405,6 +418,18 @@ void __not_in_flash_func(screen_find_beat)(void) {
     if (repaints > 0) {
         repaint_ns = gap_ns / repaints;
     }
+}
+
+uint64_t __not_in_flash_func(screen_last_at_line)(int line) {
+    // Bring "the last time the painting was at the top" up to date, by whole repaints.
+    uint64_t now = time_us_64();
+    uint64_t repaint_us = repaint_ns / 1000;
+    if (now > top_us + repaint_us) {
+        uint64_t steps = (now - top_us) * 1000 / repaint_ns;
+        top_us += steps * repaint_ns / 1000;
+    }
+    uint64_t at_us = top_us + (uint64_t)line * repaint_ns / LINES_PER_REPAINT / 1000;
+    return at_us > now ? at_us - repaint_us : at_us;
 }
 
 uint32_t __not_in_flash_func(screen_line_ns)(void) {

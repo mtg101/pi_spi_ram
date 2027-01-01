@@ -28,15 +28,17 @@ every repaint, 58 a second, with no tearing. The chip's own scrolling moves the 
 for three bytes a step, and can't tear. Mixed together, a ball bounces over an endless scrolling ground under
 a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 Dec).
 
-1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). Four scenes already
+1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). Five scenes already
    swap for ever, each loaded from flash into the same stretch of RAM and each with a picture of its own
-   kind; the fourth is a silhouette film that keeps no picture at all (`demo_scenes`; devlog, 1 Jan). Next,
+   kind: a ball, a scroll, a one-bit block, a silhouette film and an interlaced wobble (`demo_scenes`;
+   devlog, 1 Jan). Next,
    in order:
    1. **Cues from the tune** (needs the player on the Pico, step 3): which scene starts when. A list of
       positions and rows, or effect 8 in the tune as a marker: Russell to choose.
-   2. **Packing pictures,** when a scene first needs one.
-   3. **Every other row:** the one screen trick not yet tried ([screens.md](screens.md), "Tricks for the
-      megademo"): send odd rows one frame and even the next, and measure whether it fits in a repaint.
+   2. **Packing pictures,** when a scene first needs one. The form is decided ([IDEA.md](IDEA.md)): 256
+      colours from a table, packed the LZ4 way; a full-colour picture the same way and accepted as big.
+      To build: a PC tool that packs a picture file at build time, our own unpacker (hardware-free, with
+      tests), and a measurement of how long a full screen takes to unpack.
 2. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
    signal wires, 3.3V, any free pins). A PCM5102A board: stereo out of a 3.5 mm socket, into Russell's powered
    speaker. A MAX98357A board: its own small amplifier driving a bare speaker, one channel, for a standalone
@@ -81,6 +83,9 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
   the time measured is mostly waiting for the painting. To find the limit: time a frame's sending with no
   waiting, and try merging nearby runs into fewer, bigger pieces (each run costs 11 bytes to say where it goes).
 
+- **Drawing while sending.** An interlaced scene's sending fills the whole repaint (devlog, 1 Jan), so a
+  full-screen effect that has to be drawn needs the drawing done meanwhile: on the second core, or with the
+  Pico's hardware doing the sending in the background (DMA). The interlace result is the reason to do one.
 - **Use both cores** (Russell, 31 Dec: "we'll certainly want to try using both the cores at some point just to
   learn how it works"). A first try could be small: the second core flashing the LED or drawing half the picture.
 

@@ -17,6 +17,38 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: Interlacing: the whole screen at full speed, by a hair
+
+A whole picture takes two repaints of the glass to send, so anything that changes every dot was stuck at
+29 pictures a second. The old television answer is interlacing: send the even rows one frame and the odd
+rows the next. Half the bytes, and by sums it would just fit in one repaint. Russell chose it over drawing
+at half size: "let's just stick with interlacing to get the appearance of 60fps".
+
+It does fit, just. The test wobbles a still card like jelly, an effect that needs no drawing: every screen
+row changes every frame, but each is only a different row of the same picture in RAM.
+
+| Measured on the board | |
+|---|---|
+| Half-frames a second | 57.65, with the glass repainting 57.70 to 57.91 times |
+| Time to send 240 rows | 17.34 ms |
+| One repaint of the glass | 17.27 to 17.33 ms |
+| One row | 72.2 millionths of a second: 68.3 for its dots, 3.9 for saying which row it is |
+
+So it slips slowly behind the painting and gives up one repaint every few seconds. And the sending fills
+the whole repaint: nothing is left for drawing. A real full-screen effect will need its drawing done
+somewhere else while the sending goes on.
+
+The first try showed nothing useful, which was Claude's mistake: the picture chosen was plain blue with
+thin lines across, so a wobble had no shapes to bend. Russell filmed it, and the frames of his videos
+(pulled out with ffmpeg) showed what words couldn't. With a better card the wobble was plain to see, and
+so was interlacing's weakness: the card's one-row-thick lines strobed and showed double. A line that moves
+an odd number of rows is drawn on this frame's rows while its old place waits for the next frame. With
+those lines rubbed out: "that all looks good now". So interlacing is a trick for scenes of big shapes and
+soft shading, and it's now the fifth scene in the test demo.
+
+Also decided today: still pictures in flash will be 256 colours from a table, packed the LZ4 way; a
+full-colour picture is packed the same way and accepted as big. Nothing of that is built yet.
+
 ## 2027-01-01: The tracker player runs on the Pico (silently)
 
 The sound boards aren't here yet, but the player needn't wait. Its four files went into the Pico's build

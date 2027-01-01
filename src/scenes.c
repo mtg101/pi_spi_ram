@@ -23,6 +23,7 @@ extern const uint8_t __load_start_scene_ball[], __load_stop_scene_ball[], __room
 extern const uint8_t __load_start_scene_scroll[], __load_stop_scene_scroll[], __room_size_scroll[];
 extern const uint8_t __load_start_scene_mono[], __load_stop_scene_mono[], __room_size_mono[];
 extern const uint8_t __load_start_scene_silhouette[], __load_stop_scene_silhouette[], __room_size_silhouette[];
+extern const uint8_t __load_start_scene_interlace[], __load_stop_scene_interlace[], __room_size_interlace[];
 
 // What an empty part of the stretch is filled with. To the Pico's processor the two bytes
 // DE DE are an instruction that means "stop: this is not code". So if anything ever jumped
@@ -43,6 +44,8 @@ static const struct {
     {"mono", scene_mono_start, scene_mono_frame, __load_start_scene_mono, __load_stop_scene_mono, __room_size_mono},
     {"silhouette", scene_silhouette_start, scene_silhouette_frame, __load_start_scene_silhouette,
      __load_stop_scene_silhouette, __room_size_silhouette},
+    {"interlace", scene_interlace_start, scene_interlace_frame, __load_start_scene_interlace,
+     __load_stop_scene_interlace, __room_size_interlace},
 };
 
 // A watch on a fault seen on 1 Jan 2027 and not yet explained: once, a scene's first picture

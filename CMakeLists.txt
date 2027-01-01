@@ -55,6 +55,7 @@ set(OUR_FILES
     src/scene_scroll.c
     src/scene_mono.c
     src/scene_silhouette.c
+    src/scene_interlace.c
     src/silhouette.c
     src/bits.c
     src/button.c

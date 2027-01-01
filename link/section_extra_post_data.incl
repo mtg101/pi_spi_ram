@@ -36,6 +36,7 @@ SECTIONS
         .scene_scroll { *(.scene_scroll.*) . = ALIGN(4); }
         .scene_mono   { *(.scene_mono.*)   . = ALIGN(4); }
         .scene_silhouette { *(.scene_silhouette.*) . = ALIGN(4); }
+        .scene_interlace { *(.scene_interlace.*) . = ALIGN(4); }
     } > RAM AT> RAM_STORE
     /* Where the stretch really starts and ends. The start is asked of the first piece, not
        noted before it: the linker may step forward a few bytes to a round address first. */
@@ -48,17 +49,19 @@ SECTIONS
     .sceneroom_scroll __rooms_start (NOLOAD) : { *(.sceneroom_scroll.*) . = ALIGN(4); } > RAM
     .sceneroom_mono   __rooms_start (NOLOAD) : { *(.sceneroom_mono.*)   . = ALIGN(4); } > RAM
     .sceneroom_silhouette __rooms_start (NOLOAD) : { *(.sceneroom_silhouette.*) . = ALIGN(4); } > RAM
+    .sceneroom_interlace __rooms_start (NOLOAD) : { *(.sceneroom_interlace.*) . = ALIGN(4); } > RAM
     __room_size_ball   = SIZEOF(.sceneroom_ball);
     __room_size_scroll = SIZEOF(.sceneroom_scroll);
     __room_size_mono   = SIZEOF(.sceneroom_mono);
     __room_size_silhouette = SIZEOF(.sceneroom_silhouette);
+    __room_size_interlace = SIZEOF(.sceneroom_interlace);
     /* One more piece in the same place, empty but as long as the biggest room: it is what
        tells the linker how much RAM the rooms take, so that what follows starts after them. */
     .sceneroom_space __rooms_start (NOLOAD) :
     {
         /* Inside a piece, "." counts from the piece's own start. */
         . = MAX(MAX(SIZEOF(.sceneroom_ball), SIZEOF(.sceneroom_scroll)),
-                MAX(SIZEOF(.sceneroom_mono), SIZEOF(.sceneroom_silhouette)));
+                MAX(SIZEOF(.sceneroom_mono), MAX(SIZEOF(.sceneroom_silhouette), SIZEOF(.sceneroom_interlace))));
     } > RAM
     __rooms_end = .;
 }

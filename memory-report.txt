@@ -3,9 +3,9 @@ Made by tools/mem_report.py from the build's map file. Don't edit by hand.
 Every size is given in bytes and in KiB (1 KiB = 1,024 bytes).
 
 RAM: the main block is 524,288 bytes (512.0 KiB)
-  RAM, ours: code                                       7,704 bytes      7.5 KiB
-  RAM, ours: the scenes' shared room (pictures)       307,200 bytes    300.0 KiB
-  RAM, ours: the scenes' shared stretch (code and variables)      488 bytes      0.5 KiB
+  RAM, ours: code                                       8,188 bytes      8.0 KiB
+  RAM, ours: the scenes' shared room (pictures)       307,456 bytes    300.2 KiB
+  RAM, ours: the scenes' shared stretch (code and variables)      784 bytes      0.8 KiB
   RAM, ours: variables                                  2,037 bytes      2.0 KiB
   RAM, Pico SDK: code                                   1,316 bytes      1.3 KiB
   RAM, Pico SDK: variables                              1,023 bytes      1.0 KiB
@@ -14,9 +14,9 @@ RAM: the main block is 524,288 bytes (512.0 KiB)
   RAM, wireless chip's driver: variables                2,414 bytes      2.4 KiB
   RAM, C library: code                                  1,548 bytes      1.5 KiB
   RAM, RAM-to-flash stepping stones: code                 168 bytes      0.2 KiB
-  RAM, padding between pieces                              32 bytes      0.0 KiB
-RAM used                                              328,640 bytes    320.9 KiB
-RAM free                                              195,648 bytes    191.1 KiB
+  RAM, padding between pieces                              36 bytes      0.0 KiB
+RAM used                                              329,680 bytes    322.0 KiB
+RAM free                                              194,608 bytes    190.0 KiB
 
 Our own big things in RAM (1,024 bytes (1.0 KiB) or more), counted in the lines above
   none yet (the picture buffer will show here)
@@ -26,19 +26,21 @@ Scenes: one at a time in RAM. Code and variables are copied from flash; a room i
   scene: scroll: code and variables                       184 bytes      0.2 KiB
   scene: mono: code and variables                         484 bytes      0.5 KiB
   scene: silhouette: code and variables                   404 bytes      0.4 KiB
+  scene: interlace: code and variables                    784 bytes      0.8 KiB
   scene: ball: room                                   307,200 bytes    300.0 KiB
   scene: scroll: room                                 307,200 bytes    300.0 KiB
   scene: mono: room                                    19,840 bytes     19.4 KiB
   scene: silhouette: room                               1,280 bytes      1.2 KiB
+  scene: interlace: room                              307,456 bytes    300.2 KiB
 
 Stacks: outside the main block, in two side blocks of 4,096 bytes (4.0 KiB) each
   stack, first core                                     2,048 bytes      2.0 KiB
   stack, second core (0 until that core is used)            0 bytes      0.0 KiB
 
 Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
-  flash, ours: constants                              462,010 bytes    451.2 KiB
-  flash, everyone's: text strings                       1,840 bytes      1.8 KiB
-  flash, Pico SDK: code                                19,362 bytes     18.9 KiB
+  flash, ours: constants                              462,046 bytes    451.2 KiB
+  flash, everyone's: text strings                       1,852 bytes      1.8 KiB
+  flash, Pico SDK: code                                20,350 bytes     19.9 KiB
   flash, Pico SDK: constants                              501 bytes      0.5 KiB
   flash, Pico SDK: other                                  168 bytes      0.2 KiB
   flash, USB serial (in the SDK): code                  8,412 bytes      8.2 KiB
@@ -50,6 +52,6 @@ Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
   flash, C library: code                                  208 bytes      0.2 KiB
   flash, C library: other                                   8 bytes      0.0 KiB
   flash, RAM-to-flash stepping stones: code               144 bytes      0.1 KiB
-flash used (with the copy of what loads into RAM)     746,612 bytes    729.1 KiB
+flash used (with the copy of what loads into RAM)     748,924 bytes    731.4 KiB
 
 All of our functions run from RAM.
