@@ -1,4 +1,4 @@
-// demo_scenes.c: two scenes, turn about, each loaded from flash into the same stretch of RAM.
+// demo_scenes.c: the scenes, turn about, each loaded from flash into the same stretch of RAM.
 //
 // The first piece of the megademo's machinery (scenes.h). The ball plays for a few seconds,
 // then the loader cuts to the scroll: the ball's code is wiped from RAM and the scroll's is

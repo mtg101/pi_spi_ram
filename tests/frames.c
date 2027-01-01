@@ -92,5 +92,14 @@ int main(int argc, char **argv) {
     pictures_scroll_card(&upright, false);
     failed |= save_picture(argv[1], "scroll_card", &upright);
 
+    // A one-bit picture, turned into colours a row at a time the way a scene sends it.
+    static uint8_t card_bits[BITS_BYTES(DOWN, ACROSS)];
+    const bits_t card = {card_bits, DOWN, ACROSS};
+    pictures_mono_card(&card);
+    for (int y = 0; y < ACROSS; y++) {
+        bits_row(&card, 0, y, DOWN, draw_colour(255, 220, 0), draw_colour(0, 0, 72), dots + y * DOWN);
+    }
+    failed |= save_picture(argv[1], "mono_card", &upright);
+
     return failed;
 }

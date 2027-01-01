@@ -22,6 +22,10 @@ static int SCENE_DATA(ball, ball_y) = STAGE_DOWN / 3;
 static int SCENE_DATA(ball, speed_x) = BALL_SPEED_X;
 static int SCENE_DATA(ball, speed_y) = BALL_SPEED_Y;
 
+// This scene's picture: a whole 16-bit one, its copy of what the screen shows.
+static uint16_t SCENE_ROOM(ball, dots)[STAGE_ACROSS * STAGE_DOWN];
+static const picture_t picture = {dots, STAGE_ACROSS, STAGE_DOWN};
+
 // The rectangle a ball at (x, y) takes up.
 static rect_t SCENE_CODE(ball, ball_rect)(int x, int y) {
     rect_t rect = {x - BALL_RADIUS, y - BALL_RADIUS, 2 * BALL_RADIUS + 1, 2 * BALL_RADIUS + 1};
@@ -35,13 +39,12 @@ static uint16_t SCENE_CODE(ball, ball_colour)(void) {
 void SCENE_CODE(ball, scene_ball_start)(void) {
     // The whole backdrop, with the ball on it.
     const rect_t all = {0, 0, STAGE_ACROSS, STAGE_DOWN};
-    pictures_backdrop(&stage_picture, all, true);
-    draw_disc(&stage_picture, ball_x, ball_y, BALL_RADIUS, ball_colour());
+    pictures_backdrop(&picture, all, true);
+    draw_disc(&picture, ball_x, ball_y, BALL_RADIUS, ball_colour());
+    scenes_first_picture(&picture);
 }
 
 void SCENE_CODE(ball, scene_ball_frame)(void) {
-    const picture_t *picture = &stage_picture;
-
     // Move the ball, turning it round at the edges.
     rect_t was = ball_rect(ball_x, ball_y);
     ball_x += speed_x;
@@ -56,16 +59,16 @@ void SCENE_CODE(ball, scene_ball_frame)(void) {
     }
 
     // In the Pico's picture: mend the backdrop where the ball was, draw it where it is.
-    pictures_backdrop(picture, was, true);
-    draw_disc(picture, ball_x, ball_y, BALL_RADIUS, ball_colour());
+    pictures_backdrop(&picture, was, true);
+    draw_disc(&picture, ball_x, ball_y, BALL_RADIUS, ball_colour());
 
     // What changed on the screen: one rectangle holding both the old place and the new.
-    rect_t changed = draw_inside(picture, draw_around(was, ball_rect(ball_x, ball_y)));
+    rect_t changed = draw_inside(&picture, draw_around(was, ball_rect(ball_x, ball_y)));
 
     // Wait until the painting is a few lines below the rectangle (or, for one at the very
     // bottom, in the short rest after the last line), then send it. It is narrow, so it is
     // all sent long before the painting comes round to it again.
     int below = changed.y + changed.down + 4;
     screen_wait_for_line(below > 483 ? 483 : below);
-    screen_send_part(picture, changed);
+    screen_send_part(&picture, changed);
 }

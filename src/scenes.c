@@ -15,9 +15,13 @@
 // is an address, and the only use for one is to ask where it is.
 //   __scenes_start, __scenes_end: the stretch of RAM that every scene runs from.
 //   __load_start_..., __load_stop_...: where each scene is kept in flash.
-extern uint8_t __scenes_start[], __scenes_end[];
-extern const uint8_t __load_start_scene_ball[], __load_stop_scene_ball[];
-extern const uint8_t __load_start_scene_scroll[], __load_stop_scene_scroll[];
+//   __rooms_start: where every scene's room begins.
+//   __room_size_...: not a place at all. The "address" of this name is the size of the
+//                    scene's room in bytes (the only way the linker can hand over a number).
+extern uint8_t __scenes_start[], __scenes_end[], __rooms_start[];
+extern const uint8_t __load_start_scene_ball[], __load_stop_scene_ball[], __room_size_ball[];
+extern const uint8_t __load_start_scene_scroll[], __load_stop_scene_scroll[], __room_size_scroll[];
+extern const uint8_t __load_start_scene_mono[], __load_stop_scene_mono[], __room_size_mono[];
 
 // What an empty part of the stretch is filled with. To the Pico's processor the two bytes
 // DE DE are an instruction that means "stop: this is not code". So if anything ever jumped
@@ -30,9 +34,12 @@ static const struct {
     void (*frame)(void);
     const uint8_t *kept;        // the scene in flash: its first byte,
     const uint8_t *kept_end;    // and one past its last
+    const uint8_t *room_size;   // how big its room is (see __room_size_ above)
 } scenes[SCENES] = {
-    {"ball", scene_ball_start, scene_ball_frame, __load_start_scene_ball, __load_stop_scene_ball},
-    {"scroll", scene_scroll_start, scene_scroll_frame, __load_start_scene_scroll, __load_stop_scene_scroll},
+    {"ball", scene_ball_start, scene_ball_frame, __load_start_scene_ball, __load_stop_scene_ball, __room_size_ball},
+    {"scroll", scene_scroll_start, scene_scroll_frame, __load_start_scene_scroll, __load_stop_scene_scroll,
+     __room_size_scroll},
+    {"mono", scene_mono_start, scene_mono_frame, __load_start_scene_mono, __load_stop_scene_mono, __room_size_mono},
 };
 
 // A watch on a fault seen on 1 Jan 2027 and not yet explained: once, a scene's first picture
@@ -42,12 +49,12 @@ static const struct {
 static uint32_t cuts, bad_cuts;
 static uint8_t bad_got[2], bad_wanted[2];
 
-// True if the dot at (x, y) in the chip's memory is the one in the Pico's picture.
-static bool __not_in_flash_func(arrived)(int x, int y) {
+// True if the dot at (x, y) in the chip's memory is the one in the picture.
+static bool __not_in_flash_func(arrived)(const picture_t *picture, int x, int y) {
     // The chip answers with one spare byte, then the dot's two bytes as they were sent.
     uint8_t answer[3];
     screen_read_dots(x, y, answer, sizeof answer);
-    const uint8_t *wanted = (const uint8_t *)(stage_picture.dots + y * STAGE_ACROSS + x);
+    const uint8_t *wanted = (const uint8_t *)(picture->dots + y * picture->width + x);
     if (answer[1] == wanted[0] && answer[2] == wanted[1]) {
         return true;
     }
@@ -56,6 +63,16 @@ static bool __not_in_flash_func(arrived)(int x, int y) {
     bad_wanted[0] = wanted[0];
     bad_wanted[1] = wanted[1];
     return false;
+}
+
+void __not_in_flash_func(scenes_first_picture)(const picture_t *picture) {
+    screen_send_ready(picture);
+    for (int i = 0; i < CHECKS; i++) {
+        if (!arrived(picture, 8, 40 + i * 200)) {
+            bad_cuts++;
+            break;
+        }
+    }
 }
 
 void __not_in_flash_func(scenes_run)(unsigned which, uint32_t seconds) {
@@ -82,17 +99,12 @@ void __not_in_flash_func(scenes_run)(unsigned which, uint32_t seconds) {
     memset(__scenes_start, NOT_CODE, room);
     memcpy(__scenes_start, scenes[which].kept, size);
     uint32_t load_us = time_us_32() - load_start;
+    size_t room_size = (size_t)(uintptr_t)scenes[which].room_size;
+    memset(__rooms_start, 0, room_size);
 
-    // 4: the scene's first picture, drawn by the scene and sent whole from here.
+    // 4: the scene's first picture, drawn and sent by the scene.
     scenes[which].start();
-    screen_send_ready(&stage_picture);
     cuts++;
-    for (int i = 0; i < CHECKS; i++) {
-        if (!arrived(8, 40 + i * 200)) {
-            bad_cuts++;
-            break;
-        }
-    }
 
     // 5: light again, unless the button had it off (or was pressed in the dark just now).
     if (was_lit) {
@@ -112,8 +124,8 @@ void __not_in_flash_func(scenes_run)(unsigned which, uint32_t seconds) {
         uint32_t fps_x100 = stage_fps_x100(frames);
         char what[240];
         snprintf(what, sizeof what,
-                 "scene %s, cut %lu: %u bytes loaded in %lu us, dark for %lu us, %lu bad cuts (last read %02X%02X, sent %02X%02X): %lu frames, fps %lu.%02lu",
-                 scenes[which].name, (unsigned long)cuts, (unsigned)size, (unsigned long)load_us,
+                 "scene %s, cut %lu: %u bytes loaded in %lu us, room %u bytes, dark for %lu us, %lu bad cuts (last read %02X%02X, sent %02X%02X): %lu frames, fps %lu.%02lu",
+                 scenes[which].name, (unsigned long)cuts, (unsigned)size, (unsigned long)load_us, (unsigned)room_size,
                  (unsigned long)cut_us, (unsigned long)bad_cuts, bad_got[0], bad_got[1], bad_wanted[0],
                  bad_wanted[1], (unsigned long)frames, (unsigned long)(fps_x100 / 100),
                  (unsigned long)(fps_x100 % 100));

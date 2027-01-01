@@ -17,6 +17,40 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: A scene owns its picture
+
+Until now one 307,200-byte picture sat in RAM for everything to draw in. Now there isn't one. Each scene has
+a "room" as big as it needs, and the rooms all share one place in RAM, as long as the biggest. Nothing of a
+room is kept in flash: the loader fills it with zeros at each cut. A scene's "start" now sends its own first
+picture, in whatever way suits how it keeps it.
+
+A third scene proves the point. It keeps its picture at one bit a dot, ink or paper, in 19,200 bytes: a
+sixteenth of the others'. A block slides about over a card of rings and a chessboard, flipping the dots
+under it. The screen still wants 16 bits for every dot, so each row of the changed rectangle is turned into
+real colours just before it's sent, through one row's worth of memory.
+
+![The one-bit scene's card: rings, a chessboard and stripes in two colours](media/2027-01-01-mono-card.webp)
+
+| Measured on the board | Ball | Scroll | One-bit |
+|---|---|---|---|
+| Code and variables, loaded from flash | 388 bytes | 184 bytes | 484 bytes |
+| Room | 307,200 bytes | 307,200 bytes | 19,840 bytes |
+| Screen dark for the cut | 44 ms | 42 to 45 ms | 110 ms |
+| Frames a second | 57.2 to 57.5 | 57.0 to 57.1 | 56.9 to 57.4 |
+
+The one-bit scene's cut is dark for longer because its whole picture is turned into colours a dot at a time:
+fine for a small rectangle each frame, slow for a whole screen. Working a byte at a time is the fix, before
+the silhouette scene needs it. Russell: "scenes all look good".
+
+A bug caught by the memory report before it reached the board: the linker first put the Pico's spare memory
+inside the rooms, because the last room it was told about was the small one. The report showed RAM use
+falling by 286 KB, which couldn't be true.
+
+The fault watch caught its fault again, with the bytes this time: one cut in twelve read back `0000` where
+`180D` was sent. Both bad starts so far are ones where the glass's repaint rate measured an odd 56.22.
+
+Next: a silhouette scene.
+
 ## 2027-01-01: Insert disk 2: two scenes share one stretch of RAM
 
 The megademo's first machinery works. Two scenes, a bouncing ball and a scrolling card, take turns every

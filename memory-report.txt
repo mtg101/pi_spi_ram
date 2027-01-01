@@ -3,9 +3,10 @@ Made by tools/mem_report.py from the build's map file. Don't edit by hand.
 Every size is given in bytes and in KiB (1 KiB = 1,024 bytes).
 
 RAM: the main block is 524,288 bytes (512.0 KiB)
-  RAM, ours: code                                       6,032 bytes      5.9 KiB
-  RAM, ours: the scenes' shared stretch (code and variables)      380 bytes      0.4 KiB
-  RAM, ours: variables                                307,301 bytes    300.1 KiB
+  RAM, ours: code                                       7,096 bytes      6.9 KiB
+  RAM, ours: the scenes' shared room (pictures)       307,200 bytes    300.0 KiB
+  RAM, ours: the scenes' shared stretch (code and variables)      488 bytes      0.5 KiB
+  RAM, ours: variables                                    101 bytes      0.1 KiB
   RAM, Pico SDK: code                                   1,316 bytes      1.3 KiB
   RAM, Pico SDK: variables                              1,023 bytes      1.0 KiB
   RAM, USB serial (in the SDK): code                    2,820 bytes      2.8 KiB
@@ -14,23 +15,27 @@ RAM: the main block is 524,288 bytes (512.0 KiB)
   RAM, C library: code                                  1,548 bytes      1.5 KiB
   RAM, RAM-to-flash stepping stones: code                 168 bytes      0.2 KiB
   RAM, padding between pieces                              32 bytes      0.0 KiB
-RAM used                                              324,924 bytes    317.3 KiB
-RAM free                                              199,364 bytes    194.7 KiB
+RAM used                                              326,096 bytes    318.5 KiB
+RAM free                                              198,192 bytes    193.5 KiB
 
 Our own big things in RAM (1,024 bytes (1.0 KiB) or more), counted in the lines above
-  big: picture_dots                                   307,200 bytes    300.0 KiB
+  none yet (the picture buffer will show here)
 
-Scenes: each is kept in flash and copied into the shared stretch of RAM when its turn comes
-  scene: ball                                             380 bytes      0.4 KiB
-  scene: scroll                                           184 bytes      0.2 KiB
+Scenes: one at a time in RAM. Code and variables are copied from flash; a room is filled with zeros
+  scene: ball: code and variables                         388 bytes      0.4 KiB
+  scene: scroll: code and variables                       184 bytes      0.2 KiB
+  scene: mono: code and variables                         484 bytes      0.5 KiB
+  scene: ball: room                                   307,200 bytes    300.0 KiB
+  scene: scroll: room                                 307,200 bytes    300.0 KiB
+  scene: mono: room                                    19,840 bytes     19.4 KiB
 
 Stacks: outside the main block, in two side blocks of 4,096 bytes (4.0 KiB) each
   stack, first core                                     2,048 bytes      2.0 KiB
   stack, second core (0 until that core is used)            0 bytes      0.0 KiB
 
 Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
-  flash, ours: constants                                  334 bytes      0.3 KiB
-  flash, everyone's: text strings                       1,740 bytes      1.7 KiB
+  flash, ours: constants                                  418 bytes      0.4 KiB
+  flash, everyone's: text strings                       1,764 bytes      1.7 KiB
   flash, Pico SDK: code                                19,362 bytes     18.9 KiB
   flash, Pico SDK: constants                              501 bytes      0.5 KiB
   flash, Pico SDK: other                                  168 bytes      0.2 KiB
@@ -43,6 +48,6 @@ Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
   flash, C library: code                                  208 bytes      0.2 KiB
   flash, C library: other                                   8 bytes      0.0 KiB
   flash, RAM-to-flash stepping stones: code               144 bytes      0.1 KiB
-flash used (with the copy of what loads into RAM)     282,268 bytes    275.7 KiB
+flash used (with the copy of what loads into RAM)     283,928 bytes    277.3 KiB
 
 All of our functions run from RAM.

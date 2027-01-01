@@ -269,6 +269,24 @@ void __not_in_flash_func(screen_send_part)(const picture_t *picture, rect_t part
     gpio_put(PIN_CS, 1);
 }
 
+void __not_in_flash_func(screen_part_begin)(rect_t part) {
+    int last_x = part.x + part.across - 1, last_y = part.y + part.down - 1;
+    const uint8_t columns[4] = {(uint8_t)(part.x >> 8), (uint8_t)(part.x & 0xFF), (uint8_t)(last_x >> 8), (uint8_t)(last_x & 0xFF)};
+    const uint8_t rows[4] = {(uint8_t)(part.y >> 8), (uint8_t)(part.y & 0xFF), (uint8_t)(last_y >> 8), (uint8_t)(last_y & 0xFF)};
+    gpio_put(PIN_CS, 0);
+    send_command(CMD_COLUMNS, columns, sizeof columns);
+    send_command(CMD_ROWS, rows, sizeof rows);
+    send_command(CMD_PICTURE_DATA, NULL, 0);
+}
+
+void __not_in_flash_func(screen_part_dots)(const uint16_t *dots, int count) {
+    spi_write_blocking(spi0, (const uint8_t *)dots, (size_t)count * 2);
+}
+
+void __not_in_flash_func(screen_part_end)(void) {
+    gpio_put(PIN_CS, 1);
+}
+
 void __not_in_flash_func(screen_scroll_area)(int still_at_top, int still_at_bottom) {
     // 33h: three numbers, two bytes each, high byte first: lines held still at the top, lines
     // that scroll, lines held still at the bottom. They must add up to 480.

@@ -170,3 +170,25 @@ void __not_in_flash_func(pictures_ground_card)(const picture_t *picture) {
     pictures_ground(picture, 0, picture->width, 0, picture->height, false);
     draw_disc(picture, picture->width / 2, picture->height / 3, 20, draw_colour(255, 220, 0));
 }
+
+void __not_in_flash_func(pictures_mono_card)(const bits_t *picture) {
+    int width = picture->width, height = picture->height;
+    bits_rect(picture, 0, 0, width, height, BITS_PAPER);
+
+    // Rings: each rectangle flips everything inside it, so ink and paper take turns inwards.
+    for (int inset = 0; inset < 120 && 2 * inset < width && 2 * inset < height; inset += 20) {
+        bits_rect(picture, inset, inset, width - 2 * inset, height - 2 * inset, BITS_FLIP);
+    }
+
+    // In the middle: a chessboard of 20-dot squares above, thin stripes below.
+    int left = 120, top = 120, across = width - 240, down = height - 240;
+    bits_rect(picture, left, top, across, down, BITS_PAPER);
+    for (int y = 0; y < down / 2; y += 20) {
+        for (int x = (y / 20 % 2) * 20; x < across; x += 40) {
+            bits_rect(picture, left + x, top + y, 20, 20, BITS_INK);
+        }
+    }
+    for (int y = down / 2; y < down; y += 4) {
+        bits_rect(picture, left, top + y, across, 2, BITS_INK);
+    }
+}

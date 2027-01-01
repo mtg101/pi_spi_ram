@@ -36,6 +36,7 @@ STUBS = "RAM-to-flash stepping stones"
 # The megademo's scenes all run from the same stretch of RAM, one at a time (src/scenes.h).
 # The map lists every scene at those same addresses, so they are counted once, as the stretch.
 STRETCH = "the scenes' shared stretch (code and variables)"
+ROOM = "the scenes' shared room (pictures)"
 
 OURS, SDK, USB, WIRELESS, FIRMWARE, CLIB, PADDING = (
     "ours",
@@ -91,7 +92,7 @@ LINE_FULL = re.compile(r"^ (\S+)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)(?:\s+(\S.*))?$"
 LINE_NAME = re.compile(r"^ (\S+)$")
 LINE_REST = re.compile(r"^\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)(?:\s+(\S.*))?$")
 SYMBOL = re.compile(r"^\s+0x([0-9a-f]+)\s+(?:PROVIDE \()?(\w+) = ")
-SCENE = re.compile(r"^\.scene_(\w+)\s+0x[0-9a-f]+\s+0x([0-9a-f]+)")
+SCENE = re.compile(r"^\.scene(room)?_(\w+)(?:\s+0x[0-9a-f]+\s+0x([0-9a-f]+))?")
 
 
 def read_map(map_path):
@@ -104,8 +105,10 @@ def read_map(map_path):
         if "(size before relaxing)" in line:
             continue
         m = SCENE.match(line)
-        if m:
-            scenes.append((m.group(1), int(m.group(2), 16)))
+        if m and m.group(2) != "space":
+            # A long name is on a line by itself, with its address and size on the next.
+            size = m.group(3) or lines[lines.index(line) + 1].split()[1]
+            scenes.append((m.group(2) + (": room" if m.group(1) else ": code and variables"), int(size, 16)))
         m = SYMBOL.match(line)
         if m:
             symbols[m.group(2)] = int(m.group(1), 16)
@@ -128,6 +131,7 @@ def read_map(map_path):
 def build_report(map_path):
     pieces, symbols, scenes = read_map(map_path)
     stretch = (symbols.get("__scenes_start", 0), symbols.get("__scenes_end", 0))
+    rooms = (symbols.get("__rooms_start", 0), symbols.get("__rooms_end", 0))
     flash = defaultdict(int)  # (owner, kind) -> bytes
     ram = defaultdict(int)
     named = []  # our big things in RAM: (name, bytes)
@@ -140,8 +144,8 @@ def build_report(map_path):
         in_flash = within(addr, FLASH)
         if not (in_ram or in_flash):
             continue  # debug information and the like: not on the Pico at all
-        if stretch[0] <= addr < stretch[1]:
-            continue  # inside a scene: the stretch is counted once, below
+        if stretch[0] <= addr < stretch[1] or rooms[0] <= addr < rooms[1]:
+            continue  # inside a scene: the stretch and the room are each counted once, below
         if section == "*fill*":
             (ram if in_ram else flash)[(PADDING, "")] += size
             continue
@@ -163,6 +167,8 @@ def build_report(map_path):
 
     if stretch[1] > stretch[0]:
         ram[(OURS, STRETCH)] += stretch[1] - stretch[0]
+    if rooms[1] > rooms[0]:
+        ram[(OURS, ROOM)] += rooms[1] - rooms[0]
     ram_end = RAM[0] + RAM[1]
     used_end = symbols.get("__end__", symbols.get("end", RAM[0]))
     stack0 = symbols.get("__StackTop", 0) - symbols.get("__StackBottom", 0)
@@ -231,7 +237,7 @@ def render(r):
     out.append("")
 
     if r["scenes"]:
-        out.append("Scenes: each is kept in flash and copied into the shared stretch of RAM when its turn comes")
+        out.append("Scenes: one at a time in RAM. Code and variables are copied from flash; a room is filled with zeros")
         for name, n in r["scenes"]:
             out.append(row(f"scene: {name}", n))
         out.append("")
@@ -271,7 +277,7 @@ COLOURS = {
 }
 COLUMNS = [
     ("RAM: code", "ram", ("code", STRETCH)),
-    ("RAM: variables", "ram", ("variables", "")),
+    ("RAM: variables", "ram", ("variables", "", ROOM)),
     ("flash: code", "flash", ("code",)),
     ("flash: constants, strings, other", "flash", ("constants", "text strings", "other", "")),
 ]
@@ -334,7 +340,7 @@ def render_wide(r, change_lines, colour):
     )
     big = ", ".join(f"{name} {both(n)}" for name, n in r["named"]) or "none yet (the picture buffer will show here)"
     if r["scenes"]:
-        out.append("Scenes (one at a time in the shared stretch of RAM): "
+        out.append("Scenes (one at a time in RAM): "
                    + ", ".join(f"{name} {both(n)}" for name, n in r["scenes"]))
     out.append(
         f"Stacks (in side blocks, outside the main RAM block): first core {both(r['stack0'])}, "

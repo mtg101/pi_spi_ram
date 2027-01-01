@@ -11,6 +11,7 @@
 
 #include <stdbool.h>
 
+#include "bits.h"
 #include "draw.h"
 
 // Eight upright bars, like a TV test card: white, yellow, cyan, green, magenta, red, blue, black.
@@ -66,5 +67,9 @@ void pictures_ground_card(const picture_t *picture);
 
 // Every letter shape there is (text.c), at size 4, with a smaller line below: white on black.
 void pictures_letters(const picture_t *picture);
+
+// A card for one-bit pictures (bits.h): rings, a chessboard and stripes, in ink and paper.
+// Every dot of the picture is set, so it needn't be cleared first.
+void pictures_mono_card(const bits_t *picture);
 
 #endif

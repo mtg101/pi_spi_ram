@@ -21,6 +21,7 @@ endforeach()
 
 # Our hardware-free files: add each new one here.
 set(OUR_FILES
+    ${CMAKE_CURRENT_LIST_DIR}/../src/bits.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/button.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/draw.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/mod.c
@@ -73,6 +74,11 @@ target_include_directories(test_pitch PRIVATE ../src)
 target_compile_options(test_pitch PRIVATE ${STRICT})
 target_link_libraries(test_pitch PRIVATE unity)
 
+add_executable(test_bits test_bits.c ${OUR_FILES})
+target_include_directories(test_bits PRIVATE ../src)
+target_compile_options(test_bits PRIVATE ${STRICT})
+target_link_libraries(test_bits PRIVATE unity)
+
 # mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
 add_executable(mod_play mod_play.c ${OUR_FILES})
 target_include_directories(mod_play PRIVATE ../src)
@@ -100,3 +106,4 @@ add_test(NAME test_button COMMAND test_button)
 add_test(NAME test_voice COMMAND test_voice)
 add_test(NAME test_player COMMAND test_player)
 add_test(NAME test_pitch COMMAND test_pitch)
+add_test(NAME test_bits COMMAND test_bits)

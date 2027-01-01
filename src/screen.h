@@ -38,6 +38,13 @@ void screen_dim(uint8_t level);
 // commands in everyday use have functions of their own.
 void screen_command(uint8_t command, const uint8_t *data, size_t count);
 
+// Sending a rectangle a piece at a time, for a scene that doesn't keep its picture as 16-bit
+// dots: say which rectangle, hand over its dots row by row (left to right, top row first, in
+// the wire's byte order), then say it's finished.
+void screen_part_begin(rect_t part);
+void screen_part_dots(const uint16_t *dots, int count);
+void screen_part_end(void);
+
 // Undoes every trick a scene might have left on (scrolling, a strip held still, inverted
 // colours, a band, eight colours, red and blue swapped, another brightness curve), so the
 // chip shows its memory as a plain picture again. The picture itself and the backlight are

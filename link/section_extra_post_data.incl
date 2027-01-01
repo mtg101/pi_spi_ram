@@ -13,11 +13,19 @@
  * NOCROSSREFS makes the build fail if one scene uses anything inside another: the other
  * scene isn't in RAM while this one runs, so such a call would jump into the wrong code.
  *
- * A scene's functions get into its piece by being written SCENE_CODE(ball, name) in the C
- * file (src/scenes.h). A new scene needs one more line here and one in src/scenes.c.
+ * A scene's functions and starting values get into its piece by being written
+ * SCENE_CODE(ball, name) and SCENE_DATA(ball, name) in the C file (src/scenes.h).
  *
  * For each piece the linker makes two names the code can use: __load_start_scene_ball and
  * __load_stop_scene_ball, the ends of its copy in flash.
+ *
+ * After the stretch come the scenes' ROOMS: each scene's big working memory, its picture
+ * above all, written SCENE_ROOM(ball, name). Rooms share one place in RAM too, as long as
+ * the biggest. Nothing of a room is kept in flash (NOLOAD): the loader fills it with zeros.
+ * So a scene with a small picture, or none, simply has a small room.
+ *
+ * A new scene needs three more lines here (a piece, a room, a room size), its room added to
+ * the sum that finds the biggest, and a line in src/scenes.c.
  */
 
 SECTIONS
@@ -26,10 +34,27 @@ SECTIONS
     {
         .scene_ball   { *(.scene_ball.*)   . = ALIGN(4); }
         .scene_scroll { *(.scene_scroll.*) . = ALIGN(4); }
+        .scene_mono   { *(.scene_mono.*)   . = ALIGN(4); }
     } > RAM AT> RAM_STORE
     /* Where the stretch really starts and ends. The start is asked of the first piece, not
        noted before it: the linker may step forward a few bytes to a round address first. */
     __scenes_start = ADDR(.scene_ball);
-    . = ALIGN(4);
+    . = ALIGN(8);
     __scenes_end = .;
+
+    __rooms_start = .;
+    .sceneroom_ball   __rooms_start (NOLOAD) : { *(.sceneroom_ball.*)   . = ALIGN(4); } > RAM
+    .sceneroom_scroll __rooms_start (NOLOAD) : { *(.sceneroom_scroll.*) . = ALIGN(4); } > RAM
+    .sceneroom_mono   __rooms_start (NOLOAD) : { *(.sceneroom_mono.*)   . = ALIGN(4); } > RAM
+    __room_size_ball   = SIZEOF(.sceneroom_ball);
+    __room_size_scroll = SIZEOF(.sceneroom_scroll);
+    __room_size_mono   = SIZEOF(.sceneroom_mono);
+    /* One more piece in the same place, empty but as long as the biggest room: it is what
+       tells the linker how much RAM the rooms take, so that what follows starts after them. */
+    .sceneroom_space __rooms_start (NOLOAD) :
+    {
+        /* Inside a piece, "." counts from the piece's own start. */
+        . = MAX(SIZEOF(.sceneroom_ball), MAX(SIZEOF(.sceneroom_scroll), SIZEOF(.sceneroom_mono)));
+    } > RAM
+    __rooms_end = .;
 }
