@@ -28,17 +28,12 @@ every repaint, 58 a second, with no tearing. The chip's own scrolling moves the 
 for three bytes a step, and can't tear. Mixed together, a ball bounces over an endless scrolling ground under
 a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 Dec).
 
-1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). Five scenes already
+1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). Six scenes already
    swap for ever, each loaded from flash into the same stretch of RAM and each with a picture of its own
-   kind: a ball, a scroll, a one-bit block, a silhouette film and an interlaced wobble (`demo_scenes`;
-   devlog, 1 Jan). Next,
-   in order:
+   kind: a ball, a scroll, a one-bit block, a silhouette film, an interlaced wobble and four still
+   pictures unpacked from flash (`demo_scenes`; devlog, 1 Jan). Next:
    1. **Cues from the tune** (needs the player on the Pico, step 3): which scene starts when. A list of
       positions and rows, or effect 8 in the tune as a marker: Russell to choose.
-   2. **Packing pictures,** when a scene first needs one. The form is decided ([IDEA.md](IDEA.md)): 256
-      colours from a table, packed the LZ4 way; a full-colour picture the same way and accepted as big.
-      To build: a PC tool that packs a picture file at build time, our own unpacker (hardware-free, with
-      tests), and a measurement of how long a full screen takes to unpack.
 2. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
    signal wires, 3.3V, any free pins). A PCM5102A board: stereo out of a 3.5 mm socket, into Russell's powered
    speaker. A MAX98357A board: its own small amplifier driving a bare speaker, one channel, for a standalone
@@ -82,6 +77,12 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
 - **How much more could a silhouette frame send?** The dancer's frames (about 1,000 runs) fit in a repaint, but
   the time measured is mostly waiting for the painting. To find the limit: time a frame's sending with no
   waiting, and try merging nearby runs into fewer, bigger pieces (each run costs 11 bytes to say where it goes).
+- **A still picture's change without the join.** A whole picture takes 41.6 ms to send, more than two
+  repaints, so when one still picture replaces another in the light, old and new share the screen for a
+  repaint or two (devlog, 1 Jan). Ways round it if it shows: change in the dark, or send only the rows
+  that differ.
+- **A full-colour still picture** hasn't been tried: the packing takes any bytes, but the tool and the
+  scene only do 256 colours so far.
 
 - **Drawing while sending.** An interlaced scene's sending fills the whole repaint (devlog, 1 Jan), so a
   full-screen effect that has to be drawn needs the drawing done meanwhile: on the second core, or with the

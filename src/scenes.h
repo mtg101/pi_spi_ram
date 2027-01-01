@@ -50,7 +50,7 @@
 #define SCENE_ROOM(scene, name) __attribute__((section(".sceneroom_" #scene "." #name))) name
 
 // The scenes, in the order they are shown.
-#define SCENES 5
+#define SCENES 6
 
 // Cuts to scene number "which" (0 to SCENES - 1) and plays it for so many seconds.
 //
@@ -83,5 +83,7 @@ void scene_silhouette_start(void);
 void scene_silhouette_frame(void);
 void scene_interlace_start(void);
 void scene_interlace_frame(void);
+void scene_logos_start(void);
+void scene_logos_frame(void);
 
 #endif

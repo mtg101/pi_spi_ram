@@ -17,13 +17,13 @@ the Raspberry Pi Pico extension for VS Code puts them. It ends with a summary, o
 | Pico build | Builds the real program for the Pico | The compiler has any warning about our own files |
 | in RAM | Runs the memory report ([memory-report.txt](memory-report.txt)) | A function of ours landed in flash |
 | PC build | Builds the hardware-free files and their tests with the PC's compiler | Any warning, again |
-| unit tests | Runs `tests/test_draw.c`, `test_mod.c`, `test_button.c`, `test_voice.c`, `test_pitch.c`, `test_player.c`, `test_bits.c`, `test_silhouette.c` and `test_tunes.c` | A sum gives the wrong answer |
+| unit tests | Runs `tests/test_draw.c`, `test_mod.c`, `test_button.c`, `test_voice.c`, `test_pitch.c`, `test_player.c`, `test_bits.c`, `test_silhouette.c`, `test_tunes.c` and `test_packed.c` | A sum gives the wrong answer |
 | picture tests | Draws whole frames and compares them with `tests/expected/` | A single dot differs, or a picture is new |
 | cppcheck | Reads the code looking for likely mistakes | It finds one |
 | board test | Only with `--board`: flashes the Pico and reads what it prints | The lines are missing or wrong |
 
 **Needs on the PC:** the Pico extension's tools, Visual Studio 2022 (the C compiler), Python with Pillow and
-pyserial (`pip install pillow pyserial`), and cppcheck. cppcheck 2.23.0 is unpacked, without an installer, in
+pyserial (`pip install pillow pyserial`; Pillow is also needed by every build, to pack the pictures), and cppcheck. cppcheck 2.23.0 is unpacked, without an installer, in
 `%LOCALAPPDATA%\Programs\cppcheck`; the one command looks there.
 
 ## The idea

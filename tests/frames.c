@@ -12,6 +12,7 @@
 #include <string.h>
 
 #include "draw.h"
+#include "packed.h"
 #include "pictures.h"
 #include "silhouette.h"
 
@@ -113,6 +114,22 @@ int main(int argc, char **argv) {
         for (int step = 1; step <= SILHOUETTE_FRAMES / 3; step++) {
             silhouette_play(&card, step);
         }
+    }
+
+    // The packed still pictures: each unpacked, and turned into colours a row at a time.
+    static uint8_t numbers[DOWN * ACROSS];
+    for (int i = 0; i < packed_count; i++) {
+        const packed_t *logo = &packed_pictures[i];
+        if (packed_unpack(logo->packed, logo->packed_size, numbers, sizeof numbers) != sizeof numbers) {
+            fprintf(stderr, "frames: picture %s did not unpack to a whole screen\n", logo->name);
+            return 1;
+        }
+        for (int y = 0; y < ACROSS; y++) {
+            packed_row(numbers + y * DOWN, logo->colours, DOWN, dots + y * DOWN);
+        }
+        char name[64];
+        snprintf(name, sizeof name, "logo_%s", logo->name);
+        failed |= save_picture(argv[1], name, &upright);
     }
 
     return failed;

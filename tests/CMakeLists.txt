@@ -25,6 +25,7 @@ set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/button.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/draw.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/mod.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/packed.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pictures.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pitch.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/player.c
@@ -47,6 +48,18 @@ add_custom_command(
 add_library(silhouette_data STATIC ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c)
 target_include_directories(silhouette_data PRIVATE ../src)
 link_libraries(silhouette_data)
+
+# The still pictures, packed at build time the same way (tools/pack_pictures.py, which needs Pillow).
+file(GLOB PICTURE_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/../pictures/*.png)
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/../tools/pack_pictures.py
+            ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c ${PICTURE_FILES}
+    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/../tools/pack_pictures.py ${PICTURE_FILES}
+    VERBATIM)
+add_library(packed_data STATIC ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c)
+target_include_directories(packed_data PRIVATE ../src)
+link_libraries(packed_data)
 
 # Unity, the test framework (someone else's code: see unity/LICENSE.txt).
 add_library(unity STATIC unity/unity.c)
@@ -105,6 +118,11 @@ target_include_directories(test_tunes PRIVATE ../src)
 target_compile_options(test_tunes PRIVATE ${STRICT})
 target_link_libraries(test_tunes PRIVATE unity)
 
+add_executable(test_packed test_packed.c ${OUR_FILES})
+target_include_directories(test_packed PRIVATE ../src)
+target_compile_options(test_packed PRIVATE ${STRICT})
+target_link_libraries(test_packed PRIVATE unity)
+
 # mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
 add_executable(mod_play mod_play.c ${OUR_FILES})
 target_include_directories(mod_play PRIVATE ../src)
@@ -135,3 +153,4 @@ add_test(NAME test_pitch COMMAND test_pitch)
 add_test(NAME test_bits COMMAND test_bits)
 add_test(NAME test_silhouette COMMAND test_silhouette)
 add_test(NAME test_tunes COMMAND test_tunes)
+add_test(NAME test_packed COMMAND test_packed)

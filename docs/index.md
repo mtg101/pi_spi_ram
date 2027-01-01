@@ -17,6 +17,45 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: Still pictures, packed small and unpacked in a blink
+
+A megademo wants still pictures: logos, title cards, backdrops. A whole 16-bit picture is 307,200 bytes
+and the flash holds 4 million, so they have to be packed. Russell chose the form: 256 colours from a
+table (one byte a dot, which halves it), then squeezed the LZ4 way. LZ4's packed bytes are a string of
+notes saying "here are some new bytes; now copy so many from so far back in what you've already
+unpacked". Unpacking is nearly all copying, so it should be quick. Now it's measured.
+
+The test pictures are four logos of made-up cyberpunk companies (Russell's idea), drawn by a script and
+made harder for the packer one by one:
+
+![Four logos: Nullwave, Hexa-Core Industries, Sundial Orbital, Mirage District Systems](media/2027-01-01-logos.webp)
+
+| Picture | Colours | In flash (from 153,600 bytes) | Unpacked on the Pico in |
+|---|---|---|---|
+| Nullwave: two flat colours | 2 | 5,528 bytes (3.6%) | 5.2 ms |
+| Hexa-Core: flat colours, a fine grid, small writing | 7 | 7,711 bytes (5.0%) | 3.9 ms |
+| Sundial: smooth fades, speckled to fit 256 colours | 238 | 43,556 bytes (28.4%) | 13.1 ms |
+| Mirage: a city in the rain, glow and windows | 255 | 87,773 bytes (57.1%) | 18.0 ms |
+
+All measured on the board. My guess beforehand was 10 to 30 ms, so it's at the quick end: even the worst
+is about one repaint of the glass. The flattest logo is slower than the second because it is nearly all
+"copy the byte just before, thousands of times", which has to go a byte at a time.
+
+What it means for the demo: a flat logo costs a few thousand bytes of flash, so there can be hundreds. A
+busy picture costs most of a hundred thousand, so about forty would fill the flash. Speckle is what
+hurts: the fades in the third and fourth pictures are turned into a scatter of dots to fit 256 colours,
+and a scatter has little in it that's been seen before.
+
+How it's built: `tools/pack_pictures.py` packs every PNG in `pictures/` into the program at each build
+(and unpacks each again to check itself); `src/packed.c` is our own unpacker, 356 bytes of code, tested
+on the PC with good data and with nonsense (it never writes outside the memory it's given). The sixth
+scene in the test demo unpacks each logo into its room, one byte a dot, and turns each row into real
+colours through the table as it's sent.
+
+Sending is now the slow part: 41.6 ms for a whole picture, 8 ms more than a picture that's already 16-bit
+(the look-up in the table, a row at a time). That's over two repaints, so when one logo replaces another
+with the light on, old and new share the screen for a repaint or two.
+
 ## 2027-01-01: Interlacing: the whole screen at full speed, by a hair
 
 A whole picture takes two repaints of the glass to send, so anything that changes every dot was stuck at

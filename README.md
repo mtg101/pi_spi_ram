@@ -32,7 +32,7 @@ screen yet, and the demo itself is still to be decided.
 Written in C with the Raspberry Pi Pico SDK (2.3.0), using the official Raspberry Pi Pico extension for VS Code;
 the board is `pico2_w`.
 
-- **Build:** the extension's Compile button, or the "Compile Project" task. The result is in `build/`.
+- **Build:** the extension's Compile button, or the "Compile Project" task. The result is in `build/`. Needs Python with Pillow (`pip install pillow`): the build packs the pictures in [pictures/](pictures/README.md).
 - **Test:** `python tools/run_tests.py` ([tests.md](tests.md)).
 - **Put it on the board:** the "Flash" task (through a debug probe), or hold BOOTSEL while plugging in the Pico and
   copy `build/pi_spi_ram.uf2` onto the drive that appears.

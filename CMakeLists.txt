@@ -34,7 +34,7 @@ project(pi_spi_ram C CXX ASM)
 pico_sdk_init()
 
 # Our own files. src/main.c and the files that touch the Pico's hardware are built only here;
-# the hardware-free ones (bits.c, button.c, draw.c, pictures.c, text.c) are also built on the PC by tests/CMakeLists.txt.
+# the hardware-free ones (bits.c, draw.c, packed.c and the like) are also built on the PC by tests/CMakeLists.txt.
 set(OUR_FILES
     src/main.c
     src/stage.c
@@ -56,6 +56,8 @@ set(OUR_FILES
     src/scene_mono.c
     src/scene_silhouette.c
     src/scene_interlace.c
+    src/scene_logos.c
+    src/packed.c
     src/silhouette.c
     src/bits.c
     src/button.c
@@ -84,8 +86,18 @@ add_custom_command(
     DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tools/embed_tunes.py ${TUNE_FILES}
     VERBATIM)
 
+# The still pictures: each PNG in pictures/ is packed into the program (tools/pack_pictures.py,
+# which needs Pillow: pip install pillow).
+file(GLOB PICTURE_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/pictures/*.png)
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/tools/pack_pictures.py
+            ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c ${PICTURE_FILES}
+    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tools/pack_pictures.py ${PICTURE_FILES}
+    VERBATIM)
+
 add_executable(pi_spi_ram ${OUR_FILES} ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c
-               ${CMAKE_CURRENT_BINARY_DIR}/tunes_data.c)
+               ${CMAKE_CURRENT_BINARY_DIR}/tunes_data.c ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c)
 target_include_directories(pi_spi_ram PRIVATE src)
 
 # Strict warnings, as errors, on our own files only (the SDK's files keep the SDK's settings).
