@@ -153,7 +153,8 @@ Several scenes, one after another, in time with a tracker tune. Nothing of it is
 | Question | Answer | Standing |
 |---|---|---|
 | Where it all lives | In flash: about 3.9 MB free, nearly four and a half Amiga floppies (880 KB each) | Measured |
-| How a scene runs | Every scene is built to run from the same stretch of RAM; starting one copies its code in from flash over the last ("overlays": this machine's "insert disk 2"). So all our code still runs from RAM, however much there is | Proposed, untested |
+| How a scene runs | Every scene is built to run from the same stretch of RAM; starting one copies its code in from flash over the last ("overlays": this machine's "insert disk 2"). So all our code still runs from RAM, however much there is. The linker's OVERLAY does it ([src/scenes.h](src/scenes.h)); the build fails if one scene calls another | Built 1 Jan 2027 with two scenes and seen swapping on the board: a load takes about 15 millionths of a second (measured) |
+| How one scene gives way to the next | The same for every scene, done by the loader: backlight off, every screen trick undone, the new scene loaded, its first picture drawn and sent whole, backlight on. A scene is just two functions, "start" and "frame", and never tidies up | Built 1 Jan 2027: dark for 43 ms (measured). Russell: "we need a standard way to end one scene and move to the next" |
 | What stays in RAM throughout | The music player, the screen code and the scene loader | Proposed |
 | What starts a scene | The tune: the player knows its position and row. A list of cues, or the spare effect 8 written into the tune as a marker | To choose |
 | A scene's picture | **Each scene chooses** (Russell: "not every scene has to have a full 300k screen buffer"): the full 16-bit picture (307,200 bytes), 8 bits a dot with a table of 256 colours (153,600), 1 bit a dot (19,200), or none. A scene with its own picture format brings its own code to send it | Proposed |

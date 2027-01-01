@@ -50,6 +50,8 @@ How testing works, and how to run it: [tests.md](tests.md). The rules:
   Plain C, not C++. Comments explain the hardware in plain words: the code is part of the learning.
 - **Our code runs from RAM:** every function of ours is declared with `__not_in_flash_func(name)`. The SDK and
   the wireless driver (kept for the onboard LED) stay in flash. The build fails if one of ours lands in flash.
+  A megademo scene's functions are declared `SCENE_CODE(scene, name)` instead (`src/scenes.h`): kept in flash
+  and copied into a shared stretch of RAM while that scene plays. The build fails if one scene calls another.
 - **Memory is watched:** every build runs `tools/mem_report.py`, which rewrites `memory-report.txt` (kept in
   git) and prints what changed since the last commit. When RAM or flash use changes, say by how much and why in
   the message, and commit the new report with the change that caused it.

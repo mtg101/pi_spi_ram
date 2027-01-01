@@ -19,4 +19,8 @@ void demo_mixed(void);
 // that change the whole screen for a few bytes sent, or none.
 void demo_tricks(void);
 
+// Two megademo scenes, turn about, each loaded from flash into the same stretch of RAM
+// (scenes.h).
+void demo_scenes(void);
+
 #endif

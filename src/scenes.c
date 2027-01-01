@@ -1,0 +1,123 @@
+// scenes.c: loads a scene from flash into RAM and runs it. See scenes.h.
+
+#include "scenes.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "pico/stdlib.h"
+
+#include "ram.h"
+#include "screen.h"
+#include "stage.h"
+
+// Names made by the linker (link/section_extra_post_data.incl). They aren't variables: each
+// is an address, and the only use for one is to ask where it is.
+//   __scenes_start, __scenes_end: the stretch of RAM that every scene runs from.
+//   __load_start_..., __load_stop_...: where each scene is kept in flash.
+extern uint8_t __scenes_start[], __scenes_end[];
+extern const uint8_t __load_start_scene_ball[], __load_stop_scene_ball[];
+extern const uint8_t __load_start_scene_scroll[], __load_stop_scene_scroll[];
+
+// What an empty part of the stretch is filled with. To the Pico's processor the two bytes
+// DE DE are an instruction that means "stop: this is not code". So if anything ever jumped
+// into a scene that isn't loaded, the Pico would stop dead at once, not run leftovers.
+#define NOT_CODE 0xDE
+
+static const struct {
+    const char *name;
+    void (*start)(void);
+    void (*frame)(void);
+    const uint8_t *kept;        // the scene in flash: its first byte,
+    const uint8_t *kept_end;    // and one past its last
+} scenes[SCENES] = {
+    {"ball", scene_ball_start, scene_ball_frame, __load_start_scene_ball, __load_stop_scene_ball},
+    {"scroll", scene_scroll_start, scene_scroll_frame, __load_start_scene_scroll, __load_stop_scene_scroll},
+};
+
+// A watch on a fault seen on 1 Jan 2027 and not yet explained: once, a scene's first picture
+// did not arrive (the last scene's stayed on the screen). So after every cut a few dots are
+// read back out of the chip's memory and compared with what was sent.
+#define CHECKS 3
+static uint32_t cuts, bad_cuts;
+static uint8_t bad_got[2], bad_wanted[2];
+
+// True if the dot at (x, y) in the chip's memory is the one in the Pico's picture.
+static bool __not_in_flash_func(arrived)(int x, int y) {
+    // The chip answers with one spare byte, then the dot's two bytes as they were sent.
+    uint8_t answer[3];
+    screen_read_dots(x, y, answer, sizeof answer);
+    const uint8_t *wanted = (const uint8_t *)(stage_picture.dots + y * STAGE_ACROSS + x);
+    if (answer[1] == wanted[0] && answer[2] == wanted[1]) {
+        return true;
+    }
+    bad_got[0] = answer[1];
+    bad_got[1] = answer[2];
+    bad_wanted[0] = wanted[0];
+    bad_wanted[1] = wanted[1];
+    return false;
+}
+
+void __not_in_flash_func(scenes_run)(unsigned which, uint32_t seconds) {
+    if (which >= SCENES) {
+        return;
+    }
+    // Lengths, worked out from the addresses as plain numbers.
+    size_t room = (size_t)((uintptr_t)__scenes_end - (uintptr_t)__scenes_start);
+    size_t size = (size_t)((uintptr_t)scenes[which].kept_end - (uintptr_t)scenes[which].kept);
+    if (size > room) {
+        return;     // can't happen: the linker makes the stretch as long as the longest scene
+    }
+
+    // 1 and 2: dark, and the chip back to showing a plain picture.
+    uint32_t cut_start = time_us_32();
+    bool was_lit = screen_lit();
+    screen_light(false);
+    screen_ordinary();
+
+    // 3: the load itself. Wipe the stretch, then copy the scene in from flash. No scene is
+    // running at this moment (the last one's frame has returned), so nothing is pulled out
+    // from under anyone. The button's timer can still interrupt, but its code isn't in a scene.
+    uint32_t load_start = time_us_32();
+    memset(__scenes_start, NOT_CODE, room);
+    memcpy(__scenes_start, scenes[which].kept, size);
+    uint32_t load_us = time_us_32() - load_start;
+
+    // 4: the scene's first picture, drawn by the scene and sent whole from here.
+    scenes[which].start();
+    screen_send_ready(&stage_picture);
+    cuts++;
+    for (int i = 0; i < CHECKS; i++) {
+        if (!arrived(8, 40 + i * 200)) {
+            bad_cuts++;
+            break;
+        }
+    }
+
+    // 5: light again, unless the button had it off (or was pressed in the dark just now).
+    if (was_lit) {
+        screen_light(true);
+    }
+    uint32_t cut_us = time_us_32() - cut_start;
+
+    absolute_time_t time_up = make_timeout_time_ms(seconds * 1000);
+    uint32_t frames = 0;
+    while (absolute_time_diff_us(get_absolute_time(), time_up) > 0) {
+        scenes[which].frame();
+        frames++;
+
+        if (!stage_line_due()) {
+            continue;       // not time for a status line yet: straight on to the next frame
+        }
+        uint32_t fps_x100 = stage_fps_x100(frames);
+        char what[240];
+        snprintf(what, sizeof what,
+                 "scene %s, cut %lu: %u bytes loaded in %lu us, dark for %lu us, %lu bad cuts (last read %02X%02X, sent %02X%02X): %lu frames, fps %lu.%02lu",
+                 scenes[which].name, (unsigned long)cuts, (unsigned)size, (unsigned long)load_us,
+                 (unsigned long)cut_us, (unsigned long)bad_cuts, bad_got[0], bad_got[1], bad_wanted[0],
+                 bad_wanted[1], (unsigned long)frames, (unsigned long)(fps_x100 / 100),
+                 (unsigned long)(fps_x100 % 100));
+        stage_line(what);
+        frames = 0;
+    }
+}

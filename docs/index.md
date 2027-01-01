@@ -17,6 +17,42 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: Insert disk 2: two scenes share one stretch of RAM
+
+The megademo's first machinery works. Two scenes, a bouncing ball and a scrolling card, take turns every
+six seconds, and only the one that's playing is in RAM. Each is kept in flash; at its turn the loader wipes
+a stretch of RAM and copies the scene in, over the top of the last one. Both are built to run from the same
+addresses.
+
+The linker (the program that decides where every function lives) does the hard part with one word,
+OVERLAY: "these pieces all want the same place in RAM, and each its own place in flash". The Pico SDK's
+linker script leaves an empty file for a project to add exactly this. A second word, NOCROSSREFS, makes the
+build fail if one scene calls into another, which would be a jump into code that isn't there. Tried: it
+fails, naming both scenes.
+
+A scene is two functions: "start" draws its first picture, "frame" makes one frame. The loader does
+everything else, the same for every scene (Russell: "we need a standard way to end one scene and move to
+the next"): backlight off, every screen trick undone, the new scene loaded, its first picture sent whole,
+backlight on. A scene never tidies up after itself.
+
+| Measured on the board | Ball | Scroll |
+|---|---|---|
+| Size in the shared stretch (code and variables) | 380 bytes | 184 bytes |
+| Time to load from flash | 10 to 20 millionths of a second | 11 millionths |
+| Screen dark for the cut | 43.0 ms | 43.9 ms |
+
+The load is nothing: the cut's time is all in sending the new picture. Russell: the swaps are clean and
+"blink is fine". Before the standard cut, going from scroll to ball flashed (the card snapping back to its
+unscrolled place for a couple of repaints).
+
+One fault isn't explained. Once, the ball scene's first picture didn't arrive and the ball drew over the
+scroll's card. A check that reads dots back from the chip after each cut then caught one start where six
+cuts in a row read back wrong, and nineteen other starts with none. The check now stays in the loader and
+reports in the status line. A bug caught before it reached the board: the linker had moved the stretch four
+bytes along to a round address, and the loader would have copied each scene to the wrong place.
+
+Next: a scene that keeps a smaller picture of its own, or none.
+
 ## 2027-01-01: It's a megademo, and a box of screen tricks
 
 Decided: the thing to make is a megademo, "like a 5 disk amiga demo" (Russell). Several scenes in time with

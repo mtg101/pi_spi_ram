@@ -24,18 +24,17 @@ every repaint, 58 a second, with no tearing. The chip's own scrolling moves the 
 for three bytes a step, and can't tear. Mixed together, a ball bounces over an endless scrolling ground under
 a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 Dec).
 
-1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). In order:
-   1. **Two scenes loaded in turn.** The ball and the scroll test, each built to run from the same stretch of
-      RAM, copied in from flash one after the other on a timer. Passes when they swap for ever with no
-      hitch, and the build fails if one scene calls into another.
-   2. **A scene owns its picture.** The 307 KB picture in RAM moves out of the shared part, so a scene can
+1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). Two scenes already
+   swap for ever, each loaded from flash into the same stretch of RAM (`demo_scenes`; devlog, 1 Jan). Next,
+   in order:
+   1. **A scene owns its picture.** The 307 KB picture in RAM moves out of the shared part, so a scene can
       keep a smaller one (8 bits a dot, 1 bit a dot) or none.
-   3. **A silhouette scene:** a two-colour animation kept packed in flash, sending only the dots that
+   2. **A silhouette scene:** a two-colour animation kept packed in flash, sending only the dots that
       changed. To find out: how many frames a second, and how many bytes a frame.
-   4. **Cues from the tune** (needs the player on the Pico, step 3): which scene starts when. A list of
+   3. **Cues from the tune** (needs the player on the Pico, step 3): which scene starts when. A list of
       positions and rows, or effect 8 in the tune as a marker: Russell to choose.
-   5. **Packing pictures,** when a scene first needs one.
-   6. **Every other row:** the one screen trick not yet tried ([screens.md](screens.md), "Tricks for the
+   4. **Packing pictures,** when a scene first needs one.
+   5. **Every other row:** the one screen trick not yet tried ([screens.md](screens.md), "Tricks for the
       megademo"): send odd rows one frame and even the next, and measure whether it fits in a repaint.
 2. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
    signal wires, 3.3V, any free pins). A PCM5102A board: stereo out of a 3.5 mm socket, into Russell's powered
@@ -65,6 +64,11 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
 
 ## Later
 
+- **A scene's first picture that didn't arrive.** Seen once by Russell (1 Jan: the ball drew over the scroll
+  scene's card) and once by a read-back check (one start where 6 cuts in a row read back wrong; 19 other
+  starts had none). That start was also one with an odd repaint rate (56.22), so it may be the same
+  mystery as the next item. The loader reads three dots back after every cut and counts bad ones in the
+  status line, with the bytes: look there when it happens again.
 - **Why does the glass's repaint rate change from start to start?** Measured 57.74 to 57.91 a second on
   31 Dec, then 59.5 and 56.25 on 1 Jan, with the same code. Likely the screen chip's own oscillator drifting
   with heat or voltage (a guess). Russell, 1 Jan: leave it until more of the demo engine is in place. A test

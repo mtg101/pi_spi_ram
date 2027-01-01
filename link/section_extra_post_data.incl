@@ -1,0 +1,35 @@
+/* The scenes' shared stretch of RAM.
+ *
+ * This file is read by the linker: the program that decides where every function and
+ * variable lives. The Pico SDK's own linker script reads a file of this name just after it
+ * has laid out the ordinary variables in RAM, and leaves it empty for a project to fill
+ * (CMakeLists.txt tells it to read ours).
+ *
+ * OVERLAY says: these pieces all want the SAME addresses in RAM, one on top of the other,
+ * but each is kept at its own place in flash. Only one can be in RAM at a time; src/scenes.c
+ * copies the wanted one in from flash before running it. The stretch is as long as the
+ * longest scene. This is the megademo's "insert disk 2".
+ *
+ * NOCROSSREFS makes the build fail if one scene uses anything inside another: the other
+ * scene isn't in RAM while this one runs, so such a call would jump into the wrong code.
+ *
+ * A scene's functions get into its piece by being written SCENE_CODE(ball, name) in the C
+ * file (src/scenes.h). A new scene needs one more line here and one in src/scenes.c.
+ *
+ * For each piece the linker makes two names the code can use: __load_start_scene_ball and
+ * __load_stop_scene_ball, the ends of its copy in flash.
+ */
+
+SECTIONS
+{
+    OVERLAY : NOCROSSREFS
+    {
+        .scene_ball   { *(.scene_ball.*)   . = ALIGN(4); }
+        .scene_scroll { *(.scene_scroll.*) . = ALIGN(4); }
+    } > RAM AT> RAM_STORE
+    /* Where the stretch really starts and ends. The start is asked of the first piece, not
+       noted before it: the linker may step forward a few bytes to a round address first. */
+    __scenes_start = ADDR(.scene_ball);
+    . = ALIGN(4);
+    __scenes_end = .;
+}

@@ -42,6 +42,10 @@ set(OUR_FILES
     src/demo_scroll.c
     src/demo_mixed.c
     src/demo_tricks.c
+    src/demo_scenes.c
+    src/scenes.c
+    src/scene_ball.c
+    src/scene_scroll.c
     src/button.c
     src/draw.c
     src/pictures.c
@@ -73,6 +77,11 @@ target_link_libraries(pi_spi_ram
     hardware_spi
     hardware_pwm
     )
+
+# The megademo's scenes all run from the same stretch of RAM, one at a time (src/scenes.h).
+# The linker is told how in link/section_extra_post_data.incl: the Pico SDK's linker script
+# reads a file of that name, empty in the SDK, and this says to look in our folder first.
+pico_add_linker_script_override_path(pi_spi_ram ${CMAKE_CURRENT_LIST_DIR}/link FILES section_extra_post_data.incl)
 
 # create map/bin/hex/uf2 files
 pico_add_extra_outputs(pi_spi_ram)

@@ -38,6 +38,12 @@ void screen_dim(uint8_t level);
 // commands in everyday use have functions of their own.
 void screen_command(uint8_t command, const uint8_t *data, size_t count);
 
+// Undoes every trick a scene might have left on (scrolling, a strip held still, inverted
+// colours, a band, eight colours, red and blue swapped, another brightness curve), so the
+// chip shows its memory as a plain picture again. The picture itself and the backlight are
+// left alone. About 20 bytes sent.
+void screen_ordinary(void);
+
 // Reads dots back out of the chip's own memory, starting at (x, y) and going along the row:
 // the raw bytes as they arrive (what they mean is being found out: demo_tricks.c).
 void screen_read_dots(int x, int y, uint8_t *answer, size_t count);

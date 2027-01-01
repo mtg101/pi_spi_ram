@@ -1,0 +1,46 @@
+// scene_scroll.c: the chip's own scrolling as a megademo scene (scenes.h).
+//
+// A card sits below a label strip held still at the top. Each frame the chip is told "show
+// your memory from this line" (three bytes), and the card rolls up the screen with nothing
+// else sent. See demo_scroll.c for the longer test this comes from.
+//
+// Its functions are marked SCENE_CODE(scroll, ...) and its variable SCENE_DATA(scroll, ...):
+// kept in flash, and copied into the scenes' stretch of RAM only while this scene plays. It
+// leaves the scrolling on when its time is up: the loader undoes that for the next scene.
+
+#include "draw.h"
+#include "pictures.h"
+#include "scenes.h"
+#include "screen.h"
+#include "stage.h"
+#include "text.h"
+
+// The strip held still at the top, and the part below it that scrolls.
+#define LABEL_DOWN 48
+#define CARD_DOWN (STAGE_DOWN - LABEL_DOWN)
+
+// Lines moved each frame.
+#define STEP 2
+
+// The chip's memory line shown at the top of the scrolling part: LABEL_DOWN is "not scrolled
+// at all", and the lines up to 479 are the rest of the card.
+static int SCENE_DATA(scroll, position) = LABEL_DOWN;
+
+void SCENE_CODE(scroll, scene_scroll_start)(void) {
+    // The card is drawn into the part of the picture below the label strip: a picture in its
+    // own right, 320 across and 432 down, that starts 48 rows into the whole one.
+    const picture_t card = {stage_picture.dots + LABEL_DOWN * STAGE_ACROSS, STAGE_ACROSS, CARD_DOWN};
+    pictures_scroll_card(&card, true);
+    draw_rect(&stage_picture, 0, 0, STAGE_ACROSS, LABEL_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
+    text_draw(&stage_picture, 10, 10, "SCENE: SCROLL", 4, draw_wire_colour(draw_colour(255, 255, 255)));
+
+    // Hold the label's rows still; the rest will scroll.
+    screen_scroll_area(LABEL_DOWN, 0);
+}
+
+void SCENE_CODE(scroll, scene_scroll_frame)(void) {
+    position = LABEL_DOWN + (position - LABEL_DOWN + STEP) % CARD_DOWN;
+    // Sent near the bottom of a repaint; the chip takes it up at the top of the next.
+    screen_wait_for_line(481);
+    screen_scroll_to(position);
+}

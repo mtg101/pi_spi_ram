@@ -33,6 +33,10 @@ NAME_OURS_FROM = 1024
 
 STUBS = "RAM-to-flash stepping stones"
 
+# The megademo's scenes all run from the same stretch of RAM, one at a time (src/scenes.h).
+# The map lists every scene at those same addresses, so they are counted once, as the stretch.
+STRETCH = "the scenes' shared stretch (code and variables)"
+
 OURS, SDK, USB, WIRELESS, FIRMWARE, CLIB, PADDING = (
     "ours",
     "Pico SDK",
@@ -87,16 +91,21 @@ LINE_FULL = re.compile(r"^ (\S+)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)(?:\s+(\S.*))?$"
 LINE_NAME = re.compile(r"^ (\S+)$")
 LINE_REST = re.compile(r"^\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)(?:\s+(\S.*))?$")
 SYMBOL = re.compile(r"^\s+0x([0-9a-f]+)\s+(?:PROVIDE \()?(\w+) = ")
+SCENE = re.compile(r"^\.scene_(\w+)\s+0x[0-9a-f]+\s+0x([0-9a-f]+)")
 
 
 def read_map(map_path):
-    """Returns (pieces, symbols): pieces are (section, address, size, source file)."""
+    """Returns (pieces, symbols, scenes): pieces are (section, address, size, source file);
+    scenes are (name, size)."""
     lines = map_path.read_text(encoding="utf-8", errors="replace").splitlines()
     start = next(i for i, l in enumerate(lines) if l.startswith("Linker script and memory map"))
-    pieces, symbols, pending = [], {}, None
+    pieces, symbols, scenes, pending = [], {}, [], None
     for line in lines[start:]:
         if "(size before relaxing)" in line:
             continue
+        m = SCENE.match(line)
+        if m:
+            scenes.append((m.group(1), int(m.group(2), 16)))
         m = SYMBOL.match(line)
         if m:
             symbols[m.group(2)] = int(m.group(1), 16)
@@ -113,11 +122,12 @@ def read_map(map_path):
         if m and pending:
             pieces.append((pending, int(m.group(1), 16), int(m.group(2), 16), m.group(3) or ""))
         pending = None
-    return pieces, symbols
+    return pieces, symbols, scenes
 
 
 def build_report(map_path):
-    pieces, symbols = read_map(map_path)
+    pieces, symbols, scenes = read_map(map_path)
+    stretch = (symbols.get("__scenes_start", 0), symbols.get("__scenes_end", 0))
     flash = defaultdict(int)  # (owner, kind) -> bytes
     ram = defaultdict(int)
     named = []  # our big things in RAM: (name, bytes)
@@ -130,6 +140,8 @@ def build_report(map_path):
         in_flash = within(addr, FLASH)
         if not (in_ram or in_flash):
             continue  # debug information and the like: not on the Pico at all
+        if stretch[0] <= addr < stretch[1]:
+            continue  # inside a scene: the stretch is counted once, below
         if section == "*fill*":
             (ram if in_ram else flash)[(PADDING, "")] += size
             continue
@@ -149,6 +161,8 @@ def build_report(map_path):
         if owner == OURS and in_flash and kind == "code":
             ours_in_flash.append((section.split(".", 2)[-1], size))
 
+    if stretch[1] > stretch[0]:
+        ram[(OURS, STRETCH)] += stretch[1] - stretch[0]
     ram_end = RAM[0] + RAM[1]
     used_end = symbols.get("__end__", symbols.get("end", RAM[0]))
     stack0 = symbols.get("__StackTop", 0) - symbols.get("__StackBottom", 0)
@@ -164,6 +178,7 @@ def build_report(map_path):
         "flash": flash,
         "ram": ram,
         "named": sorted(named, key=lambda x: -x[1]),
+        "scenes": scenes,
         "ours_in_flash": ours_in_flash,
         "ram_used": used_end - RAM[0],
         "ram_free": ram_end - used_end,
@@ -215,6 +230,12 @@ def render(r):
         out.append("  none yet (the picture buffer will show here)")
     out.append("")
 
+    if r["scenes"]:
+        out.append("Scenes: each is kept in flash and copied into the shared stretch of RAM when its turn comes")
+        for name, n in r["scenes"]:
+            out.append(row(f"scene: {name}", n))
+        out.append("")
+
     out.append(f"Stacks: outside the main block, in two side blocks of {both(SCRATCH_X[1])} each")
     out.append(row("stack, first core", r["stack0"]))
     out.append(row("stack, second core (0 until that core is used)", r["stack1"]))
@@ -249,7 +270,7 @@ COLOURS = {
     PADDING: "90",
 }
 COLUMNS = [
-    ("RAM: code", "ram", ("code",)),
+    ("RAM: code", "ram", ("code", STRETCH)),
     ("RAM: variables", "ram", ("variables", "")),
     ("flash: code", "flash", ("code",)),
     ("flash: constants, strings, other", "flash", ("constants", "text strings", "other", "")),
@@ -312,6 +333,9 @@ def render_wide(r, change_lines, colour):
         f"with the copy of what loads into RAM, of {both(FLASH[1])}"
     )
     big = ", ".join(f"{name} {both(n)}" for name, n in r["named"]) or "none yet (the picture buffer will show here)"
+    if r["scenes"]:
+        out.append("Scenes (one at a time in the shared stretch of RAM): "
+                   + ", ".join(f"{name} {both(n)}" for name, n in r["scenes"]))
     out.append(
         f"Stacks (in side blocks, outside the main RAM block): first core {both(r['stack0'])}, "
         f"second core {both(r['stack1'])}.   Our big things in RAM: {big}"

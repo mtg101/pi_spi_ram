@@ -57,6 +57,9 @@ static int across = SCREEN_WIDTH;
 static int down = SCREEN_HEIGHT;
 
 // One row of the screen as bytes, ready to send: two bytes for each dot.
+// The chip's "which way round" setting, as screen_start chose it.
+static uint8_t direction;
+
 static uint16_t row_dots[SCREEN_WIDTH];
 static uint8_t row_bytes[SCREEN_WIDTH * 2];
 
@@ -131,7 +134,7 @@ uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz, bool upright) {
     // 28h: the picture lies on its side (480 across, 320 down). 48h: upright (320 across, 480
     // down). Both also set the chip's colour order to suit this glass: if red and blue come
     // out swapped, these are the numbers to change.
-    const uint8_t direction = upright ? 0x48 : 0x28;
+    direction = upright ? 0x48 : 0x28;
     across = upright ? SCREEN_HEIGHT : SCREEN_WIDTH;
     down = upright ? SCREEN_WIDTH : SCREEN_HEIGHT;
     message(CMD_DIRECTION, &direction, 1);
@@ -177,6 +180,17 @@ void __not_in_flash_func(screen_read_dots)(int x, int y, uint8_t *answer, size_t
     gpio_put(PIN_CS, 1);
     screen_read(0x2E, answer, count);
     sleep_us(QUIET_US);
+}
+
+void __not_in_flash_func(screen_ordinary)(void) {
+    const uint8_t curve = 0x01;
+    screen_scroll_area(0, 0);               // nothing held still,
+    screen_scroll_to(0);                    // nothing scrolled
+    message(0x20, NULL, 0);                 // colours not inverted
+    message(0x13, NULL, 0);                 // the whole picture shown, not a band of it
+    message(0x38, NULL, 0);                 // all the colours, not just eight
+    message(CMD_DIRECTION, &direction, 1);  // the right way round, red and blue not swapped
+    message(0x26, &curve, 1);               // the brightness curve the chip starts with
 }
 
 bool __not_in_flash_func(screen_lit)(void) {
