@@ -59,7 +59,10 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
       [tunes/](tunes/README.md); `mod_play` in the PC tests' build turns one into a .wav.
       Passes when they sound right to Russell, and a tiny test tune made in the tests gives the same numbers
       every run.
-   2. The same player on the Pico, through a sound board, with the mixed demo running.
+   2. The same player on the Pico, through a sound board, with the scenes running. The player is in the
+      Pico's build and measured there with no sound (`demo_music`; devlog, 1 Jan): it makes exactly the
+      PC's sound and needs 2.5% of a core. Left: the sound itself (I2S to a board, step 2), and the
+      player running alongside the scenes.
    3. S3M tunes, then XM tunes (each a bigger job than the last).
    4. Pictures in time with the music: the player says which row it is on.
 

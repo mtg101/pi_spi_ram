@@ -17,6 +17,32 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: The tracker player runs on the Pico (silently)
+
+The sound boards aren't here yet, but the player needn't wait. Its four files went into the Pico's build
+unchanged: they were written hardware-free and tested on the PC. The Pico has no files, so a small tool
+turns each MOD in `tunes/` into a table of bytes at build time; the tunes sit in flash and are played
+straight from there.
+
+A measuring demo played each tune once through as fast as the Pico could go, throwing the sound away, and
+timed every piece (441 numbers for each side: a fiftieth of a second at 22,050 a second).
+
+| Tune | Length | Made in | A 20 ms piece took | Share of one core | Fingerprint, Pico and PC |
+|---|---|---|---|---|---|
+| aardvark_anomaly | 37.4 s | 0.94 s | 504 µs (longest 602) | 2.5% | 817805D2 |
+| covid19-sux | 67.4 s | 1.70 s | 503 µs (longest 599) | 2.5% | 9C967196 |
+| deadline_returns | 59.9 s | 1.53 s | 508 µs (longest 604) | 2.5% | 1AB55700 |
+| helmetguy3 | 160.8 s | 4.12 s | 512 µs (longest 618) | 2.6% | C7836146 |
+
+All measured on the board. The player runs about forty times faster than the music plays, so it will take
+a fortieth of one core: far less than the 9% worst case worked out by sums before it was written.
+
+The fingerprint is one number summing up every value the player made for the whole tune. The PC's player
+prints it too, and all four match: the Pico makes exactly the sound Russell listened to and approved on
+the PC, to the last bit. A different processor, a different compiler, the same numbers.
+
+Next, when the boards arrive: the sound itself.
+
 ## 2027-01-01: The film is a rave dancer
 
 Russell: "it would be good if our silhouette movie was of someone rave dancing - as that's the sort of

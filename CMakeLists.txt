@@ -44,6 +44,12 @@ set(OUR_FILES
     src/demo_tricks.c
     src/demo_scenes.c
     src/demo_quiet.c
+    src/demo_music.c
+    src/mod.c
+    src/pitch.c
+    src/player.c
+    src/tunes.c
+    src/voice.c
     src/scenes.c
     src/scene_ball.c
     src/scene_scroll.c
@@ -68,7 +74,17 @@ add_custom_command(
     DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tools/make_silhouette.py
     VERBATIM)
 
-add_executable(pi_spi_ram ${OUR_FILES} ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c)
+# The tunes: each MOD file in tunes/ becomes a table of bytes in the program (tools/embed_tunes.py).
+file(GLOB TUNE_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tunes/*.mod)
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/tunes_data.c
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/tools/embed_tunes.py
+            ${CMAKE_CURRENT_BINARY_DIR}/tunes_data.c ${TUNE_FILES}
+    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tools/embed_tunes.py ${TUNE_FILES}
+    VERBATIM)
+
+add_executable(pi_spi_ram ${OUR_FILES} ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c
+               ${CMAKE_CURRENT_BINARY_DIR}/tunes_data.c)
 target_include_directories(pi_spi_ram PRIVATE src)
 
 # Strict warnings, as errors, on our own files only (the SDK's files keep the SDK's settings).

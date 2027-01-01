@@ -27,4 +27,8 @@ void demo_scenes(void);
 // hears the next thing properly. The numbers come out in the status line.
 void demo_quiet(void);
 
+// A measuring tool: plays every tune in the program as fast as it can, with no sound, and
+// says how much of a core the tracker player needs.
+void demo_music(void);
+
 #endif

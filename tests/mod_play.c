@@ -10,6 +10,7 @@
 
 #include "mod.h"
 #include "player.h"
+#include "tunes.h"
 
 #define MOST_BYTES (4 * 1024 * 1024)
 
@@ -78,10 +79,11 @@ int main(int argc, char **argv) {
     wav_heading(wav, 0);
     static player_t player;
     player_start(&player, &mod, RATE);
-    uint32_t pairs = 0;
+    uint32_t pairs = 0, sum = TUNES_SUM_START;
     while (player.rounds == 0 && pairs < (uint32_t)RATE * MOST_SECONDS) {
         int16_t piece[2 * PIECE];
         player_mix(&player, piece, PIECE);
+        sum = tunes_sum(sum, piece, 2 * PIECE);
         for (int i = 0; i < 2 * PIECE; i++) {
             put(wav, (uint16_t)piece[i], 2);
         }
@@ -90,7 +92,9 @@ int main(int argc, char **argv) {
     fseek(wav, 0, SEEK_SET);
     wav_heading(wav, pairs);
     fclose(wav);
-    printf("wrote %s: \"%s\", %u.%u seconds\n", argv[2], mod.name, (unsigned)(pairs / RATE), (unsigned)(pairs % RATE * 10 / RATE));
+    // The sum is a fingerprint of the sound: the Pico's demo_music prints the same one.
+    printf("wrote %s: \"%s\", %u.%u seconds, sum %08lX\n", argv[2], mod.name, (unsigned)(pairs / RATE),
+           (unsigned)(pairs % RATE * 10 / RATE), (unsigned long)sum);
     free(bytes);
     return 0;
 }

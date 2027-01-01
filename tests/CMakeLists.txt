@@ -30,6 +30,7 @@ set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/player.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/silhouette.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/text.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/tunes.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/voice.c
 )
 
@@ -99,6 +100,11 @@ target_include_directories(test_silhouette PRIVATE ../src)
 target_compile_options(test_silhouette PRIVATE ${STRICT})
 target_link_libraries(test_silhouette PRIVATE unity)
 
+add_executable(test_tunes test_tunes.c ${OUR_FILES})
+target_include_directories(test_tunes PRIVATE ../src)
+target_compile_options(test_tunes PRIVATE ${STRICT})
+target_link_libraries(test_tunes PRIVATE unity)
+
 # mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
 add_executable(mod_play mod_play.c ${OUR_FILES})
 target_include_directories(mod_play PRIVATE ../src)
@@ -128,3 +134,4 @@ add_test(NAME test_player COMMAND test_player)
 add_test(NAME test_pitch COMMAND test_pitch)
 add_test(NAME test_bits COMMAND test_bits)
 add_test(NAME test_silhouette COMMAND test_silhouette)
+add_test(NAME test_tunes COMMAND test_tunes)
