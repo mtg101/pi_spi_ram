@@ -32,8 +32,12 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
    swap for ever, each loaded from flash into the same stretch of RAM and each with a picture of its own
    kind: a ball, a scroll, a one-bit block, a silhouette film, an interlaced wobble and four still
    pictures unpacked from flash (`demo_scenes`; devlog, 1 Jan). Next:
-   1. **Cues from the tune** (needs the player on the Pico, step 3): which scene starts when. A list of
-      positions and rows, or effect 8 in the tune as a marker: Russell to choose.
+   1. **Cues from the tune.** Decided: effect 8 marks in the tune, half of the values cues and half
+      pokes ([IDEA.md](IDEA.md), [src/cues.h](src/cues.h)). Built: the player notes the marks, the loader
+      cuts and pokes, and a click track with marks (`tunes/cue_test.mod`) works the scenes with no sound
+      (`demo_cues`). Seen on the board: marks are acted on 1 to 24 ms late (devlog, 1 Jan). Left, with a
+      sound board (step 2): checking by ear that cuts land on the beat (a cut is dark for 41 to 110 ms:
+      a cue may need to sit a row early).
 2. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
    signal wires, 3.3V, any free pins). A PCM5102A board: stereo out of a 3.5 mm socket, into Russell's powered
    speaker. A MAX98357A board: its own small amplifier driving a bare speaker, one channel, for a standalone

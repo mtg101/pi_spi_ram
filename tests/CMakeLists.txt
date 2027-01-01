@@ -23,6 +23,7 @@ endforeach()
 set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/bits.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/button.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/cues.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/draw.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/mod.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/packed.c
@@ -123,6 +124,11 @@ target_include_directories(test_packed PRIVATE ../src)
 target_compile_options(test_packed PRIVATE ${STRICT})
 target_link_libraries(test_packed PRIVATE unity)
 
+add_executable(test_cues test_cues.c ${OUR_FILES})
+target_include_directories(test_cues PRIVATE ../src)
+target_compile_options(test_cues PRIVATE ${STRICT})
+target_link_libraries(test_cues PRIVATE unity)
+
 # mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
 add_executable(mod_play mod_play.c ${OUR_FILES})
 target_include_directories(mod_play PRIVATE ../src)
@@ -154,3 +160,4 @@ add_test(NAME test_bits COMMAND test_bits)
 add_test(NAME test_silhouette COMMAND test_silhouette)
 add_test(NAME test_tunes COMMAND test_tunes)
 add_test(NAME test_packed COMMAND test_packed)
+add_test(NAME test_cues COMMAND test_cues)

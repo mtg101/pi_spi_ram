@@ -140,6 +140,16 @@ static void __not_in_flash_func(play_row)(player_t *player) {
         }
 
         switch (note.effect) {
+        case 0x8:   // a mark for the megademo: note it and the moment, and play on
+            if (player->marks_waiting == PLAYER_MARKS) {
+                // Nobody is collecting: the oldest makes way.
+                memmove(player->marks, player->marks + 1, (PLAYER_MARKS - 1) * sizeof player->marks[0]);
+                player->marks_waiting--;
+            }
+            player->marks[player->marks_waiting].value = note.value;
+            player->marks[player->marks_waiting].when = player->made;
+            player->marks_waiting++;
+            break;
         case 0x3:   // glide to a note: remember how fast
             if (note.value != 0) {
                 player->glide_speed[channel] = note.value;
@@ -467,6 +477,17 @@ void __not_in_flash_func(player_mix)(player_t *player, int16_t *out, int count) 
             *out++ = fit(soften(player, player->filter_right, to_right));
         }
         player->left_in_tick -= (uint32_t)piece;
+        player->made += (uint32_t)piece;
         count -= piece;
     }
+}
+
+bool __not_in_flash_func(player_mark)(player_t *player, player_mark_t *mark) {
+    if (player->marks_waiting == 0) {
+        return false;
+    }
+    *mark = player->marks[0];
+    player->marks_waiting--;
+    memmove(player->marks, player->marks + 1, (size_t)player->marks_waiting * sizeof player->marks[0]);
+    return true;
 }

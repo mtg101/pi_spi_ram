@@ -35,21 +35,32 @@ static const struct {
     const char *name;
     void (*start)(void);
     void (*frame)(void);
+    void (*poke)(uint8_t value);    // NULL if the scene takes no pokes
     const uint8_t *kept;        // the scene in flash: its first byte,
     const uint8_t *kept_end;    // and one past its last
     const uint8_t *room_size;   // how big its room is (see __room_size_ above)
 } scenes[SCENES] = {
-    {"ball", scene_ball_start, scene_ball_frame, __load_start_scene_ball, __load_stop_scene_ball, __room_size_ball},
-    {"scroll", scene_scroll_start, scene_scroll_frame, __load_start_scene_scroll, __load_stop_scene_scroll,
-     __room_size_scroll},
-    {"mono", scene_mono_start, scene_mono_frame, __load_start_scene_mono, __load_stop_scene_mono, __room_size_mono},
-    {"silhouette", scene_silhouette_start, scene_silhouette_frame, __load_start_scene_silhouette,
-     __load_stop_scene_silhouette, __room_size_silhouette},
-    {"interlace", scene_interlace_start, scene_interlace_frame, __load_start_scene_interlace,
-     __load_stop_scene_interlace, __room_size_interlace},
-    {"logos", scene_logos_start, scene_logos_frame, __load_start_scene_logos, __load_stop_scene_logos,
-     __room_size_logos},
+    // In the order of the numbers in cues.h.
+    [SCENE_BALL] = {"ball", scene_ball_start, scene_ball_frame, scene_ball_poke, __load_start_scene_ball,
+                    __load_stop_scene_ball, __room_size_ball},
+    [SCENE_SCROLL] = {"scroll", scene_scroll_start, scene_scroll_frame, NULL, __load_start_scene_scroll,
+                      __load_stop_scene_scroll, __room_size_scroll},
+    [SCENE_MONO] = {"mono", scene_mono_start, scene_mono_frame, NULL, __load_start_scene_mono,
+                    __load_stop_scene_mono, __room_size_mono},
+    [SCENE_SILHOUETTE] = {"silhouette", scene_silhouette_start, scene_silhouette_frame, NULL,
+                          __load_start_scene_silhouette, __load_stop_scene_silhouette, __room_size_silhouette},
+    [SCENE_INTERLACE] = {"interlace", scene_interlace_start, scene_interlace_frame, NULL,
+                         __load_start_scene_interlace, __load_stop_scene_interlace, __room_size_interlace},
+    [SCENE_LOGOS] = {"logos", scene_logos_start, scene_logos_frame, scene_logos_poke, __load_start_scene_logos,
+                     __load_stop_scene_logos, __room_size_logos},
 };
+
+// The scene that is playing (-1 before the first cut), what it was started with, and what
+// the status line says about its cut.
+static int playing = -1;
+static int setup_given = -1;
+static size_t loaded_bytes, room_bytes;
+static uint32_t load_us, cut_us, frames, pokes;
 
 // A watch on a fault seen on 1 Jan 2027 and not yet explained: once, a scene's first picture
 // did not arrive (the last scene's stayed on the screen). So after every cut a few dots are
@@ -96,7 +107,11 @@ void __not_in_flash_func(scenes_first_picture)(const picture_t *picture) {
     }
 }
 
-void __not_in_flash_func(scenes_run)(unsigned which, uint32_t seconds) {
+int __not_in_flash_func(scenes_setup)(void) {
+    return setup_given;
+}
+
+void __not_in_flash_func(scenes_cut)(unsigned which, int setup) {
     if (which >= SCENES) {
         return;
     }
@@ -116,45 +131,66 @@ void __not_in_flash_func(scenes_run)(unsigned which, uint32_t seconds) {
     // 3: the load itself. Wipe the stretch, then copy the scene in from flash. No scene is
     // running at this moment (the last one's frame has returned), so nothing is pulled out
     // from under anyone. The button's timer can still interrupt, but its code isn't in a scene.
+    playing = -1;
     uint32_t load_start = time_us_32();
     memset(__scenes_start, NOT_CODE, room);
     memcpy(__scenes_start, scenes[which].kept, size);
-    uint32_t load_us = time_us_32() - load_start;
-    size_t room_size = (size_t)(uintptr_t)scenes[which].room_size;
-    memset(__rooms_start, 0, room_size);
+    load_us = time_us_32() - load_start;
+    loaded_bytes = size;
+    room_bytes = (size_t)(uintptr_t)scenes[which].room_size;
+    memset(__rooms_start, 0, room_bytes);
 
     // 4: the scene's first picture, drawn and sent by the scene.
+    setup_given = setup;
     scenes[which].start();
+    playing = (int)which;
     cuts++;
 
     // 5: light again, unless the button had it off (or was pressed in the dark just now).
     if (was_lit) {
         screen_light(true);
     }
-    uint32_t cut_us = time_us_32() - cut_start;
+    cut_us = time_us_32() - cut_start;
 
+    frames = pokes = 0;
     sent_pieces = sent_bytes = sent_us = sent_longest_us = 0;   // the first picture isn't a frame
-    absolute_time_t time_up = make_timeout_time_ms(seconds * 1000);
-    uint32_t frames = 0;
-    while (absolute_time_diff_us(get_absolute_time(), time_up) > 0) {
-        scenes[which].frame();
-        frames++;
+}
 
-        if (!stage_line_due()) {
-            continue;       // not time for a status line yet: straight on to the next frame
-        }
-        uint32_t fps_x100 = stage_fps_x100(frames);
-        char what[320];
-        snprintf(what, sizeof what,
-                 "scene %s, cut %lu: %u bytes loaded in %lu us, room %u bytes, dark for %lu us, %lu bad cuts (last read %02X%02X, sent %02X%02X): %lu frames, fps %lu.%02lu, a frame sent %lu pieces, %lu bytes in %lu us (longest %lu us)",
-                 scenes[which].name, (unsigned long)cuts, (unsigned)size, (unsigned long)load_us, (unsigned)room_size,
-                 (unsigned long)cut_us, (unsigned long)bad_cuts, bad_got[0], bad_got[1], bad_wanted[0],
-                 bad_wanted[1], (unsigned long)frames, (unsigned long)(fps_x100 / 100),
-                 (unsigned long)(fps_x100 % 100), (unsigned long)(sent_pieces / frames),
-                 (unsigned long)(sent_bytes / frames), (unsigned long)(sent_us / frames),
-                 (unsigned long)sent_longest_us);
-        stage_line(what);
-        frames = 0;
-        sent_pieces = sent_bytes = sent_us = sent_longest_us = 0;
+void __not_in_flash_func(scenes_poke)(uint8_t value) {
+    if (playing >= 0 && scenes[playing].poke != NULL) {
+        scenes[playing].poke(value);
+        pokes++;
+    }
+}
+
+void __not_in_flash_func(scenes_frame)(void) {
+    if (playing < 0) {
+        return;
+    }
+    scenes[playing].frame();
+    frames++;
+
+    if (!stage_line_due()) {
+        return;     // not time for a status line yet
+    }
+    uint32_t fps_x100 = stage_fps_x100(frames);
+    char what[360];
+    snprintf(what, sizeof what,
+             "scene %s, cut %lu: setup %d, %u bytes loaded in %lu us, room %u bytes, dark for %lu us, %lu bad cuts (last read %02X%02X, sent %02X%02X): %lu frames, fps %lu.%02lu, %lu pokes, a frame sent %lu pieces, %lu bytes in %lu us (longest %lu us)",
+             scenes[playing].name, (unsigned long)cuts, setup_given, (unsigned)loaded_bytes, (unsigned long)load_us,
+             (unsigned)room_bytes, (unsigned long)cut_us, (unsigned long)bad_cuts, bad_got[0], bad_got[1],
+             bad_wanted[0], bad_wanted[1], (unsigned long)frames, (unsigned long)(fps_x100 / 100),
+             (unsigned long)(fps_x100 % 100), (unsigned long)pokes, (unsigned long)(sent_pieces / frames),
+             (unsigned long)(sent_bytes / frames), (unsigned long)(sent_us / frames), (unsigned long)sent_longest_us);
+    stage_line(what);
+    frames = pokes = 0;
+    sent_pieces = sent_bytes = sent_us = sent_longest_us = 0;
+}
+
+void __not_in_flash_func(scenes_run)(unsigned which, uint32_t seconds) {
+    scenes_cut(which, -1);
+    absolute_time_t time_up = make_timeout_time_ms(seconds * 1000);
+    while (absolute_time_diff_us(get_absolute_time(), time_up) > 0) {
+        scenes_frame();
     }
 }

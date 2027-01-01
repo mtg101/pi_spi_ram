@@ -10,15 +10,22 @@
 // the music player. A scene may call any of those. It may not call another scene: that scene
 // isn't there. The build fails if one tries.
 //
-// A scene is two functions and nothing else:
+// A scene is two functions, and a third if it wants one:
 //
 //   start   draws the scene's first picture and sends it to the screen (the backlight is off
-//           while it does). It may switch on a screen trick the scene wants.
+//           while it does). It may switch on a screen trick the scene wants. It may ask which
+//           setup it was started with (scenes_setup).
 //   frame   makes one frame: moves things on, draws, waits for its moment, sends what changed.
+//   poke    (only if the scene wants pokes) is handed a number from 0 to 127 that the tune
+//           sent, between frames, and does what it likes with it.
 //
-// The loader does the rest, the same way for every scene (scenes_run): it ends the last scene,
-// cuts to this one, calls frame over and over until the time is up, and prints the status
-// line. A scene never has to tidy up after itself.
+// The loader does the rest, the same way for every scene: it ends the last scene, cuts to
+// this one, calls frame over and over, and prints the status line. A scene never has to tidy
+// up after itself.
+//
+// What says when to cut is the tune (cues.h): a mark in the tune is a cue, which names a
+// scene and a setup, or a poke for the scene that is playing (demo_cues.c). Until the tune
+// was in charge the scenes simply took turns by the clock (scenes_run, demo_scenes.c).
 //
 // A scene owns its picture. There is no picture that every scene must use: each keeps what it
 // needs in its own room (SCENE_ROOM), in whatever form suits it. A full 16-bit picture is
@@ -30,6 +37,7 @@
 
 #include <stdint.h>
 
+#include "cues.h"
 #include "draw.h"
 
 // Marks a function as part of a scene: SCENE_CODE(ball, move)(int x) puts function "move" in
@@ -49,10 +57,8 @@
 // every room with zeros before the scene starts.
 #define SCENE_ROOM(scene, name) __attribute__((section(".sceneroom_" #scene "." #name))) name
 
-// The scenes, in the order they are shown.
-#define SCENES 6
-
-// Cuts to scene number "which" (0 to SCENES - 1) and plays it for so many seconds.
+// Cuts to scene number "which" (0 to SCENES - 1, named in cues.h). setup is the number the
+// scene can ask for with scenes_setup: a cue's setup, or -1 for "none given".
 //
 // The cut, the same for every scene:
 //   1. the backlight goes off (if it was on), so nothing half-made is seen;
@@ -61,7 +67,21 @@
 //      is filled with zeros;
 //   4. the scene's start draws its first picture and sends it;
 //   5. the backlight comes back on.
+void scenes_cut(unsigned which, int setup);
+
+// One frame of the scene that is playing (nothing, if none has been cut to yet), and the
+// status line when it is due.
+void scenes_frame(void);
+
+// Hands the scene that is playing a number from the tune, 0 to 127. Nothing happens if the
+// scene takes no pokes.
+void scenes_poke(uint8_t value);
+
+// Cuts to a scene with no setup and plays it for so many seconds.
 void scenes_run(unsigned which, uint32_t seconds);
+
+// For a scene's start: the setup it was started with, or -1 if none was given.
+int scenes_setup(void);
 
 // For a scene's start, when its picture is an ordinary 16-bit one: sends the whole picture,
 // then reads a few dots back from the screen to check it arrived (a watch on a fault seen
@@ -72,9 +92,10 @@ void scenes_first_picture(const picture_t *picture);
 // pieces it sent this frame, how many bytes of dots, and how long the sending took.
 void scenes_sent(uint32_t pieces, uint32_t bytes, uint32_t took_us);
 
-// Each scene's two functions. Only scenes.c calls these, after loading the scene.
+// Each scene's functions. Only scenes.c calls these, after loading the scene.
 void scene_ball_start(void);
 void scene_ball_frame(void);
+void scene_ball_poke(uint8_t value);
 void scene_scroll_start(void);
 void scene_scroll_frame(void);
 void scene_mono_start(void);
@@ -85,5 +106,6 @@ void scene_interlace_start(void);
 void scene_interlace_frame(void);
 void scene_logos_start(void);
 void scene_logos_frame(void);
+void scene_logos_poke(uint8_t value);
 
 #endif

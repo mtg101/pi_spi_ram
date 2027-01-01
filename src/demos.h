@@ -23,6 +23,10 @@ void demo_tricks(void);
 // (scenes.h).
 void demo_scenes(void);
 
+// The megademo's scenes cut to and poked by marks in a tune (effect 8: cues.h). No sound yet:
+// the player keeps time silently.
+void demo_cues(void);
+
 // A measuring tool: how long the chip must be left alone after answering a question before it
 // hears the next thing properly. The numbers come out in the status line.
 void demo_quiet(void);

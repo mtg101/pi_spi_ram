@@ -8,7 +8,7 @@ What it runs:
     1. Pico build      the real program, built for the Pico with warnings as errors
     2. in RAM          the memory report: fails if a function of ours landed in flash
     3. PC build        the hardware-free files and their tests, built with the PC's compiler
-    4. unit tests      tests/test_draw.c, test_mod.c, test_button.c, test_voice.c, test_pitch.c, test_player.c, test_bits.c, test_silhouette.c, test_tunes.c and test_packed.c (Unity)
+    4. unit tests      tests/test_draw.c, test_mod.c, test_button.c, test_voice.c, test_pitch.c, test_player.c, test_bits.c, test_silhouette.c, test_tunes.c, test_packed.c and test_cues.c (Unity)
     5. picture tests   frames drawn on the PC, compared with tests/expected/
     6. cppcheck        looks for likely mistakes without running anything
     7. board test      only with --board: flash the Pico and check what it prints
@@ -113,7 +113,7 @@ def program(name):
 
 def unit_tests():
     # Every test program runs, even after one fails, so all the failures show at once.
-    results = [run(program(name)) for name in ("test_draw", "test_mod", "test_button", "test_voice", "test_pitch", "test_player", "test_bits", "test_silhouette", "test_tunes", "test_packed")]
+    results = [run(program(name)) for name in ("test_draw", "test_mod", "test_button", "test_voice", "test_pitch", "test_player", "test_bits", "test_silhouette", "test_tunes", "test_packed", "test_cues")]
     return all(results)
 
 
@@ -144,7 +144,7 @@ def cppcheck():
         "-I", "src",
         "-I", "tests/unity",
         "src",
-        "tests/test_draw.c", "tests/test_mod.c", "tests/test_button.c", "tests/test_voice.c", "tests/test_player.c", "tests/test_pitch.c", "tests/test_bits.c", "tests/test_silhouette.c", "tests/test_tunes.c", "tests/test_packed.c", "tests/mod_show.c", "tests/mod_sample.c", "tests/mod_play.c",
+        "tests/test_draw.c", "tests/test_mod.c", "tests/test_button.c", "tests/test_voice.c", "tests/test_player.c", "tests/test_pitch.c", "tests/test_bits.c", "tests/test_silhouette.c", "tests/test_tunes.c", "tests/test_packed.c", "tests/test_cues.c", "tests/mod_show.c", "tests/mod_sample.c", "tests/mod_play.c",
         "tests/frames.c",
     )
 

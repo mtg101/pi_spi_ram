@@ -1,0 +1,38 @@
+// cues.c: the megademo's table of cues. See cues.h.
+
+#include "cues.h"
+
+#include <stddef.h>
+
+#include "ram.h"
+
+// Cue number, scene, setup. The number is the line's place in the table: add only at the end,
+// or the numbers written into a tune stop meaning what they meant.
+const cue_t cues[] = {
+    /* 00 */ {SCENE_BALL, 0},
+    /* 01 */ {SCENE_SCROLL, 0},
+    /* 02 */ {SCENE_MONO, 0},
+    /* 03 */ {SCENE_SILHOUETTE, 0},
+    /* 04 */ {SCENE_INTERLACE, 0},
+    // The logos scene four times over: its setup is which picture to show.
+    /* 05 */ {SCENE_LOGOS, 0},
+    /* 06 */ {SCENE_LOGOS, 1},
+    /* 07 */ {SCENE_LOGOS, 2},
+    /* 08 */ {SCENE_LOGOS, 3},
+};
+const int cues_count = (int)(sizeof cues / sizeof cues[0]);
+
+bool __not_in_flash_func(cues_is_poke)(uint8_t value) {
+    return value >= CUES_MOST;
+}
+
+uint8_t __not_in_flash_func(cues_poke)(uint8_t value) {
+    return (uint8_t)(value & (CUES_MOST - 1));
+}
+
+const cue_t *__not_in_flash_func(cues_find)(uint8_t value) {
+    if (cues_is_poke(value) || value >= cues_count) {
+        return NULL;
+    }
+    return &cues[value];
+}

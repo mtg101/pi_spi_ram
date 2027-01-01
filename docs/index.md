@@ -17,6 +17,40 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: The tune takes charge: cues and pokes from the tracker
+
+What says when a scene starts? Russell chose: the tune itself, from inside the tracker ("allowing you to
+control everything from the tracker"). A MOD's effect 8 did nothing on the Amiga, so it's free to be a
+**mark**: a two-digit value dropped on any row, which the pictures act on when the tune gets there.
+
+The 256 values are split in two:
+
+- **00 to 7F, a cue: cut to a scene.** The value is a line in a table in the program, and the line names
+  a scene and a *setup* number the scene reads as it starts. So one scene's code can be many cues: the
+  logos scene is already four of them, one for each picture. Later, "sprites over a picture, with this
+  picture and these sprites" is just another line.
+- **80 to FF, a poke: a number from 0 to 127 for the scene that's playing,** to do what it likes with.
+  The logos scene changes picture; the ball changes colour. This is what will make things flash on the
+  snare.
+
+There's no sound board yet, so the test runs silently but in time: the player is kept up with the clock
+and its sound thrown away. The tune is a click track made by a script, 31 seconds long with 16 marks.
+On the board, over 39 marks in a row, every one did what it should:
+
+| Measured on the board | |
+|---|---|
+| How late a mark was acted on | 1.0 to 24.3 ms, mostly under 17 |
+| Then, for a cue, the dark of the cut | 41 to 110 ms, as before |
+| For a poke that changes a whole picture | 4 to 18 ms to unpack, 42 ms to send |
+
+The lateness is one frame of the scene: a mark can't be seen while a frame is being made and sent. A row
+of the tune lasts 120 ms, so a poke lands well inside its row. A cut is about half a row of dark, so a
+cue that must hit the beat may want to sit a row early: that's for ears to judge, when there's sound.
+
+One thing to know: OpenMPT plays effect 8 as panning, so a tune with marks in it pans about when played
+there. Our player, like the Amiga, leaves the sound alone (a test checks the numbers are identical with
+and without a mark).
+
 ## 2027-01-01: Still pictures, packed small and unpacked in a blink
 
 A megademo wants still pictures: logos, title cards, backdrops. A whole 16-bit picture is 307,200 bytes

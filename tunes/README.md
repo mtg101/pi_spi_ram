@@ -20,5 +20,11 @@ credits CityXen (CXN).
 | [deadline_returns.mod](deadline_returns.mod) | Deadline Returns | May 2020 | [video](https://www.youtube.com/watch?v=RpaHbNb-iII) |
 | [helmetguy3.mod](helmetguy3.mod) | Helmet Guy | May 2020 | [video](https://www.youtube.com/watch?v=gC1oql2FqrU) |
 
+## Ours: a click track that carries marks
+
+[cue_test.mod](cue_test.mod) is made by [tools/make_cue_tune.py](../tools/make_cue_tune.py): 31 seconds of plain
+clicks, with effect 8 marks in channel 4 that work the megademo's scenes ([src/cues.h](../src/cues.h)). It is ours
+(the one sample is made by the script), under this project's licences.
+
 To see what is inside one, read by our own code: build the PC tests ([tests.md](../tests.md)), then
 `build-tests/bin/mod_show tunes/helmetguy3.mod 0` (the number is a pattern to print, row by row).

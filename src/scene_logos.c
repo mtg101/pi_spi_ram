@@ -17,7 +17,12 @@
 // one repaint the last few rows still show the old picture.
 //
 // Every change prints a line of its own with the times.
+//
+// Started with a setup (a cue from the tune: cues.h), it shows that picture and stays on it;
+// a poke from the tune changes to the picture of the poke's number. Started with none, it
+// shows them all in turn, two seconds each.
 
+#include <stdbool.h>
 #include <stdio.h>
 
 #include "pico/stdlib.h"
@@ -31,8 +36,9 @@
 // How long each picture stays up, in millionths of a second.
 #define SHOW_US 2000000
 
-// Which picture is showing, and when it went up.
+// Which picture is showing, when it went up, and whether they are being shown in turn.
 static int SCENE_DATA(logos, showing) = 0;
+static bool SCENE_DATA(logos, in_turn) = true;
 static uint32_t SCENE_DATA(logos, shown_at) = 0;
 
 // The picture, one byte a dot; its colours, in the wire's byte order; and one row to send.
@@ -74,13 +80,24 @@ static void SCENE_CODE(logos, show)(int which) {
 }
 
 void SCENE_CODE(logos, scene_logos_start)(void) {
+    int setup = scenes_setup();
+    if (setup >= 0) {
+        in_turn = false;
+        showing = setup % packed_count;
+    }
+    show(showing);
+}
+
+// A poke from the tune: change to that picture.
+void SCENE_CODE(logos, scene_logos_poke)(uint8_t value) {
+    showing = value % packed_count;
     show(showing);
 }
 
 void SCENE_CODE(logos, scene_logos_frame)(void) {
     // Nothing moves: one "frame" for each repaint of the glass, until it is time to change.
     screen_wait_for_line(0);
-    if (time_us_32() - shown_at >= SHOW_US) {
+    if (in_turn && time_us_32() - shown_at >= SHOW_US) {
         showing = (showing + 1) % packed_count;
         show(showing);
     }

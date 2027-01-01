@@ -59,10 +59,16 @@
 //   EEy  pattern delay: the row lasts y rows longer, its effects carrying on.
 //   Fxy  set the speed (values 1 to 31) or the tempo (32 to 255).
 //
+//   8xy  a MARK for the megademo (decided by Russell, 1 Jan 2027). It does nothing to the
+//        sound: ProTracker on the Amiga ignored it. The player notes the value and the
+//        moment, for whoever is showing pictures to collect (player_mark). So the pictures
+//        are worked from inside the tracker: what the values mean is in cues.h. (Later PC
+//        players, OpenMPT among them, took 8xy for panning, left and right: a tune with
+//        marks in it will pan about when played there.)
+//
 // Left out, and why:
 //   EFy  "invert loop": flips bytes of the sample itself, a few more each tick. Very rare,
 //        and it writes to the sample, which on the Pico sits in flash and can't be written.
-//   8xy  nothing on an Amiga. Later PC players used it for panning (left and right).
 //
 // Left and right. The Amiga sent channels 1 and 4 to the left speaker and 2 and 3 to the
 // right, and nothing in between: it had no way to put a sound in the middle. That is harsh
@@ -86,6 +92,16 @@
 // How much of a channel goes to its own side, in quarters. The rest goes to the far side.
 // 4 would be the Amiga's hard left and right; 2 would be everything in the middle (mono).
 #define PLAYER_OWN_SIDE 3
+
+// A mark the tune has reached (effect 8xy): its value, and when, counted in numbers sent out
+// for each side since the tune began. At 22,050 numbers a second, "when" 22,050 is one second in.
+typedef struct {
+    uint8_t value;
+    uint32_t when;
+} player_mark_t;
+
+// How many marks can wait to be collected. One more than that, and the oldest is lost.
+#define PLAYER_MARKS 8
 
 typedef struct {
     const mod_t *mod;
@@ -123,6 +139,9 @@ typedef struct {
     uint32_t tick_numbers;           // how many numbers one tick lasts
     uint32_t left_in_tick;           // how many of them are still to send
     int rounds;                      // how many times the song has reached its end and begun again
+    uint32_t made;                   // how many numbers have been sent out for each side, in all
+    player_mark_t marks[PLAYER_MARKS];   // the marks waiting to be collected, oldest first
+    int marks_waiting;
 } player_t;
 
 // Gets ready to play a tune from its start. rate: numbers a second for each side.
@@ -132,5 +151,10 @@ void player_start(player_t *player, const mod_t *mod, uint32_t rate);
 // right... (so out must hold 2 x count). The tune goes round for ever: player->rounds
 // says how many times it has finished.
 void player_mix(player_t *player, int16_t *out, int count);
+
+// Collects the oldest mark (8xy) the tune has reached and nobody has collected yet. Returns
+// false if there is none. The player makes its sound a little before it is heard, so a mark
+// can be collected early: its "when" says the moment it belongs to.
+bool player_mark(player_t *player, player_mark_t *mark);
 
 #endif

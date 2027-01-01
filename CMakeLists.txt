@@ -43,6 +43,8 @@ set(OUR_FILES
     src/demo_mixed.c
     src/demo_tricks.c
     src/demo_scenes.c
+    src/demo_cues.c
+    src/cues.c
     src/demo_quiet.c
     src/demo_music.c
     src/mod.c

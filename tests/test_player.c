@@ -608,6 +608,67 @@ static void test_e0_switches_a_filter_that_smooths_sudden_changes_and_lets_stead
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(4 * ROW));       // filter off: the jump is sudden again
 }
 
+static void test_effect_8_leaves_a_mark_with_its_value_and_its_moment(void) {
+    cell(0, 0, 0, 1, 428, 0x8, 0x05);
+    cell(0, 3, 2, 0, 0, 0x8, 0x91);
+    begin();
+    player_mark_t mark;
+    TEST_ASSERT_FALSE(player_mark(&player, &mark));     // nothing played yet
+
+    player_mix(&player, out, 4 * ROW);
+    TEST_ASSERT_TRUE(player_mark(&player, &mark));
+    TEST_ASSERT_EQUAL_UINT8(0x05, mark.value);
+    TEST_ASSERT_EQUAL_UINT32(0, mark.when);
+    TEST_ASSERT_TRUE(player_mark(&player, &mark));
+    TEST_ASSERT_EQUAL_UINT8(0x91, mark.value);
+    TEST_ASSERT_EQUAL_UINT32(3 * ROW, mark.when);
+    TEST_ASSERT_FALSE(player_mark(&player, &mark));     // each is collected once
+}
+
+static void test_a_mark_is_noted_as_soon_as_its_row_begins_and_changes_no_sound(void) {
+    cell(0, 0, 0, 1, 428, 0, 0);
+    cell(0, 2, 0, 0, 0, 0x8, 0x7F);
+    begin();
+    player_mix(&player, out, 4 * ROW);
+    static int16_t plain[2 * 4 * ROW];
+    memcpy(plain, out, sizeof plain);
+
+    // The same tune without the mark makes the same numbers.
+    cell(0, 2, 0, 0, 0, 0, 0);
+    begin();
+    player_mix(&player, out, 4 * ROW);
+    TEST_ASSERT_EQUAL_INT16_ARRAY(plain, out, 2 * 4 * ROW);
+
+    // One number into row 2, and the mark is already there.
+    cell(0, 2, 0, 0, 0, 0x8, 0x7F);
+    begin();
+    player_mark_t mark;
+    player_mix(&player, out, 2 * ROW);
+    TEST_ASSERT_FALSE(player_mark(&player, &mark));
+    player_mix(&player, out, 1);
+    TEST_ASSERT_TRUE(player_mark(&player, &mark));
+    TEST_ASSERT_EQUAL_UINT8(0x7F, mark.value);
+    TEST_ASSERT_EQUAL_UINT32(2 * ROW, mark.when);
+}
+
+static void test_marks_on_one_row_come_in_channel_order_and_the_oldest_is_lost_when_too_many_wait(void) {
+    // Four marks on each of three rows: twelve, with room for eight.
+    for (int row = 0; row < 3; row++) {
+        for (int channel = 0; channel < 4; channel++) {
+            cell(0, row, channel, 0, 0, 0x8, row * 16 + channel);
+        }
+    }
+    begin();
+    player_mix(&player, out, 3 * ROW);
+    player_mark_t mark;
+    for (int i = 4; i < 12; i++) {
+        TEST_ASSERT_TRUE(player_mark(&player, &mark));
+        TEST_ASSERT_EQUAL_UINT8((i / 4) * 16 + i % 4, mark.value);
+        TEST_ASSERT_EQUAL_UINT32((uint32_t)(i / 4) * ROW, mark.when);
+    }
+    TEST_ASSERT_FALSE(player_mark(&player, &mark));
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_a_note_starts_on_its_row_and_a_row_is_six_ticks_of_441_numbers);
@@ -642,5 +703,8 @@ int main(void) {
     RUN_TEST(test_e3_makes_a_glide_step_from_note_to_note);
     RUN_TEST(test_e5_retunes_the_channel_for_this_rows_note_and_after);
     RUN_TEST(test_e0_switches_a_filter_that_smooths_sudden_changes_and_lets_steady_sound_through);
+    RUN_TEST(test_effect_8_leaves_a_mark_with_its_value_and_its_moment);
+    RUN_TEST(test_a_mark_is_noted_as_soon_as_its_row_begins_and_changes_no_sound);
+    RUN_TEST(test_marks_on_one_row_come_in_channel_order_and_the_oldest_is_lost_when_too_many_wait);
     return UNITY_END();
 }

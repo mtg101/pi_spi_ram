@@ -16,5 +16,5 @@ int __not_in_flash_func(main)(void) {
     stage_start();
 
     // The demo to run: one of those in demos.h. It never comes back.
-    demo_scenes();
+    demo_cues();
 }

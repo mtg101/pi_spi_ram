@@ -32,8 +32,26 @@ static rect_t SCENE_CODE(ball, ball_rect)(int x, int y) {
     return rect;
 }
 
+// Which colour the ball is: 0 to 3. A poke from the tune changes it.
+static uint8_t SCENE_DATA(ball, colour) = 0;
+
 static uint16_t SCENE_CODE(ball, ball_colour)(void) {
-    return draw_wire_colour(draw_colour(255, 220, 0));
+    switch (colour) {
+    case 1:
+        return draw_wire_colour(draw_colour(255, 40, 160));    // pink
+    case 2:
+        return draw_wire_colour(draw_colour(0, 230, 255));     // cyan
+    case 3:
+        return draw_wire_colour(draw_colour(255, 255, 255));   // white
+    default:
+        return draw_wire_colour(draw_colour(255, 220, 0));     // yellow
+    }
+}
+
+// A poke from the tune: the ball takes colour number "value" (and round again after 3). It
+// shows at the next frame, when the ball is drawn in its new place.
+void SCENE_CODE(ball, scene_ball_poke)(uint8_t value) {
+    colour = value % 4;
 }
 
 void SCENE_CODE(ball, scene_ball_start)(void) {
