@@ -133,7 +133,7 @@ void SCENE_CODE(sprites, scene_sprites_poke)(uint8_t value) {
 void SCENE_CODE(sprites, scene_sprites_frame)(void) {
     const picture_t whole = {NULL, STAGE_ACROSS, STAGE_DOWN};   // only its size is used
     // 1 and 2: move everything, noting where each sprite was and is.
-    rect_t was[MOST];
+    rect_t was[MOST] = {{0, 0, 0, 0}};
     for (int i = 0; i < count; i++) {
         was[i] = (rect_t){at_x[i], at_y[i], sheet.size, sheet.size};
     }
