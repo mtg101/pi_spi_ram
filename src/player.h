@@ -22,7 +22,7 @@
 //   - a note (a period): the channel's sample starts again from its beginning, at that pitch
 //   - an effect: a letter or digit, 0 to F, and a two-digit value written here as xy.
 //
-// The effects written so far (the rest are ignored for now):
+// The effects (ProTracker's, all but the few listed at the end):
 //
 //   0xy  arpeggio: a chord from one channel. The pitch changes on every tick: the note,
 //        then x semitones above it, then y above it, and round again. Fast enough, three
@@ -30,13 +30,39 @@
 //   1xy  slide up: on every tick but the row's first, the period drops by xy (the note
 //        rises), as far as the highest note.
 //   2xy  slide down: the same the other way, as far as the lowest note.
+//   3xy  glide to a note: the cell's note is not struck; the pitch slides toward it by xy a
+//        tick and stops there. 300 carries on at the speed last given.
+//   4xy  vibrato: the pitch wobbles, x fast and y deep, either side of the note.
+//   5xy  carry on a glide (as 300) while sliding the volume (as Axy).
+//   6xy  carry on a vibrato (as 400) while sliding the volume.
+//   7xy  tremolo: the volume wobbles, x fast and y deep.
+//   9xy  sample offset: strike the note from xy x 256 bytes into the sample, not its start.
+//   Axy  slide the volume: up by x a tick, or (if x is 0) down by y.
 //   Bxy  jump: when this row is done, carry on from position xy of the song's order.
 //        Jumping back is how a tune loops without ending.
 //   Cxy  set the channel's volume, 0 to 64 (C00 is how a tune stops a note).
 //   Dxy  pattern break: when this row is done, go on to the next position, starting at row
 //        xy. Here, oddly, xy is read as an ordinary number, not hex: D32 is row 32.
 //        It is how a tune has a pattern shorter than 64 rows.
+//   E0y  the treble filter: E00 on, E01 off. (On the Amiga, a real switch in the hardware
+//        that muffled the sound; here a small sum that does the same: player.c.)
+//   E1y  slide up by y, once, on the first tick only (a fine slide).   E2y  the same, down.
+//   E3y  glide by whole notes: E31 makes glides step from note to note; E30 smooth again.
+//   E4y  the shape of the vibrato's wave: 0 smooth, 1 a ramp, 2 a square. Add 4, and the
+//        wobble is not started afresh by each new note.   E7y  the same for tremolo.
+//   E5y  retune the channel: y is a fine tuning, used for this row's note and after.
+//   E6y  pattern loop: E60 marks a row; E6y, lower down, goes back to it y times.
+//   E9y  strike the note again every y ticks (a drum roll).
+//   EAy  volume up by y, once.   EBy  volume down by y, once.
+//   ECy  cut the note on tick y.
+//   EDy  strike the note late, on tick y.
+//   EEy  pattern delay: the row lasts y rows longer, its effects carrying on.
 //   Fxy  set the speed (values 1 to 31) or the tempo (32 to 255).
+//
+// Left out, and why:
+//   EFy  "invert loop": flips bytes of the sample itself, a few more each tick. Very rare,
+//        and it writes to the sample, which on the Pico sits in flash and can't be written.
+//   8xy  nothing on an Amiga. Later PC players used it for panning (left and right).
 //
 // Left and right. The Amiga sent channels 1 and 4 to the left speaker and 2 and 3 to the
 // right, and nothing in between: it had no way to put a sound in the middle. That is harsh
@@ -48,6 +74,7 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include "mod.h"
@@ -66,6 +93,24 @@ typedef struct {
     voice_t voices[MOD_CHANNELS];
     uint8_t sample[MOD_CHANNELS];    // each channel's sample, 1 to 31, or 0 for none yet
     uint16_t period[MOD_CHANNELS];   // each channel's pitch
+    uint8_t volume[MOD_CHANNELS];    // each channel's volume, 0 to 64
+    uint16_t target[MOD_CHANNELS];   // the note a glide is heading for
+    uint16_t waiting[MOD_CHANNELS];  // a late note (EDy) not yet struck, or 0
+    uint8_t glide_speed[MOD_CHANNELS];
+    uint8_t vibrato_speed[MOD_CHANNELS], vibrato_depth[MOD_CHANNELS], vibrato_place[MOD_CHANNELS];
+    uint8_t tremolo_speed[MOD_CHANNELS], tremolo_depth[MOD_CHANNELS], tremolo_place[MOD_CHANNELS];
+    uint8_t offset[MOD_CHANNELS];    // the last sample offset given (9xy)
+    int8_t tuning[MOD_CHANNELS];     // each channel's fine tuning: its sample's, unless E5y changed it
+    uint8_t vibrato_shape[MOD_CHANNELS], tremolo_shape[MOD_CHANNELS];   // the waves' shapes (E4y, E7y)
+    bool glissando[MOD_CHANNELS];    // glides step from note to note (E31)
+    uint8_t loop_row[MOD_CHANNELS];  // where each channel's pattern loop starts (E60)
+    uint8_t loop_count[MOD_CHANNELS];   // how many more times it is to go back
+    int loop_to;                     // the row a pattern loop on this row goes back to, or -1
+    int delay;                       // extra rows' worth of time this row lasts (EEy)
+    int row_ticks;                   // how many ticks this row lasts in all
+    bool filter_on;                  // the treble filter (E00 on, E01 off)
+    uint32_t filter_share;           // how much of each new number the filter lets through, x 65,536
+    int32_t filter_left[2], filter_right[2];   // the filter's memory, for each side
     uint8_t effect[MOD_CHANNELS];    // this row's effect on each channel, and its value
     uint8_t value[MOD_CHANNELS];
     int jump_to;                     // the position a B effect on this row asks for, or -1

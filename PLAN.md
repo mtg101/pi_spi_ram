@@ -40,9 +40,13 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
    1. A MOD player that turns a tune into a sound file (.wav) on the PC, built up a piece at a time so each
       piece is understood. Done: reading the file, one sample at a pitch, stepping down the rows with all
       four channels, and the effects CityXen's four tunes use (arpeggio, pitch slides, jump, pattern break,
-      set volume, set speed) with fine tuning: the four sound right to Russell (devlog, 1 Jan). Next: the
-      rest of ProTracker's effects (glide to a note, vibrato, tremolo, volume slides, sample offset, the
-      E-effects), which need a tune that uses them to listen to. Test tunes:
+      set volume, set speed) with fine tuning: the four sound right to Russell (devlog, 1 Jan). The rest
+      of ProTracker's effects are written and unit-tested but **not yet heard**: glide to a note, vibrato,
+      tremolo, volume slides, sample offset, and the E-effects (the treble filter, fine slides, glide by
+      notes, wave shapes, retune, pattern loop, retrigger, note cut, note delay, pattern delay). Next:
+      Russell listens to a tune that uses them (one of his from OpenMPT, or any MOD in
+      `reference/tunes/`). Left out, with reasons in [src/player.h](src/player.h): EF (invert loop) and 8.
+      Test tunes:
       [tunes/](tunes/README.md); `mod_play` in the PC tests' build turns one into a .wav.
       Passes when they sound right to Russell, and a tiny test tune made in the tests gives the same numbers
       every run.

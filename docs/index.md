@@ -54,7 +54,16 @@ happen smoothly take a small step on each of the other ticks, which is why a tic
 - **Fine tuning:** a sample recorded a touch sharp or flat gets slightly shifted notes. The Amiga kept a
   table for each of 16 tunings; ours are worked out by a sum, and are now and then one away from the Amiga's.
 
-With those, the four sound right to Russell. The rest of ProTracker's effects are still to write.
+With those, the four sound right to Russell.
+
+**And the rest of ProTracker's usual effects,** written and tested by sums but not yet heard in a tune: glide
+to a note, vibrato and tremolo (the pitch or the volume wobbling, by a 32-entry table of a wave's heights, as
+the Amiga's trackers did it: looking a height up is far quicker than working it out), volume slides, starting
+a sample part-way in, and the "E" effects: fine slides, striking a note again for a drum roll, cutting it
+short, striking it late, repeating part of a pattern, holding a row, and the treble filter (a real switch in
+the Amiga's hardware that tunes flipped for effect; here a small sum that smooths quick changes away). Only
+one of ProTracker's effects is left out: "invert loop", which rewrites the sample as it plays, and on the Pico
+the tune sits in flash, which can't be written.
 
 ## 2027-01-01: A button for the screen's light
 

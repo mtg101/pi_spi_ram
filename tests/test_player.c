@@ -318,6 +318,296 @@ static void test_a_jump_past_the_end_of_the_song_goes_to_its_start(void) {
     TEST_ASSERT_EQUAL_INT(1, player.rounds);
 }
 
+static void test_effect_3_glides_to_a_note_without_striking_it_and_stops_there(void) {
+    cell(0, 0, 0, 1, 428, 0, 0);
+    cell(0, 1, 0, 0, 404, 0x3, 10);   // glide up to 404 by 10 a tick
+    cell(0, 2, 0, 0, 0, 0x3, 0);      // 300: carry on, at the same speed
+    cell(0, 3, 0, 0, 453, 0x3, 100);  // and back down past 428 to 453
+    begin();
+    played = 0;
+    play_to(0, 5);
+    uint64_t place = player.voices[0].place;
+    play_to(1, 0);
+    TEST_ASSERT_EQUAL_UINT16(428, player.period[0]);        // not yet: glides move on the other ticks
+    TEST_ASSERT_TRUE(player.voices[0].place != 0 || place != 0);   // and the sample was not started again
+    play_to(1, 2);
+    TEST_ASSERT_EQUAL_UINT16(408, player.period[0]);
+    TEST_ASSERT_EQUAL_UINT32(voice_step(408, RATE), player.voices[0].step);
+    play_to(1, 5);
+    TEST_ASSERT_EQUAL_UINT16(404, player.period[0]);        // arrived, and no further
+    play_to(2, 5);
+    TEST_ASSERT_EQUAL_UINT16(404, player.period[0]);
+    play_to(3, 1);
+    TEST_ASSERT_EQUAL_UINT16(453, player.period[0]);        // one big step, stopped at the note
+}
+
+static void test_a_glide_with_nothing_playing_strikes_the_note_as_usual(void) {
+    cell(0, 0, 0, 1, 428, 0x3, 10);
+    begin();
+    player_mix(&player, out, 1);
+    TEST_ASSERT_EQUAL_UINT16(428, player.period[0]);
+    TEST_ASSERT_EQUAL_INT16(LOUD, left_at(0));
+}
+
+static void test_effect_4_wobbles_the_pitch_either_side_of_the_note(void) {
+    cell(0, 0, 0, 1, 428, 0x4, 0x84);   // 8 fast, 4 deep: once round the wave in 8 ticks
+    cell(0, 1, 0, 0, 0, 0x4, 0x00);     // 400: carry on as before
+    cell(0, 2, 0, 0, 0, 0, 0);
+    begin();
+    played = 0;
+    // The wave's heights at places 0, 8, 16, 24, 32 are 0, 180, 255, 180, 0, then the same
+    // below; times the depth, 4, over 128.
+    const int swings[10] = {0, 5, 7, 5, 0, -5, -7, -5, 0, 5};
+    play_to(0, 0);
+    TEST_ASSERT_EQUAL_UINT32(voice_step(428, RATE), player.voices[0].step);
+    for (int tick = 1; tick < 6; tick++) {
+        play_to(0, tick);
+        TEST_ASSERT_EQUAL_UINT32(voice_step((uint16_t)(428 + swings[tick - 1]), RATE), player.voices[0].step);
+    }
+    play_to(1, 0);
+    TEST_ASSERT_EQUAL_UINT32(voice_step(428, RATE), player.voices[0].step);
+    for (int tick = 1; tick < 6; tick++) {
+        play_to(1, tick);
+        TEST_ASSERT_EQUAL_UINT32(voice_step((uint16_t)(428 + swings[tick + 4]), RATE), player.voices[0].step);
+    }
+    play_to(2, 3);
+    TEST_ASSERT_EQUAL_UINT16(428, player.period[0]);   // the channel's own note never moved
+    TEST_ASSERT_EQUAL_UINT32(voice_step(428, RATE), player.voices[0].step);
+}
+
+static void test_effect_a_slides_the_volume_up_by_x_or_down_by_y_and_stops_at_the_ends(void) {
+    cell(0, 0, 0, 1, 428, 0xC, 30);
+    cell(0, 1, 0, 0, 0, 0xA, 0x03);   // down 3 a tick, five ticks
+    cell(0, 2, 0, 0, 0, 0xA, 0x40);   // up 4 a tick
+    cell(0, 3, 0, 0, 0, 0xA, 0xF0);   // up 15 a tick: stops at 64
+    cell(0, 4, 0, 0, 0, 0xA, 0x0F);   // down 15 a tick: stops at 0
+    begin();
+    played = 0;
+    play_to(1, 0);
+    TEST_ASSERT_EQUAL_UINT8(30, player.volume[0]);
+    play_to(1, 5);
+    TEST_ASSERT_EQUAL_UINT8(15, player.volume[0]);
+    TEST_ASSERT_EQUAL_UINT8(15, player.voices[0].volume);   // and the voice plays at it
+    play_to(2, 5);
+    TEST_ASSERT_EQUAL_UINT8(35, player.volume[0]);
+    play_to(3, 5);
+    TEST_ASSERT_EQUAL_UINT8(64, player.volume[0]);
+    play_to(4, 5);
+    TEST_ASSERT_EQUAL_UINT8(0, player.volume[0]);
+}
+
+static void test_effects_5_and_6_carry_on_a_glide_or_vibrato_while_sliding_the_volume(void) {
+    cell(0, 0, 0, 1, 428, 0, 0);
+    cell(0, 1, 0, 0, 404, 0x3, 2);
+    cell(0, 2, 0, 0, 0, 0x5, 0x02);   // the glide goes on; volume down 2 a tick
+    cell(0, 3, 1, 1, 428, 0x4, 0x84);
+    cell(0, 4, 1, 0, 0, 0x6, 0x01);   // the vibrato goes on; volume down 1 a tick
+    begin();
+    played = 0;
+    play_to(2, 5);
+    TEST_ASSERT_EQUAL_UINT16(408, player.period[0]);   // ten steps of 2
+    TEST_ASSERT_EQUAL_UINT8(54, player.volume[0]);
+    play_to(4, 1);
+    // The sixth step of the wobble: five on row 3, and this one.
+    TEST_ASSERT_EQUAL_UINT32(voice_step(428 - 5, RATE), player.voices[1].step);
+    TEST_ASSERT_EQUAL_UINT8(63, player.volume[1]);
+}
+
+static void test_effect_7_wobbles_the_volume_and_the_next_row_is_back_to_the_channels_own(void) {
+    cell(0, 0, 0, 1, 428, 0xC, 32);
+    cell(0, 1, 0, 0, 0, 0x7, 0x88);   // 8 fast, 8 deep: heights 0, 180, 255... x 8 / 64
+    cell(0, 2, 0, 0, 0, 0, 0);
+    begin();
+    played = 0;
+    const int heard[5] = {32, 32 + 22, 32 + 31, 32 + 22, 32};
+    for (int tick = 1; tick < 6; tick++) {
+        play_to(1, tick);
+        TEST_ASSERT_EQUAL_UINT8(heard[tick - 1], player.voices[0].volume);
+    }
+    TEST_ASSERT_EQUAL_UINT8(32, player.volume[0]);
+    play_to(2, 0);
+    TEST_ASSERT_EQUAL_UINT8(32, player.voices[0].volume);
+}
+
+static void test_effect_9_strikes_the_note_part_way_into_the_sample(void) {
+    // Needs a longer sample than the tune has: point sample 1 at 600 bytes of our own.
+    static int8_t sound[600];
+    for (int i = 0; i < 600; i++) {
+        sound[i] = (int8_t)(i < 256 ? 10 : i < 512 ? 20 : 30);
+    }
+    cell(0, 0, 0, 1, 428, 0x9, 1);    // from byte 256
+    cell(0, 1, 0, 1, 428, 0x9, 0);    // 900: the same offset again
+    cell(0, 2, 0, 1, 428, 0x9, 2);    // from byte 512
+    cell(0, 3, 0, 1, 428, 0x9, 3);    // from byte 768: past the end, so silence
+    begin();
+    mod.samples[0].sound = sound;
+    mod.samples[0].length = 600;
+    mod.samples[0].loop_length = 0;
+    player_mix(&player, out, 3 * ROW + 1);
+    TEST_ASSERT_EQUAL_INT16(NEAR(20, 64), left_at(0));
+    TEST_ASSERT_EQUAL_INT16(NEAR(20, 64), left_at(ROW));
+    TEST_ASSERT_EQUAL_INT16(NEAR(30, 64), left_at(2 * ROW));
+    TEST_ASSERT_EQUAL_INT16(0, left_at(3 * ROW));
+}
+
+static void test_the_fine_e_effects_happen_once_on_the_rows_first_tick(void) {
+    cell(0, 0, 0, 1, 428, 0xE, 0x13);   // E13: pitch up 3
+    cell(0, 1, 0, 0, 0, 0xE, 0x25);     // E25: pitch down 5
+    cell(0, 2, 0, 0, 0, 0xE, 0xB9);     // EB9: volume down 9
+    cell(0, 3, 0, 0, 0, 0xE, 0xA2);     // EA2: volume up 2
+    begin();
+    played = 0;
+    play_to(0, 5);
+    TEST_ASSERT_EQUAL_UINT16(425, player.period[0]);
+    play_to(1, 5);
+    TEST_ASSERT_EQUAL_UINT16(430, player.period[0]);
+    play_to(2, 5);
+    TEST_ASSERT_EQUAL_UINT8(55, player.volume[0]);
+    play_to(3, 5);
+    TEST_ASSERT_EQUAL_UINT8(57, player.volume[0]);
+}
+
+static void test_ec_cuts_a_note_ed_strikes_it_late_and_e9_strikes_it_again(void) {
+    cell(0, 0, 0, 1, 428, 0xE, 0xC2);   // cut on tick 2
+    cell(0, 1, 1, 2, 214, 0xE, 0xD3);   // struck on tick 3
+    cell(0, 2, 3, 1, 428, 0xE, 0x92);   // struck again every 2 ticks
+    begin();
+    // Sample 1 made long and without a loop, so that where the voice has got to in it says
+    // when it was last struck. (Bytes of 100, as in the tune.)
+    static int8_t sound[6000];
+    memset(sound, 100, sizeof sound);
+    mod.samples[0].sound = sound;
+    mod.samples[0].length = sizeof sound;
+    mod.samples[0].loop_length = 0;
+    player_mix(&player, out, 3 * ROW);
+    TEST_ASSERT_EQUAL_INT16(LOUD, left_at(2 * TICK - 1));
+    TEST_ASSERT_EQUAL_INT16(0, left_at(2 * TICK));
+
+    TEST_ASSERT_EQUAL_INT16(0, right_at(ROW + 3 * TICK - 1));
+    TEST_ASSERT_EQUAL_INT16(SOFT, right_at(ROW + 3 * TICK));
+    TEST_ASSERT_EQUAL_UINT16(214, player.period[1]);
+
+    // Struck again on ticks 2 and 4 of row 2, and played on to the end of tick 5: so the
+    // voice is two ticks into its sample.
+    uint64_t two_ticks = (uint64_t)voice_step(428, RATE) * (2 * TICK);
+    TEST_ASSERT_TRUE(player.voices[3].place == two_ticks);
+}
+
+static void test_e6_goes_back_up_the_pattern_the_number_of_times_asked(void) {
+    cell(0, 1, 0, 0, 0, 0xE, 0x60);   // the loop starts at row 1
+    cell(0, 3, 0, 0, 0, 0xE, 0x62);   // and from row 3 goes back to it twice
+    begin();
+    const int rows[12] = {0, 1, 2, 3, 1, 2, 3, 1, 2, 3, 4, 5};
+    played = 0;
+    for (int i = 0; i < 12; i++) {
+        play_to(i, 0);
+        TEST_ASSERT_EQUAL_INT(rows[i], player.row);
+    }
+    TEST_ASSERT_EQUAL_INT(0, player.position);
+}
+
+static void test_ee_holds_a_row_for_extra_rows_and_its_effects_carry_on(void) {
+    cell(0, 0, 0, 1, 428, 0xC, 40);
+    cell(0, 1, 0, 0, 0, 0xA, 0x01);   // volume down 1 a tick...
+    cell(0, 1, 1, 0, 0, 0xE, 0xE2);   // ...on a row that lasts three rows' time
+    cell(0, 2, 0, 0, 0, 0xC, 64);
+    begin();
+    played = 0;
+    play_to(3, 5);                    // the end of the long row: 18 ticks, 17 of them sliding
+    TEST_ASSERT_EQUAL_INT(1, player.row);
+    TEST_ASSERT_EQUAL_UINT8(40 - 17, player.volume[0]);
+    play_to(4, 0);
+    TEST_ASSERT_EQUAL_INT(2, player.row);
+    TEST_ASSERT_EQUAL_UINT8(64, player.volume[0]);
+    play_to(5, 0);                    // and the row after is an ordinary length again
+    TEST_ASSERT_EQUAL_INT(3, player.row);
+}
+
+static void test_e4_changes_the_shape_of_the_vibratos_wave(void) {
+    cell(0, 0, 0, 1, 428, 0xE, 0x42);   // a square wave
+    cell(0, 1, 0, 0, 0, 0x4, 0x84);     // 8 fast, 4 deep: flat out one way for 4 ticks, then the other
+    cell(0, 2, 0, 0, 0, 0xE, 0x41);     // a ramp
+    cell(0, 3, 0, 1, 428, 0x4, 0x84);
+    begin();
+    played = 0;
+    // Square: 255 x 4 / 128 is 7, above for the first half of the wave and below for the second.
+    const int square[5] = {7, 7, 7, 7, -7};
+    for (int tick = 1; tick < 6; tick++) {
+        play_to(1, tick);
+        TEST_ASSERT_EQUAL_UINT32(voice_step((uint16_t)(428 + square[tick - 1]), RATE), player.voices[0].step);
+    }
+    // Ramp: heights 0, 64, 128, 192 climbing, then (the second half) -255 and back toward 0.
+    const int ramp[5] = {0, 2, 4, 6, -7};
+    for (int tick = 1; tick < 6; tick++) {
+        play_to(3, tick);
+        TEST_ASSERT_EQUAL_UINT32(voice_step((uint16_t)(428 + ramp[tick - 1]), RATE), player.voices[0].step);
+    }
+}
+
+static void test_e4_with_4_added_lets_the_wobble_run_on_through_a_new_note(void) {
+    cell(0, 0, 0, 1, 428, 0x4, 0x84);
+    cell(0, 1, 0, 1, 428, 0x4, 0x00);   // a new note: the wobble starts afresh (swing 0 first)
+    cell(0, 2, 0, 0, 0, 0xE, 0x44);
+    cell(0, 3, 0, 1, 428, 0x4, 0x00);   // a new note, but now the wobble carries on
+    begin();
+    played = 0;
+    play_to(1, 1);
+    TEST_ASSERT_EQUAL_UINT32(voice_step(428, RATE), player.voices[0].step);
+    play_to(3, 1);
+    // Row 1's note started the wobble afresh and took five steps of 8: so this, the sixth,
+    // is at place 40, in the wave's lower half: -180 x 4 / 128. Started afresh it would be 0.
+    TEST_ASSERT_EQUAL_UINT32(voice_step(428 - 5, RATE), player.voices[0].step);
+}
+
+static void test_e3_makes_a_glide_step_from_note_to_note(void) {
+    cell(0, 0, 0, 1, 428, 0xE, 0x31);
+    cell(0, 1, 0, 0, 339, 0x3, 10);     // down from C (428) toward E (339), 10 a tick
+    cell(0, 2, 0, 0, 0, 0xE, 0x30);
+    cell(0, 3, 0, 0, 0, 0x3, 0);
+    begin();
+    played = 0;
+    play_to(1, 1);
+    TEST_ASSERT_EQUAL_UINT16(418, player.period[0]);                           // underneath, smooth
+    TEST_ASSERT_EQUAL_UINT32(voice_step(404, RATE), player.voices[0].step);    // heard: the next note up, C#
+    play_to(1, 3);
+    TEST_ASSERT_EQUAL_UINT16(398, player.period[0]);
+    TEST_ASSERT_EQUAL_UINT32(voice_step(381, RATE), player.voices[0].step);    // D
+    play_to(3, 1);
+    TEST_ASSERT_EQUAL_UINT16(368, player.period[0]);                           // E30: heard as it is
+    TEST_ASSERT_EQUAL_UINT32(voice_step(368, RATE), player.voices[0].step);
+}
+
+static void test_e5_retunes_the_channel_for_this_rows_note_and_after(void) {
+    cell(0, 0, 0, 1, 428, 0xE, 0x51);   // tuning 1
+    cell(0, 1, 0, 0, 428, 0, 0);        // still tuned
+    cell(0, 2, 0, 0, 428, 0xE, 0x5F);   // tuning -1
+    cell(0, 3, 0, 1, 428, 0, 0);        // the sample named again: back to its own tuning, 0
+    begin();
+    played = 0;
+    const uint16_t heard[4] = {425, 425, 431, 428};
+    for (int row = 0; row < 4; row++) {
+        play_to(row, 0);
+        TEST_ASSERT_EQUAL_UINT16(heard[row], player.period[0]);
+    }
+}
+
+static void test_e0_switches_a_filter_that_smooths_sudden_changes_and_lets_steady_sound_through(void) {
+    cell(0, 0, 0, 0, 0, 0xE, 0x00);     // filter on
+    cell(0, 1, 0, 1, 428, 0, 0);        // a note starts: a sudden jump from 0 to LOUD
+    cell(0, 3, 1, 0, 0, 0xE, 0x01);     // filter off
+    cell(0, 3, 0, 0, 0, 0xC, 0);
+    cell(0, 4, 0, 0, 0, 0xC, 64);       // and the same jump again, unfiltered
+    begin();
+    player_mix(&player, out, 5 * ROW);
+    TEST_ASSERT_TRUE(player.filter_share > 0 && player.filter_share < 65536);
+    TEST_ASSERT_TRUE(left_at(ROW) > 0);                    // the jump is smoothed:
+    TEST_ASSERT_TRUE(left_at(ROW) < LOUD / 2);             // well short of the top at first,
+    TEST_ASSERT_TRUE(left_at(ROW + 1) > left_at(ROW));     // climbing,
+    TEST_ASSERT_INT16_WITHIN(2, LOUD, left_at(2 * ROW));   // and a steady sound comes through whole
+    TEST_ASSERT_EQUAL_INT16(0, left_at(4 * ROW - 1));
+    TEST_ASSERT_EQUAL_INT16(LOUD, left_at(4 * ROW));       // filter off: the jump is sudden again
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_a_note_starts_on_its_row_and_a_row_is_six_ticks_of_441_numbers);
@@ -336,5 +626,21 @@ int main(void) {
     RUN_TEST(test_a_break_from_the_last_position_goes_round_to_the_first);
     RUN_TEST(test_effect_b_jumps_to_a_position_and_a_jump_back_counts_as_a_round);
     RUN_TEST(test_a_jump_past_the_end_of_the_song_goes_to_its_start);
+    RUN_TEST(test_effect_3_glides_to_a_note_without_striking_it_and_stops_there);
+    RUN_TEST(test_a_glide_with_nothing_playing_strikes_the_note_as_usual);
+    RUN_TEST(test_effect_4_wobbles_the_pitch_either_side_of_the_note);
+    RUN_TEST(test_effect_a_slides_the_volume_up_by_x_or_down_by_y_and_stops_at_the_ends);
+    RUN_TEST(test_effects_5_and_6_carry_on_a_glide_or_vibrato_while_sliding_the_volume);
+    RUN_TEST(test_effect_7_wobbles_the_volume_and_the_next_row_is_back_to_the_channels_own);
+    RUN_TEST(test_effect_9_strikes_the_note_part_way_into_the_sample);
+    RUN_TEST(test_the_fine_e_effects_happen_once_on_the_rows_first_tick);
+    RUN_TEST(test_ec_cuts_a_note_ed_strikes_it_late_and_e9_strikes_it_again);
+    RUN_TEST(test_e6_goes_back_up_the_pattern_the_number_of_times_asked);
+    RUN_TEST(test_ee_holds_a_row_for_extra_rows_and_its_effects_carry_on);
+    RUN_TEST(test_e4_changes_the_shape_of_the_vibratos_wave);
+    RUN_TEST(test_e4_with_4_added_lets_the_wobble_run_on_through_a_new_note);
+    RUN_TEST(test_e3_makes_a_glide_step_from_note_to_note);
+    RUN_TEST(test_e5_retunes_the_channel_for_this_rows_note_and_after);
+    RUN_TEST(test_e0_switches_a_filter_that_smooths_sudden_changes_and_lets_steady_sound_through);
     return UNITY_END();
 }
