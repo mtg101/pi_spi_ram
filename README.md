@@ -8,8 +8,10 @@ too slow to send every dot 60 times a second (a whole screen goes 30 times a sec
 interesting part is being clever about what gets sent: only the parts that changed, the screen chip's own
 scrolling, every other row, and sending each piece just behind the glass's repaint so nothing tears.
 
-**So far** (1 Jan 2027): the screen runs at 75 MHz, the Pico's fastest, and nine scenes play on it, each loaded
-from flash into the same stretch of RAM: a bouncing ball, a scroll, a one-bit block, a silhouette film of a
+**So far** (1 Jan 2027): data goes down the wire to the screen at 75 million bits a second (an SPI clock of
+75 MHz, the fastest this Pico can make), which is a whole screen's worth 30 times a second. That is the speed of
+the wire, not of the picture: the glass itself repaints about 58 times a second. Nine scenes play on it, each
+loaded from flash into the same stretch of RAM: a bouncing ball, a scroll, a one-bit block, a silhouette film of a
 dancer, an interlaced wobble, still pictures unpacked from flash, animated sprites, a sine scroller and plasma.
 Most run at one frame for every repaint of the glass, about 58 a second. A tracker player written here plays
 MOD tunes, and marks in the tune say when each scene starts and what it does. **There is no sound yet:** the

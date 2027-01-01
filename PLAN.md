@@ -21,7 +21,8 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 ### Now: the megademo
 
-The screen shows whole pictures from the Pico's RAM at 75 MHz, the Pico's fastest, and answers questions over a
+The screen is sent whole pictures from the Pico's RAM down a wire clocked at 75 MHz (75 million bits a second, the
+Pico's fastest: the wire's speed, not the picture's), and answers questions over a
 ninth wire. Sent in step with the glass's repaint, a whole picture shows with no tearing 28.9 times a second;
 flat out and tearing, 30.3. A bouncing ball, sending only the rectangle that changed, runs at one frame for
 every repaint, 58 a second, with no tearing. The chip's own scrolling moves the whole picture 58 steps a second
