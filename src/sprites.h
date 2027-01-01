@@ -58,7 +58,7 @@ enum {
 
 // Works out where one sprite is on a path at a moment: its top left corner, always wholly on
 // the stage except where the path says otherwise (the snake).
-void sprites_path_position(int path, int index, int sprite_count, uint32_t frame_count, int across, int down,
+void sprites_path_position(int path, int index, int sprite_count, uint32_t frame_count, int width, int height,
                            int size, int *x, int *y);
 
 // How many frames each sprite follows the one in front by, on the follow-the-leader path.

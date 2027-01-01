@@ -44,7 +44,7 @@
 // The tune, opened: where its parts are in the file's bytes, which stay in flash (mod.h).
 static mod_t opened_tune;
 
-// The player: everything about where the tune has got to (player.h). player.made is how many
+// The player: everything about where the tune has got to (player.h). player.numbers_made is how many
 // pairs of numbers it has made since the tune began.
 static player_t player;
 
@@ -92,7 +92,7 @@ void __not_in_flash_func(demo_cues)(void) {
         // gives the true gap, and the gap is read as a signed number: above nought means the
         // player is behind the clock, nought or below means it has caught up or is ahead.
         uint32_t due = (uint32_t)((time_us_64() - began_us) * SOUND_RATE / 1000000);
-        while ((int32_t)(due - player.made) > 0) {
+        while ((int32_t)(due - player.numbers_made) > 0) {
             player_make_sound(&player, sound_piece, PIECE_PAIRS);
         }
 
@@ -107,23 +107,23 @@ void __not_in_flash_func(demo_cues)(void) {
             uint64_t now_us = time_us_64();
             uint32_t late_us = now_us > belongs_us ? (uint32_t)(now_us - belongs_us) : 0;
             // The table's line for this mark, or NULL if it is a poke or past the table's end.
-            const cue_t *cue = cues_find(mark.value);
+            const cue_t *cue = cues_cue_of_mark(mark.mark_value);
             // In each line printed below, "position" and "row" are player.position and
             // player.row: where the player is NOW, not where the mark was. The mark does not
             // carry its own row, and the player was brought right up to the clock (above)
             // before the marks were collected, so it may have gone on past the mark. After a
             // long cut it has a lot to catch up, and the row printed can be well after the
             // mark's own. (Listed in PLAN.md.)
-            if (cues_is_poke(mark.value)) {
-                scenes_poke(cues_poke_number(mark.value));
-                printf("cues: mark %02X, position %d row %d: poke %u, acted on %lu us late\n", mark.value,
-                       player.position, player.row, cues_poke_number(mark.value), (unsigned long)late_us);
+            if (cues_is_poke(mark.mark_value)) {
+                scenes_poke(cues_poke_number(mark.mark_value));
+                printf("cues: mark %02X, position %d row %d: poke %u, acted on %lu us late\n", mark.mark_value,
+                       player.position, player.row, cues_poke_number(mark.mark_value), (unsigned long)late_us);
             } else if (cue != NULL) {
                 scenes_cut(cue->scene, cue->setup);
                 printf("cues: mark %02X, position %d row %d: cut to scene %u with setup %u, acted on %lu us late\n",
-                       mark.value, player.position, player.row, cue->scene, cue->setup, (unsigned long)late_us);
+                       mark.mark_value, player.position, player.row, cue->scene, cue->setup, (unsigned long)late_us);
             } else {
-                printf("cues: mark %02X, position %d row %d: no such cue in the table\n", mark.value,
+                printf("cues: mark %02X, position %d row %d: no such cue in the table\n", mark.mark_value,
                        player.position, player.row);
             }
         }

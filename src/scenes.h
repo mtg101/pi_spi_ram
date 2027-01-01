@@ -89,7 +89,7 @@ void scenes_frame(void);
 
 // Hands the scene that is playing a number from the tune, 0 to 127. Nothing happens if the
 // scene takes no pokes.
-void scenes_poke(uint8_t value);
+void scenes_poke(uint8_t poke_number);
 
 // Cuts to a scene with no setup and plays it for so many seconds, returning when they are up.
 void scenes_run(unsigned scene, uint32_t seconds);
@@ -116,7 +116,7 @@ void scenes_count_sent(uint32_t pieces, uint32_t bytes, uint32_t took_us);
 // scenes.c calls these, after loading the scene.
 void scene_ball_start(void);
 void scene_ball_frame(void);
-void scene_ball_poke(uint8_t value);
+void scene_ball_poke(uint8_t poke_number);
 void scene_scroll_start(void);
 void scene_scroll_frame(void);
 void scene_mono_start(void);
@@ -127,18 +127,18 @@ void scene_interlace_start(void);
 void scene_interlace_frame(void);
 void scene_logos_start(void);
 void scene_logos_frame(void);
-void scene_logos_poke(uint8_t value);
+void scene_logos_poke(uint8_t poke_number);
 void scene_sprites_start(void);
 void scene_sprites_frame(void);
-void scene_sprites_poke(uint8_t value);
+void scene_sprites_poke(uint8_t poke_number);
 void scene_scroller_start(void);
 void scene_scroller_frame(void);
-void scene_scroller_poke(uint8_t value);
+void scene_scroller_poke(uint8_t poke_number);
 void scene_plasma_start(void);
 void scene_plasma_frame(void);
-void scene_plasma_poke(uint8_t value);
+void scene_plasma_poke(uint8_t poke_number);
 void scene_stars_start(void);
 void scene_stars_frame(void);
-void scene_stars_poke(uint8_t value);
+void scene_stars_poke(uint8_t poke_number);
 
 #endif

@@ -28,8 +28,8 @@
 
 // The memory behind stage_picture: one 16-bit colour for every dot of the screen, 307,200
 // bytes. Then the picture itself (stage.h), which says where those dots are and their size.
-static uint16_t picture_dots[STAGE_ACROSS * STAGE_DOWN];
-const picture_t stage_picture = {picture_dots, STAGE_ACROSS, STAGE_DOWN};
+static uint16_t picture_dots[STAGE_WIDTH * STAGE_HEIGHT];
+const picture_t stage_picture = {picture_dots, STAGE_WIDTH, STAGE_HEIGHT};
 
 // The onboard LED: whether it can be used at all (true if the wireless chip it hangs off
 // started), and what it was last set to (true is lit).
@@ -151,12 +151,15 @@ uint32_t __not_in_flash_func(stage_lines_printed)(void) {
 // Parameters:
 //   frames   how many frames the caller has made since the last stage_print_status (or
 //            since stage_start): 0 or more
-// Returns: frames a second, times a hundred (5790 is 57.90).
+// Returns: frames a second, times a hundred (5790 is 57.90). 0 if no time at all has passed
+//   since the last stage_print_status (less than a millionth of a second), since the sum
+//   divides by that time.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-// Before calling: some time must have passed since the last stage_print_status: the sum
-//   divides by that time (not checked). With stage_status_due true it always has.
 uint32_t __not_in_flash_func(stage_fps_x100)(uint32_t frames) {
     uint64_t since_status_us = time_us_64() - last_status_us;
+    if (since_status_us == 0) {
+        return 0;
+    }
     // Frames a second is frames divided by seconds. The time is in millionths of a second,
     // so multiply by a million; and by a hundred more for the "times a hundred".
     return (uint32_t)(frames * 100000000ull / since_status_us);

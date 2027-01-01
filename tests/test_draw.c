@@ -1,5 +1,6 @@
 // Unit tests for src/draw.c, run on the PC (and on GitHub), not on the Pico.
 
+#include <limits.h>
 #include <string.h>
 
 #include "draw.h"
@@ -9,40 +10,40 @@
 
 // A small picture, 8 across and 6 down, with a guard row above and below it.
 // If drawing ever strays outside the picture, a guard changes and the test fails.
-#define ACROSS 8
-#define DOWN 6
+#define WIDTH 8
+#define HEIGHT 6
 #define GUARD 0xDEAD
 #define BLANK 0x0000
 
-static uint16_t memory[ACROSS * (DOWN + 2)];
+static uint16_t memory[WIDTH * (HEIGHT + 2)];
 static picture_t picture;
 
 void setUp(void) {
-    for (int i = 0; i < ACROSS * (DOWN + 2); i++) {
+    for (int i = 0; i < WIDTH * (HEIGHT + 2); i++) {
         memory[i] = GUARD;
     }
-    picture.dots = memory + ACROSS;
-    picture.width = ACROSS;
-    picture.height = DOWN;
-    for (int i = 0; i < ACROSS * DOWN; i++) {
+    picture.dots = memory + WIDTH;
+    picture.width = WIDTH;
+    picture.height = HEIGHT;
+    for (int i = 0; i < WIDTH * HEIGHT; i++) {
         picture.dots[i] = BLANK;
     }
 }
 
 void tearDown(void) {
-    for (int i = 0; i < ACROSS; i++) {
+    for (int i = 0; i < WIDTH; i++) {
         TEST_ASSERT_EQUAL_HEX16_MESSAGE(GUARD, memory[i], "drew above the picture");
-        TEST_ASSERT_EQUAL_HEX16_MESSAGE(GUARD, memory[ACROSS * (DOWN + 1) + i], "drew below the picture");
+        TEST_ASSERT_EQUAL_HEX16_MESSAGE(GUARD, memory[WIDTH * (HEIGHT + 1) + i], "drew below the picture");
     }
 }
 
 static uint16_t dot(int x, int y) {
-    return picture.dots[y * ACROSS + x];
+    return picture.dots[y * WIDTH + x];
 }
 
 static int count(uint16_t colour) {
     int n = 0;
-    for (int i = 0; i < ACROSS * DOWN; i++) {
+    for (int i = 0; i < WIDTH * HEIGHT; i++) {
         if (picture.dots[i] == colour) n++;
     }
     return n;
@@ -63,7 +64,7 @@ static void test_colour_drops_the_lowest_bits(void) {
 
 static void test_fill_colours_every_dot(void) {
     draw_fill(&picture, 0x1234);
-    TEST_ASSERT_EQUAL_INT(ACROSS * DOWN, count(0x1234));
+    TEST_ASSERT_EQUAL_INT(WIDTH * HEIGHT, count(0x1234));
 }
 
 static void test_rect_fills_only_its_own_dots(void) {
@@ -80,14 +81,14 @@ static void test_rect_fills_only_its_own_dots(void) {
 static void test_rect_hanging_off_each_edge_is_cut_to_fit(void) {
     draw_rect(&picture, -2, -2, 4, 4, 0x1111);                // off the top-left: 2 x 2 left
     TEST_ASSERT_EQUAL_INT(2 * 2, count(0x1111));
-    draw_rect(&picture, ACROSS - 1, DOWN - 1, 5, 5, 0x2222);  // off the bottom-right: 1 dot left
+    draw_rect(&picture, WIDTH - 1, HEIGHT - 1, 5, 5, 0x2222);  // off the bottom-right: 1 dot left
     TEST_ASSERT_EQUAL_INT(1, count(0x2222));
-    TEST_ASSERT_EQUAL_HEX16(0x2222, dot(ACROSS - 1, DOWN - 1));
+    TEST_ASSERT_EQUAL_HEX16(0x2222, dot(WIDTH - 1, HEIGHT - 1));
 }
 
 static void test_rect_wholly_outside_draws_nothing(void) {
-    draw_rect(&picture, ACROSS, 0, 3, 3, 0x3333);    // off to the right
-    draw_rect(&picture, 0, DOWN, 3, 3, 0x3333);      // off the bottom
+    draw_rect(&picture, WIDTH, 0, 3, 3, 0x3333);    // off to the right
+    draw_rect(&picture, 0, HEIGHT, 3, 3, 0x3333);      // off the bottom
     draw_rect(&picture, -5, 0, 5, 3, 0x3333);        // off to the left
     draw_rect(&picture, 0, -5, 3, 5, 0x3333);        // off the top
     TEST_ASSERT_EQUAL_INT(0, count(0x3333));
@@ -103,7 +104,7 @@ static void test_rect_with_no_size_or_a_negative_size_draws_nothing(void) {
 
 static void test_rect_with_enormous_numbers_is_safe(void) {
     draw_rect(&picture, 3, 3, 2147483647, 2147483647, 0x5555);  // the biggest int there is
-    TEST_ASSERT_EQUAL_INT((ACROSS - 3) * (DOWN - 3), count(0x5555));
+    TEST_ASSERT_EQUAL_INT((WIDTH - 3) * (HEIGHT - 3), count(0x5555));
     draw_rect(&picture, -2147483647, -2147483647, 2147483647, 2147483647, 0x6666);
     TEST_ASSERT_EQUAL_INT(0, count(0x6666));
 }
@@ -193,8 +194,8 @@ static void test_around_holds_both_rectangles(void) {
     rect_t around = draw_rect_around(first, second);
     TEST_ASSERT_EQUAL_INT(10, around.x);
     TEST_ASSERT_EQUAL_INT(5, around.y);
-    TEST_ASSERT_EQUAL_INT(45, around.across);
-    TEST_ASSERT_EQUAL_INT(55, around.down);
+    TEST_ASSERT_EQUAL_INT(45, around.width);
+    TEST_ASSERT_EQUAL_INT(55, around.height);
 }
 
 static void test_around_ignores_a_rectangle_with_no_size(void) {
@@ -213,12 +214,12 @@ static void test_inside_cuts_a_rectangle_to_the_picture(void) {
     rect_t inside = draw_rect_inside(&square, hanging);
     TEST_ASSERT_EQUAL_INT(0, inside.x);
     TEST_ASSERT_EQUAL_INT(7, inside.y);
-    TEST_ASSERT_EQUAL_INT(3, inside.across);
-    TEST_ASSERT_EQUAL_INT(3, inside.down);
+    TEST_ASSERT_EQUAL_INT(3, inside.width);
+    TEST_ASSERT_EQUAL_INT(3, inside.height);
     const rect_t outside = {20, 20, 5, 5};
     inside = draw_rect_inside(&square, outside);
-    TEST_ASSERT_EQUAL_INT(0, inside.across);
-    TEST_ASSERT_EQUAL_INT(0, inside.down);
+    TEST_ASSERT_EQUAL_INT(0, inside.width);
+    TEST_ASSERT_EQUAL_INT(0, inside.height);
 }
 
 static void test_text_draws_the_letter_i_dot_for_dot(void) {
@@ -282,13 +283,13 @@ static void test_text_leaves_a_gap_for_a_shape_it_has_not_got_and_is_safe_off_th
 }
 
 // The test pictures are checked whole by the picture tests; these check a few telling dots.
-#define BIG_ACROSS 480
-#define BIG_DOWN 320
-static uint16_t big_dots[BIG_ACROSS * BIG_DOWN];
-static const picture_t big = {big_dots, BIG_ACROSS, BIG_DOWN};
+#define BIG_WIDTH 480
+#define BIG_HEIGHT 320
+static uint16_t big_dots[BIG_WIDTH * BIG_HEIGHT];
+static const picture_t big = {big_dots, BIG_WIDTH, BIG_HEIGHT};
 
 static uint16_t big_dot(int x, int y) {
-    return big_dots[y * BIG_ACROSS + x];
+    return big_dots[y * BIG_WIDTH + x];
 }
 
 static void test_colour_bars_start_white_and_end_black(void) {
@@ -307,6 +308,28 @@ static void test_ramps_go_from_black_to_full_colour(void) {
     TEST_ASSERT_EQUAL_HEX16(0x07E0, big_dot(479, 120));
     TEST_ASSERT_EQUAL_HEX16(0x001F, big_dot(479, 200));
     TEST_ASSERT_EQUAL_HEX16(0xFFFF, big_dot(479, 280));
+}
+
+static void test_the_cards_are_safe_on_a_picture_one_dot_wide_or_one_row_tall(void) {
+    // Their sums divide by the width or height less one: a size of 1 once divided by nought.
+    static uint16_t thin_dots[480];
+    const picture_t wide = {thin_dots, 480, 1};
+    const picture_t tall = {thin_dots, 1, 480};
+    const rect_t row = {0, 0, 480, 1};
+    pictures_backdrop(&wide, row, false);
+    TEST_ASSERT_EQUAL_HEX16(draw_colour(120, 140, 200), thin_dots[0]);      // row 0 is a pale line
+    pictures_scroll_card(&wide, false);
+    pictures_ramps(&tall);
+    TEST_ASSERT_EQUAL_HEX16(0x0000, thin_dots[40]);         // a ramp one dot wide is its black end
+}
+
+static void test_a_rectangle_too_big_for_an_int_to_add_up_is_still_trimmed(void) {
+    const rect_t huge = {10, 20, INT_MAX, INT_MAX};
+    rect_t inside = draw_rect_inside(&big, huge);
+    TEST_ASSERT_EQUAL_INT(10, inside.x);
+    TEST_ASSERT_EQUAL_INT(20, inside.y);
+    TEST_ASSERT_EQUAL_INT(BIG_WIDTH - 10, inside.width);
+    TEST_ASSERT_EQUAL_INT(BIG_HEIGHT - 20, inside.height);
 }
 
 static void test_backdrop_mends_only_its_rectangle_and_matches_the_whole(void) {
@@ -445,6 +468,8 @@ int main(void) {
     RUN_TEST(test_around_holds_both_rectangles);
     RUN_TEST(test_around_ignores_a_rectangle_with_no_size);
     RUN_TEST(test_inside_cuts_a_rectangle_to_the_picture);
+    RUN_TEST(test_the_cards_are_safe_on_a_picture_one_dot_wide_or_one_row_tall);
+    RUN_TEST(test_a_rectangle_too_big_for_an_int_to_add_up_is_still_trimmed);
     RUN_TEST(test_backdrop_mends_only_its_rectangle_and_matches_the_whole);
     RUN_TEST(test_backdrop_for_the_wire_has_every_dots_bytes_changed_over);
     RUN_TEST(test_scroll_card_has_its_stripes_ball_and_square_and_a_wire_twin);

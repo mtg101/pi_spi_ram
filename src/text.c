@@ -16,7 +16,7 @@
 // bits are its 5 dots, the left-hand dot being the highest of them. Hex makes them easy to
 // read: 0x1F is all five dots (binary 1 1111), 0x10 the left one only (1 0000), 0x01 the
 // right one only, 0x0E the middle three (0 1110). A table of constants, so it stays in flash.
-static const uint8_t letter_shapes[][TEXT_DOWN] = {
+static const uint8_t letter_shapes[][TEXT_HEIGHT] = {
     {0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11},   // A
     {0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E},   // B
     {0x0E, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0E},   // C
@@ -65,14 +65,14 @@ static const uint8_t letter_shapes[][TEXT_DOWN] = {
 //   letter   the character. Capitals, digits, a full stop and a colon have shapes; a small
 //            letter gives its capital's shape. Any other character (a space too) gives an
 //            empty column.
-//   column   which slice: 0 is the letter's left-hand one, TEXT_ACROSS - 1 (4) its right-hand.
-//            Below 0 or from TEXT_ACROSS up (the gap before the next letter) gives an empty
+//   column   which slice: 0 is the letter's left-hand one, TEXT_WIDTH - 1 (4) its right-hand.
+//            Below 0 or from TEXT_WIDTH up (the gap before the next letter) gives an empty
 //            column.
 // Returns: the column's 7 dots in the lowest 7 bits, the top dot being the lowest bit (bit 0
 //   is row 0); a set bit is a dot to draw. So 0 (an empty column) to 127 (all seven dots).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 uint8_t __not_in_flash_func(text_letter_column)(char letter, int column) {
-    if (column < 0 || column >= TEXT_ACROSS) {
+    if (column < 0 || column >= TEXT_WIDTH) {
         return 0;
     }
     if (letter >= 'a' && letter <= 'z') {
@@ -85,7 +85,7 @@ uint8_t __not_in_flash_func(text_letter_column)(char letter, int column) {
             // 0x10 is the left-hand dot of a row (see the table); ">> column" slides it right
             // to the column wanted.
             uint8_t dots = 0;
-            for (int row = 0; row < TEXT_DOWN; row++) {
+            for (int row = 0; row < TEXT_HEIGHT; row++) {
                 if (letter_shapes[i][row] & (0x10 >> column)) {
                     dots |= (uint8_t)(1u << row);
                 }
@@ -139,8 +139,8 @@ void __not_in_flash_func(text_draw)(const picture_t *picture, int x, int y, cons
         }
         // Each dot of the shape that is on becomes a square of size by size dots. (0x10 is
         // the left-hand dot of a row; ">> column" slides it right to the column wanted.)
-        for (int row = 0; row < TEXT_DOWN; row++) {
-            for (int column = 0; column < TEXT_ACROSS; column++) {
+        for (int row = 0; row < TEXT_HEIGHT; row++) {
+            for (int column = 0; column < TEXT_WIDTH; column++) {
                 if (letter_shapes[shape][row] & (0x10 >> column)) {
                     draw_rect(picture, x + column * size, y + row * size, size, size, colour);
                 }

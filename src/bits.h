@@ -32,11 +32,11 @@ typedef struct {
 typedef enum { BITS_PAPER, BITS_INK, BITS_FLIP } bits_change_t;
 
 // True if the dot at (x, y) is ink. Off the picture: false.
-bool bits_get(const bits_t *picture, int x, int y);
+bool bits_is_ink(const bits_t *picture, int x, int y);
 
 // Changes every dot of a rectangle: to paper, to ink, or each to the other. Parts off the
 // picture are left out.
-void bits_rect(const bits_t *picture, int x, int y, int across, int down, bits_change_t change);
+void bits_rect(const bits_t *picture, int x, int y, int width, int height, bits_change_t change);
 
 // Turns part of one row into 16-bit colours, ready to send: one colour for ink, another for
 // paper.

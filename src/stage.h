@@ -28,8 +28,8 @@
 #include "draw.h"
 
 // The size of the picture in dots, with the screen upright: 320 across and 480 down.
-#define STAGE_ACROSS 320
-#define STAGE_DOWN 480
+#define STAGE_WIDTH 320
+#define STAGE_HEIGHT 480
 
 // A whole picture of 16-bit dots, 307,200 bytes, for the early demos (demo_ball, demo_scroll,
 // demo_mixed, demo_tricks): they draw here, in the wire's byte order, and send the part that

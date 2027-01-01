@@ -23,23 +23,23 @@ static const uint16_t periods[36] = {
 static const char *const names[12] = {"C-", "C#", "D-", "D#", "E-", "F-", "F#", "G-", "G#", "A-", "A#", "B-"};
 
 // Writes a cell the way a tracker does: note, sample, effect. "C-2 03 C20", or dots.
-static void show_cell(mod_note_t note) {
+static void show_cell(mod_cell_t cell) {
     char pitch[8] = "...";
-    if (note.period != 0) {
-        snprintf(pitch, sizeof pitch, "%3d", note.period % 1000);   // not a standard note: show the number
+    if (cell.period != 0) {
+        snprintf(pitch, sizeof pitch, "%3d", cell.period % 1000);   // not a standard note: show the number
         for (int i = 0; i < 36; i++) {
-            if (periods[i] == note.period) {
+            if (periods[i] == cell.period) {
                 snprintf(pitch, sizeof pitch, "%s%d", names[i % 12], i / 12 + 1);
             }
         }
     }
     char sample[8] = "..";
-    if (note.sample != 0) {
-        snprintf(sample, sizeof sample, "%02d", note.sample % 100);
+    if (cell.sample != 0) {
+        snprintf(sample, sizeof sample, "%02d", cell.sample % 100);
     }
     char effect[8] = "...";
-    if (note.effect != 0 || note.value != 0) {
-        snprintf(effect, sizeof effect, "%X%02X", note.effect, note.value);
+    if (cell.effect != 0 || cell.effect_value != 0) {
+        snprintf(effect, sizeof effect, "%X%02X", cell.effect, cell.effect_value);
     }
     printf(" | %s %s %s", pitch, sample, effect);
 }
@@ -95,7 +95,7 @@ int main(int argc, char **argv) {
         for (int row = 0; row < MOD_ROWS; row++) {
             printf("%02d", row);
             for (int channel = 0; channel < MOD_CHANNELS; channel++) {
-                show_cell(mod_note(&mod, pattern, row, channel));
+                show_cell(mod_cell_at(&mod, pattern, row, channel));
             }
             printf(" |\n");
         }

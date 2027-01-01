@@ -50,44 +50,44 @@ const int cues_count = (int)(sizeof cues / sizeof cues[0]);
 // cues_is_poke: says whether a mark in the tune is a poke or a cue.
 //
 // What it does: compares the mark's value with 128 (CUES_MOST). A cue's number may still be
-//   past the end of the table (cues_find checks).
+//   past the end of the table (cues_cue_of_mark checks).
 // Parameters:
-//   value   a mark's value: the two hex digits after the 8 in the tune. 0 to 255, so every
-//           value is allowed.
+//   mark_value   a mark's value: the two hex digits after the 8 in the tune. 0 to 255, so every
+//                value is allowed.
 // Returns: true if it is a poke: 128 to 255, which is 80 to FF in hex. false if it is a
 //   cue: 0 to 127.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-bool __not_in_flash_func(cues_is_poke)(uint8_t value) {
-    return value >= CUES_MOST;
+bool __not_in_flash_func(cues_is_poke)(uint8_t mark_value) {
+    return mark_value >= CUES_MOST;
 }
 
 // cues_poke_number: gives the number a poke carries.
 //
 // What it does: takes 128 off the mark's value, by dropping its top bit.
 // Parameters:
-//   value   a mark's value that cues_is_poke says is a poke: 128 to 255. Given a cue's
-//           value (0 to 127), it returns it unchanged.
+//   mark_value   a mark's value that cues_is_poke says is a poke: 128 to 255. Given a cue's
+//                value (0 to 127), it returns it unchanged.
 // Returns: the poke's number, 0 to 127.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-uint8_t __not_in_flash_func(cues_poke_number)(uint8_t value) {
+uint8_t __not_in_flash_func(cues_poke_number)(uint8_t mark_value) {
     // CUES_MOST - 1 is 127, seven 1s in binary: "&" with it keeps the lowest seven bits and
     // drops the top one, the bit that said "this is a poke".
-    return (uint8_t)(value & (CUES_MOST - 1));
+    return (uint8_t)(mark_value & (CUES_MOST - 1));
 }
 
-// cues_find: finds the table's line for a mark in the tune.
+// cues_cue_of_mark: finds the table's line for a mark in the tune.
 //
 // What it does: looks the value up in the table of cues, which says which scene to cut to
 //   and with which setup.
 // Parameters:
-//   value   a mark's value: 0 to 255, so every value is allowed
+//   mark_value   a mark's value: 0 to 255, so every value is allowed
 // Returns: a pointer to the cue_t on that line of the table. NULL if the value is a poke, or
 //   is a cue's number past the end of the table (a cue nobody has written yet). The line is
 //   in flash and is not to be changed.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-const cue_t *__not_in_flash_func(cues_find)(uint8_t value) {
-    if (cues_is_poke(value) || value >= cues_count) {
+const cue_t *__not_in_flash_func(cues_cue_of_mark)(uint8_t mark_value) {
+    if (cues_is_poke(mark_value) || mark_value >= cues_count) {
         return NULL;
     }
-    return &cues[value];
+    return &cues[mark_value];
 }

@@ -55,14 +55,14 @@ void __not_in_flash_func(demo_ball)(void) {
     const picture_t *picture = &stage_picture;
 
     // The whole backdrop, once. (true: drawn in the wire's byte order, ready to send.)
-    const rect_t whole_screen = {0, 0, STAGE_ACROSS, STAGE_DOWN};
+    const rect_t whole_screen = {0, 0, STAGE_WIDTH, STAGE_HEIGHT};
     const uint16_t ball_colour = draw_wire_colour(draw_colour(255, 220, 0));
     pictures_backdrop(picture, whole_screen, true);
     screen_send_wire_picture(picture);
 
     // The ball's centre, and how far it moves each frame (a speed goes negative when the
     // ball is heading left or up).
-    int ball_x = STAGE_ACROSS / 2, ball_y = STAGE_DOWN / 3;
+    int ball_x = STAGE_WIDTH / 2, ball_y = STAGE_HEIGHT / 3;
     int speed_x = BALL_SPEED_X, speed_y = BALL_SPEED_Y;
     // Counted since the last status line: frames made, millionths of a second spent drawing
     // and spent sending, and bytes of dots sent.
@@ -77,11 +77,11 @@ void __not_in_flash_func(demo_ball)(void) {
         rect_t old_place = ball_rect(ball_x, ball_y);
         ball_x += speed_x;
         ball_y += speed_y;
-        if (ball_x < BALL_RADIUS || ball_x > STAGE_ACROSS - 1 - BALL_RADIUS) {
+        if (ball_x < BALL_RADIUS || ball_x > STAGE_WIDTH - 1 - BALL_RADIUS) {
             speed_x = -speed_x;
             ball_x += 2 * speed_x;
         }
-        if (ball_y < BALL_RADIUS || ball_y > STAGE_DOWN - 1 - BALL_RADIUS) {
+        if (ball_y < BALL_RADIUS || ball_y > STAGE_HEIGHT - 1 - BALL_RADIUS) {
             speed_y = -speed_y;
             ball_y += 2 * speed_y;
         }
@@ -98,13 +98,13 @@ void __not_in_flash_func(demo_ball)(void) {
         // Wait until the painting is a few lines below the rectangle (or, for one at the very
         // bottom, in the short rest after the last line), then send it. It is narrow, so it
         // is all sent long before the painting comes round to it again.
-        int below = changed.y + changed.down + 4;
+        int below = changed.y + changed.height + 4;
         screen_wait_for_line(below > SCREEN_LAST_LINE ? SCREEN_LAST_LINE : below);
         uint32_t waited = time_us_32();
         screen_send_part(picture, changed);
         draw_us += drawn - start;
         send_us += time_us_32() - waited;
-        sent_bytes += (uint32_t)(changed.across * changed.down * 2);    // two bytes a dot
+        sent_bytes += (uint32_t)(changed.width * changed.height * 2);    // two bytes a dot
         frames++;
 
         if (!stage_status_due()) {

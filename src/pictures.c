@@ -28,9 +28,9 @@ void __not_in_flash_func(pictures_colour_bars)(const picture_t *picture) {
         {255, 255, 255}, {255, 255, 0}, {0, 255, 255}, {0, 255, 0},
         {255, 0, 255},   {255, 0, 0},   {0, 0, 255},   {0, 0, 0},
     };
-    int across = picture->width, down = picture->height;
+    int width = picture->width, height = picture->height;
     for (int i = 0; i < 8; i++) {
-        draw_rect(picture, i * across / 8, 0, across / 8, down, draw_colour(bars[i][0], bars[i][1], bars[i][2]));
+        draw_rect(picture, i * width / 8, 0, width / 8, height, draw_colour(bars[i][0], bars[i][1], bars[i][2]));
     }
 }
 
@@ -47,16 +47,16 @@ void __not_in_flash_func(pictures_colour_bars)(const picture_t *picture) {
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 void __not_in_flash_func(pictures_rectangles)(const picture_t *picture) {
-    int across = picture->width, down = picture->height;
+    int width = picture->width, height = picture->height;
     draw_fill(picture, draw_colour(0, 0, 64));
     draw_rect(picture, 0, 0, 40, 40, draw_colour(255, 0, 0));                      // top-left corner
-    draw_rect(picture, across - 40, 0, 40, 40, draw_colour(0, 255, 0));            // top-right corner
-    draw_rect(picture, 0, down - 40, 40, 40, draw_colour(0, 0, 255));              // bottom-left corner
-    draw_rect(picture, across - 40, down - 40, 40, 40, draw_colour(255, 255, 0));  // bottom-right corner
+    draw_rect(picture, width - 40, 0, 40, 40, draw_colour(0, 255, 0));            // top-right corner
+    draw_rect(picture, 0, height - 40, 40, 40, draw_colour(0, 0, 255));              // bottom-left corner
+    draw_rect(picture, width - 40, height - 40, 40, 40, draw_colour(255, 255, 0));  // bottom-right corner
     draw_rect(picture, 200, -20, 80, 40, draw_colour(255, 0, 255));                // half off the top
-    draw_rect(picture, 200, down - 20, 80, 40, draw_colour(0, 255, 255));          // half off the bottom
+    draw_rect(picture, 200, height - 20, 80, 40, draw_colour(0, 255, 255));          // half off the bottom
     draw_rect(picture, -20, 140, 40, 40, draw_colour(255, 128, 0));                // half off the left
-    draw_rect(picture, across - 20, 140, 40, 40, draw_colour(128, 0, 255));        // half off the right
+    draw_rect(picture, width - 20, 140, 40, 40, draw_colour(128, 0, 255));        // half off the right
     draw_rect(picture, 160, 100, 160, 120, draw_colour(255, 255, 255));            // a white block
     draw_rect(picture, 180, 120, 120, 80, draw_colour(0, 0, 0));                   // a black one inside it
 }
@@ -70,17 +70,16 @@ void __not_in_flash_func(pictures_rectangles)(const picture_t *picture) {
 //   picture   the picture to draw into. Must not be NULL (not checked). 320 rows tall for all
 //             four ramps. Rows from 320 down are left as they were; a shorter picture loses
 //             the lower ramps (one 216 rows tall gets red, green and most of the blue, and no
-//             grey). Any width from 2 dots: the ramp is stretched to fit. A width of 1 is not
-//             allowed (it would divide by zero, and is not checked). A width of 0 or less
-//             draws nothing.
+//             grey). Any width: the ramp is stretched to fit. A width of 1 is one
+//             black column. A width of 0 or less draws nothing.
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 void __not_in_flash_func(pictures_ramps)(const picture_t *picture) {
-    int across = picture->width;
+    int width = picture->width;
     // One column at a time: its strength is 0 at the left-hand column and 255 at the
     // right-hand one, in even steps between.
-    for (int x = 0; x < across; x++) {
-        uint8_t level = (uint8_t)(x * 255 / (across - 1));
+    for (int x = 0; x < width; x++) {
+        uint8_t level = (uint8_t)(width > 1 ? x * 255 / (width - 1) : 0);
         draw_rect(picture, x, 0, 1, 80, draw_colour(level, 0, 0));
         draw_rect(picture, x, 80, 1, 80, draw_colour(0, level, 0));
         draw_rect(picture, x, 160, 1, 80, draw_colour(0, 0, level));
@@ -102,17 +101,17 @@ void __not_in_flash_func(pictures_ramps)(const picture_t *picture) {
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 void __not_in_flash_func(pictures_which_way)(const picture_t *picture) {
-    int across = picture->width, down = picture->height;
+    int width = picture->width, height = picture->height;
     uint16_t white = draw_colour(255, 255, 255);
     uint16_t yellow = draw_colour(255, 255, 0);
 
     draw_fill(picture, draw_colour(0, 0, 0));
 
     // A white line, one dot thick, round the very edge: all four sides should show.
-    draw_rect(picture, 0, 0, across, 1, white);
-    draw_rect(picture, 0, down - 1, across, 1, white);
-    draw_rect(picture, 0, 0, 1, down, white);
-    draw_rect(picture, across - 1, 0, 1, down, white);
+    draw_rect(picture, 0, 0, width, 1, white);
+    draw_rect(picture, 0, height - 1, width, 1, white);
+    draw_rect(picture, 0, 0, 1, height, white);
+    draw_rect(picture, width - 1, 0, 1, height, white);
 
     // A red square just inside the top-left corner.
     draw_rect(picture, 10, 10, 40, 40, draw_colour(255, 0, 0));
@@ -141,9 +140,8 @@ void __not_in_flash_func(pictures_which_way)(const picture_t *picture) {
 //   the picture, with a pale line one row thick on every fortieth row (rows 0, 40, 80 and so
 //   on). Only the rectangle is drawn, not the whole picture.
 // Parameters:
-//   picture   the picture to draw into. Must not be NULL (not checked). At least 2 rows tall:
-//             the sum divides by its height less one, so a height of exactly 1 divides by
-//             zero (not checked). A height of 0 or less draws nothing. Any width.
+//   picture   the picture to draw into. Must not be NULL (not checked). Any size: a height
+//             of exactly 1 gets the top row's colour, and 0 or less draws nothing.
 //   rect      the part to fill with what the backdrop has there. Any part of it off the
 //             picture is left out; one with no size draws nothing.
 //   wire      true: colours go in with their bytes changed over, ready to send
@@ -155,13 +153,14 @@ void __not_in_flash_func(pictures_which_way)(const picture_t *picture) {
 //   picture: call this again for the rectangle the thing covered.
 void __not_in_flash_func(pictures_backdrop)(const picture_t *picture, rect_t rect, bool wire) {
     rect = draw_rect_inside(picture, rect);
-    for (int y = rect.y; y < rect.y + rect.down; y++) {
-        int depth = y * 255 / (picture->height - 1);      // 0 at the top row, 255 at the bottom
+    for (int y = rect.y; y < rect.y + rect.height; y++) {
+        // 0 at the top row, 255 at the bottom. (A picture one row tall has only a top row.)
+        int depth = picture->height > 1 ? y * 255 / (picture->height - 1) : 0;
         // Every fortieth row is the pale line; the rest get a little red and more blue the
         // further down they are.
         uint16_t colour = (y % 40 == 0) ? draw_colour(120, 140, 200)
                                         : draw_colour((uint8_t)(depth / 4), 0, (uint8_t)(48 + depth / 2));
-        draw_rect(picture, rect.x, y, rect.across, 1, wire ? draw_wire_colour(colour) : colour);
+        draw_rect(picture, rect.x, y, rect.width, 1, wire ? draw_wire_colour(colour) : colour);
     }
 }
 
@@ -173,8 +172,7 @@ void __not_in_flash_func(pictures_backdrop)(const picture_t *picture, rect_t rec
 //   picture   the picture to draw into. Must not be NULL (not checked). Laid out for 320
 //             across and 480 down (the screen upright): the balls' centres are at (80, 100),
 //             (200, 300) and 5 dots in from the right edge on row 400, so the third hangs off
-//             the right edge. At least 2 rows tall: a height of exactly 1 divides by zero in
-//             pictures_backdrop (not checked).
+//             the right edge. A smaller picture gets what fits.
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 void __not_in_flash_func(pictures_balls)(const picture_t *picture) {
@@ -191,8 +189,8 @@ void __not_in_flash_func(pictures_balls)(const picture_t *picture) {
 //   from corner to corner, a yellow ball near the top and a red square near the bottom, so top
 //   and bottom can be told apart when it wraps round.
 // Parameters:
-//   picture   the picture to draw into. Must not be NULL (not checked). Any size from 2 rows
-//             tall; it is drawn to fit. A height of exactly 1 divides by zero (not checked).
+//   picture   the picture to draw into. Must not be NULL (not checked). Any size; it is
+//             drawn to fit.
 //             (Used at 320 by 480, and at 320 by 432 under demo_scroll's label.) The ball's
 //             centre is on row 50 and the square starts 74 rows above the bottom, both
 //             half-way across.
@@ -203,7 +201,7 @@ void __not_in_flash_func(pictures_balls)(const picture_t *picture) {
 // Why: a break in a slanting stripe shows up at once if the picture is ever shown in two
 //   halves that don't line up.
 void __not_in_flash_func(pictures_scroll_card)(const picture_t *picture, bool wire) {
-    int across = picture->width, down = picture->height;
+    int width = picture->width, height = picture->height;
     uint16_t white = draw_colour(255, 255, 255);
     uint16_t orange = draw_colour(255, 128, 0);
     uint16_t yellow = draw_colour(255, 220, 0);
@@ -214,20 +212,20 @@ void __not_in_flash_func(pictures_scroll_card)(const picture_t *picture, bool wi
         yellow = draw_wire_colour(yellow);
         red = draw_wire_colour(red);
     }
-    rect_t all = {0, 0, across, down};
+    rect_t all = {0, 0, width, height};
     pictures_backdrop(picture, all, wire);
 
     // Two stripes 8 dots wide, one from the top-left corner to the bottom-right, the other
     // from the top-right to the bottom-left, drawn a row at a time.
-    for (int y = 0; y < down; y++) {
+    for (int y = 0; y < height; y++) {
         // How far along the white stripe is on this row: 0 on the top row, and on the bottom
         // row as far right as an 8-dot stripe can go. The orange one is its mirror picture.
-        int x = y * (across - 8) / (down - 1);
+        int x = height > 1 ? y * (width - 8) / (height - 1) : 0;
         draw_rect(picture, x, y, 8, 1, white);
-        draw_rect(picture, across - 8 - x, y, 8, 1, orange);
+        draw_rect(picture, width - 8 - x, y, 8, 1, orange);
     }
-    draw_disc(picture, across / 2, 50, 24, yellow);
-    draw_rect(picture, across / 2 - 24, down - 74, 48, 48, red);
+    draw_disc(picture, width / 2, 50, 24, yellow);
+    draw_rect(picture, width / 2 - 24, height - 74, 48, 48, red);
 }
 
 // pictures_letters: draws a test card of every letter shape.
@@ -268,7 +266,7 @@ void __not_in_flash_func(pictures_letters)(const picture_t *picture) {
 //               the screen's chip scrolls. Must not be NULL (not checked). A picture with a
 //               height of 0 or less draws nothing.
 //   x           the first column to draw. Below 0, the part off the left edge is left out.
-//   across      how many dots to draw along each row. Any part past the right edge is left
+//   width       how many dots to draw along each row. Any part past the right edge is left
 //               out; 0 or less draws nothing.
 //   first_row   the first world row to draw, 0 or more. Below 0 draws nothing at all.
 //   how_many    how many world rows to draw, going down from first_row; 0 or less draws
@@ -280,16 +278,16 @@ void __not_in_flash_func(pictures_letters)(const picture_t *picture) {
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 // Why: like the backdrop, it can mend the ground behind a moving thing.
-void __not_in_flash_func(pictures_ground)(const picture_t *ring, int x, int across, int first_row, int how_many, bool wire) {
+void __not_in_flash_func(pictures_ground)(const picture_t *ring, int x, int width, int first_row, int how_many, bool wire) {
     if (first_row < 0 || ring->height <= 0) {
         return;
     }
     if (x < 0) {
-        across += x;
+        width += x;
         x = 0;
     }
-    if (x + across > ring->width) {
-        across = ring->width - x;
+    if (x + width > ring->width) {
+        width = ring->width - x;
     }
     uint16_t blues[2] = {draw_colour(0, 0, 72), draw_colour(0, 28, 120)};
     uint16_t pale = draw_colour(120, 140, 200);
@@ -302,15 +300,15 @@ void __not_in_flash_func(pictures_ground)(const picture_t *ring, int x, int acro
     for (int row = first_row; row < first_row + how_many; row++) {
         int y = row % ring->height;
         if (row % 200 < 4) {    // the first 4 rows of every 200: the pale band
-            draw_rect(ring, x, y, across, 1, pale);
+            draw_rect(ring, x, y, width, 1, pale);
             continue;
         }
         // Along the row, one run of dots for each chessboard square it crosses.
-        for (int left = x; left < x + across;) {
+        for (int left = x; left < x + width;) {
             int square = left / 40;
             int right = (square + 1) * 40;
-            if (right > x + across) {
-                right = x + across;
+            if (right > x + width) {
+                right = x + width;
             }
             // Which blue: squares take turns along a row, and rows of squares take turns
             // down the world. Adding the square's number along to its number down and
@@ -357,17 +355,17 @@ void __not_in_flash_func(pictures_mono_card)(const bits_t *picture) {
     }
 
     // In the middle: a chessboard of 20-dot squares above, thin stripes below.
-    int left = 120, top = 120, across = width - 240, down = height - 240;
-    bits_rect(picture, left, top, across, down, BITS_PAPER);
+    int left = 120, top = 120, middle_width = width - 240, middle_height = height - 240;
+    bits_rect(picture, left, top, middle_width, middle_height, BITS_PAPER);
     // Every other square is inked; every other row of squares starts one square along
     // (y / 20 % 2 is 0 for even rows of squares and 1 for odd ones).
-    for (int y = 0; y < down / 2; y += 20) {
-        for (int x = (y / 20 % 2) * 20; x < across; x += 40) {
+    for (int y = 0; y < middle_height / 2; y += 20) {
+        for (int x = (y / 20 % 2) * 20; x < middle_width; x += 40) {
             bits_rect(picture, left + x, top + y, 20, 20, BITS_INK);
         }
     }
     // Stripes: 2 rows of ink, then 2 of paper.
-    for (int y = down / 2; y < down; y += 4) {
-        bits_rect(picture, left, top + y, across, 2, BITS_INK);
+    for (int y = middle_height / 2; y < middle_height; y += 4) {
+        bits_rect(picture, left, top + y, middle_width, 2, BITS_INK);
     }
 }

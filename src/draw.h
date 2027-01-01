@@ -37,7 +37,7 @@ void draw_fill(const picture_t *picture, uint16_t colour);
 
 // Fills a rectangle. Any part that hangs off the edge of the picture is left out, so any
 // numbers are safe.
-void draw_rect(const picture_t *picture, int x, int y, int across, int down, uint16_t colour);
+void draw_rect(const picture_t *picture, int x, int y, int width, int height, uint16_t colour);
 
 // Fills a disc (a filled circle). Any part off the edge of the picture is left out.
 void draw_disc(const picture_t *picture, int centre_x, int centre_y, int radius, uint16_t colour);
@@ -46,8 +46,8 @@ void draw_disc(const picture_t *picture, int centre_x, int centre_y, int radius,
 typedef struct {
     int x;        // the column of its left-hand dots (0 is the picture's left edge)
     int y;        // the row of its top dots (0 is the picture's top row)
-    int across;   // how many dots wide; 0 or less means "no rectangle at all"
-    int down;     // how many rows tall; 0 or less means "no rectangle at all"
+    int width;   // how many dots wide; 0 or less means "no rectangle at all"
+    int height;     // how many rows tall; 0 or less means "no rectangle at all"
 } rect_t;
 
 // Returns the smallest rectangle that holds both of two rectangles. A sum only: nothing is

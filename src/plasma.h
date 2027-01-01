@@ -31,8 +31,8 @@
 #include <stdint.h>
 
 // The biggest plasma, in dots: the whole screen, upright.
-#define PLASMA_ACROSS 320
-#define PLASMA_DOWN 480
+#define PLASMA_WIDTH 320
+#define PLASMA_HEIGHT 480
 // The most the "across" wave is slid either way, in dots.
 #define PLASMA_SWAY 16
 
@@ -41,16 +41,16 @@
 typedef struct {
     // The wave on x: one height for each column. A row reads 320 of them, starting up to
     // PLASMA_SWAY to the left or right of the list's middle, so the list is 320 + 2 x 16 long.
-    uint8_t across[PLASMA_ACROSS + 2 * PLASMA_SWAY];
+    uint8_t column_heights[PLASMA_WIDTH + 2 * PLASMA_SWAY];
     // The wave on y: one height for each row.
-    uint8_t down[PLASMA_DOWN];
+    uint8_t row_heights[PLASMA_HEIGHT];
     // The wave on x + y, which is 0 (top left) to 798 (bottom right): indexed by x + y.
-    uint8_t rising[PLASMA_ACROSS + PLASMA_DOWN];
+    uint8_t rising_heights[PLASMA_WIDTH + PLASMA_HEIGHT];
     // The wave on x - y, which is -479 to 319. An index can't be below zero, so 479 is
     // added: indexed by x + 479 - y, 0 to 798.
-    uint8_t falling[PLASMA_ACROSS + PLASMA_DOWN];
+    uint8_t falling_heights[PLASMA_WIDTH + PLASMA_HEIGHT];
     // For each row, how far its "across" wave is slid: -PLASMA_SWAY to PLASMA_SWAY dots.
-    int8_t sway[PLASMA_DOWN];
+    int8_t row_sway[PLASMA_HEIGHT];
 } plasma_t;
 
 // Works out every wave for one frame.

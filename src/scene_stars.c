@@ -73,7 +73,7 @@ static uint64_t SCENE_DATA(stars, last_top_us) = 0;
 //   sort_space           workspace for stars_list_changes, as big as runs
 //   runs_per_row         more workspace for it: a number for each row, and one more
 //   row_dots             one row of real colours, used only to send the first picture
-static uint8_t SCENE_ROOM(stars, background)[STAGE_ACROSS * STAGE_DOWN];
+static uint8_t SCENE_ROOM(stars, background)[STAGE_WIDTH * STAGE_HEIGHT];
 static uint16_t SCENE_ROOM(stars, background_colours)[256];
 static uint8_t SCENE_ROOM(stars, see_through);
 static uint16_t SCENE_ROOM(stars, star_colours)[STARS_SHADES + 1];
@@ -82,8 +82,8 @@ static stars_spot_t SCENE_ROOM(stars, old_spots)[STAR_COUNT];
 static stars_spot_t SCENE_ROOM(stars, new_spots)[STAR_COUNT];
 static stars_run_t SCENE_ROOM(stars, runs)[4 * STAR_COUNT];
 static stars_run_t SCENE_ROOM(stars, sort_space)[4 * STAR_COUNT];
-static uint16_t SCENE_ROOM(stars, runs_per_row)[STAGE_DOWN + 1];
-static uint16_t SCENE_ROOM(stars, row_dots)[STAGE_ACROSS];
+static uint16_t SCENE_ROOM(stars, runs_per_row)[STAGE_HEIGHT + 1];
+static uint16_t SCENE_ROOM(stars, row_dots)[STAGE_WIDTH];
 
 // find_spots: works out where every star shows on the screen now.
 //
@@ -100,7 +100,7 @@ static void SCENE_CODE(stars, find_spots)(void) {
         if (is_2d) {
             stars_project_2d(&field[i], &new_spots[i]);
         } else {
-            stars_project_3d(&field[i], STAGE_ACROSS, STAGE_DOWN, &new_spots[i]);
+            stars_project_3d(&field[i], STAGE_WIDTH, STAGE_HEIGHT, &new_spots[i]);
         }
     }
 }
@@ -128,7 +128,7 @@ static uint32_t SCENE_CODE(stars, send_run)(const stars_run_t *run) {
     uint16_t dots[4] = {0, 0, 0, 0};    // a star is two dots wide at most; room for 4 to be safe
     int count = run->count > 4 ? 4 : run->count;
     // The picture's numbers under the run: row y starts y x 320 numbers in, then x along.
-    const uint8_t *under = background + run->y * STAGE_ACROSS + run->x;
+    const uint8_t *under = background + run->y * STAGE_WIDTH + run->x;
     for (int i = 0; i < count; i++) {
         dots[i] = run->shade != 0 && under[i] == see_through ? star_colours[run->shade] : background_colours[under[i]];
     }
@@ -160,7 +160,7 @@ void SCENE_CODE(stars, scene_stars_start)(void) {
 
     if (is_2d) {
         // Black behind: the room is already all zeros, and so is colour 0.
-        stars_scatter_2d(field, STAR_COUNT, STAGE_ACROSS, STAGE_DOWN, &random_state);
+        stars_scatter_2d(field, STAR_COUNT, STAGE_WIDTH, STAGE_HEIGHT, &random_state);
     } else {
         const packed_t *picture = &packed_pictures[BACKGROUND_PICTURE % packed_pictures_count];
         if (packed_unpack(picture->packed, picture->packed_size, background, sizeof background) != sizeof background) {
@@ -175,11 +175,11 @@ void SCENE_CODE(stars, scene_stars_start)(void) {
 
     // The first picture: the background alone. The stars come with the first frame:
     // old_spots is all zeros (size 0), which says no star is on the screen yet.
-    const rect_t all = {0, 0, STAGE_ACROSS, STAGE_DOWN};
+    const rect_t all = {0, 0, STAGE_WIDTH, STAGE_HEIGHT};
     screen_part_begin(all);
-    for (int y = 0; y < STAGE_DOWN; y++) {
-        packed_colour_row(background + y * STAGE_ACROSS, background_colours, STAGE_ACROSS, row_dots);
-        screen_part_dots(row_dots, STAGE_ACROSS);
+    for (int y = 0; y < STAGE_HEIGHT; y++) {
+        packed_colour_row(background + y * STAGE_WIDTH, background_colours, STAGE_WIDTH, row_dots);
+        screen_part_dots(row_dots, STAGE_WIDTH);
     }
     screen_part_end();
 }
@@ -190,20 +190,20 @@ void SCENE_CODE(stars, scene_stars_start)(void) {
 //   new speed is used from the next frame. The speeds themselves are in fly_speeds and
 //   drift_speeds above.
 // Parameters:
-//   value   the poke's number, which the loader hands on from the tune: 0 to 127. To this
-//           scene, which speed:
-//             3D: 0 usual, 1 slow, 2 fast, 3 faster still
-//             2D: 0 usual, 1 and 2 faster, 3 backwards
-//           and round again (4 is 0: the remainder after dividing by 4). Any value a uint8_t
-//           can hold is taken the same way.
+//   poke_number   the poke's number, which the loader hands on from the tune: 0 to 127. To this
+//                 scene, which speed:
+//                   3D: 0 usual, 1 slow, 2 fast, 3 faster still
+//                   2D: 0 usual, 1 and 2 faster, 3 backwards
+//                 and round again (4 is 0: the remainder after dividing by 4). Any value a uint8_t
+//                 can hold is taken the same way.
 // Returns: nothing (void).
 // Runs from: the scenes' stretch of RAM, only while this scene plays (SCENE_CODE: scenes.h
 //   says how).
 // Before calling: only the loader calls this (scenes.c, through its table of scenes), between
 //   frames, while this scene plays.
 // Leaves: speed_number changed.
-void SCENE_CODE(stars, scene_stars_poke)(uint8_t value) {
-    speed_number = value % 4;
+void SCENE_CODE(stars, scene_stars_poke)(uint8_t poke_number) {
+    speed_number = poke_number % 4;
 }
 
 // scene_stars_frame: one frame: every star moves.
@@ -222,14 +222,14 @@ void SCENE_CODE(stars, scene_stars_poke)(uint8_t value) {
 //   last_top_us holding the repaint this frame went in.
 void SCENE_CODE(stars, scene_stars_frame)(void) {
     if (is_2d) {
-        stars_move_2d(field, STAR_COUNT, drift_speeds[speed_number], STAGE_ACROSS);
+        stars_move_2d(field, STAR_COUNT, drift_speeds[speed_number], STAGE_WIDTH);
     } else {
-        stars_move_3d(field, STAR_COUNT, fly_speeds[speed_number], STAGE_ACROSS, STAGE_DOWN, &random_state);
+        stars_move_3d(field, STAR_COUNT, fly_speeds[speed_number], STAGE_WIDTH, STAGE_HEIGHT, &random_state);
     }
     find_spots();
     // run_count: how many runs there are to send this frame, now in runs, in order down the
     // screen. Then this frame's spots are kept as "last frame's" for next time.
-    int run_count = stars_list_changes(old_spots, new_spots, STAR_COUNT, STAGE_ACROSS, STAGE_DOWN, runs, sort_space,
+    int run_count = stars_list_changes(old_spots, new_spots, STAR_COUNT, STAGE_WIDTH, STAGE_HEIGHT, runs, sort_space,
                                        runs_per_row);
     for (int i = 0; i < STAR_COUNT; i++) {
         old_spots[i] = new_spots[i];

@@ -33,8 +33,8 @@ static int SCENE_DATA(silhouette, next_step) = 1;
 
 // The room: one row all of the ink colour and one all of the paper colour, in the wire's
 // byte order. A run of n dots of ink is sent as the first n dots of ink_row.
-static uint16_t SCENE_ROOM(silhouette, ink_row)[SILHOUETTE_ACROSS];
-static uint16_t SCENE_ROOM(silhouette, paper_row)[SILHOUETTE_ACROSS];
+static uint16_t SCENE_ROOM(silhouette, ink_row)[SILHOUETTE_WIDTH];
+static uint16_t SCENE_ROOM(silhouette, paper_row)[SILHOUETTE_WIDTH];
 
 // send_step: sends one step of the film to the screen.
 //
@@ -109,7 +109,7 @@ void SCENE_CODE(silhouette, scene_silhouette_start)(void) {
     // Black ink on orange paper. These two are ordinary colours, as draw_colour makes them;
     // the two rows are filled with the same colours in the wire's byte order.
     const uint16_t ink = draw_colour(0, 0, 0), paper = draw_colour(255, 140, 0);
-    for (int x = 0; x < SILHOUETTE_ACROSS; x++) {
+    for (int x = 0; x < SILHOUETTE_WIDTH; x++) {
         ink_row[x] = draw_wire_colour(ink);
         paper_row[x] = draw_wire_colour(paper);
     }

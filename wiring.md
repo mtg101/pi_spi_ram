@@ -104,9 +104,9 @@ Drawn from a photo of the real setup (31 Dec 2026):
 - **The Pico is at the end of its breadboard,** USB socket off the end, so each pin sits beside its printed
   name. Its pins are in lines c and h.
 - **The screen is on a second breadboard,** its pins pushed in, so every wire has a pin on both ends.
-- **Six of the printed names are guesses,** hidden by wires in the photo: on the top edge the four after 3e
-  (drawn as 3V, Vr, 28, G), and on the bottom edge 3, 4, 5 and the G after them. No wire uses any of those
-  four top columns now. Open question in [PLAN.md](PLAN.md).
+- **The printed names in the pictures are the real board's.** Most were read from a photo; the eight hidden
+  by wires in it (on the top edge 3V, Vr, 28 and G after 3e, on the bottom edge 3, 4, 5 and the G after
+  them) were drawn from the Pico's pin order, and Russell checked them against the board (1 Jan 2027).
 
 ## The debug probe
 

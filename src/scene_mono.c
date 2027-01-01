@@ -42,9 +42,9 @@ static int SCENE_DATA(mono, speed_y) = BLOCK_SPEED_Y;
 // This scene's picture, one bit a dot (1 is ink, 0 is paper), and one row of real colours on
 // its way to the screen, in the wire's byte order. card is the picture's memory with its
 // width and height, which is what the one-bit drawing functions take (bits.h).
-static uint8_t SCENE_ROOM(mono, card_bits)[BITS_BYTES(STAGE_ACROSS, STAGE_DOWN)];
-static uint16_t SCENE_ROOM(mono, row_colours)[STAGE_ACROSS];
-static const bits_t card = {card_bits, STAGE_ACROSS, STAGE_DOWN};
+static uint8_t SCENE_ROOM(mono, card_bits)[BITS_BYTES(STAGE_WIDTH, STAGE_HEIGHT)];
+static uint16_t SCENE_ROOM(mono, row_colours)[STAGE_WIDTH];
+static const bits_t card = {card_bits, STAGE_WIDTH, STAGE_HEIGHT};
 
 // send_part: sends a rectangle of the one-bit picture to the screen.
 //
@@ -66,9 +66,9 @@ static void SCENE_CODE(mono, send_part)(rect_t part) {
     const uint16_t ink = draw_wire_colour(draw_colour(255, 220, 0));
     const uint16_t paper = draw_wire_colour(draw_colour(0, 0, 72));
     screen_part_begin(part);
-    for (int y = part.y; y < part.y + part.down; y++) {
-        bits_row_to_colours(&card, part.x, y, part.across, ink, paper, row_colours);
-        screen_part_dots(row_colours, part.across);
+    for (int y = part.y; y < part.y + part.height; y++) {
+        bits_row_to_colours(&card, part.x, y, part.width, ink, paper, row_colours);
+        screen_part_dots(row_colours, part.width);
     }
     screen_part_end();
 }
@@ -88,7 +88,7 @@ static void SCENE_CODE(mono, send_part)(rect_t part) {
 void SCENE_CODE(mono, scene_mono_start)(void) {
     pictures_mono_card(&card);
     bits_rect(&card, block_x, block_y, BLOCK_SIDE, BLOCK_SIDE, BITS_FLIP);
-    const rect_t all = {0, 0, STAGE_ACROSS, STAGE_DOWN};
+    const rect_t all = {0, 0, STAGE_WIDTH, STAGE_HEIGHT};
     send_part(all);
 }
 
@@ -114,11 +114,11 @@ void SCENE_CODE(mono, scene_mono_frame)(void) {
     bits_rect(&card, block_x, block_y, BLOCK_SIDE, BLOCK_SIDE, BITS_FLIP);
     block_x += speed_x;
     block_y += speed_y;
-    if (block_x < 0 || block_x > STAGE_ACROSS - BLOCK_SIDE) {
+    if (block_x < 0 || block_x > STAGE_WIDTH - BLOCK_SIDE) {
         speed_x = -speed_x;
         block_x += 2 * speed_x;
     }
-    if (block_y < 0 || block_y > STAGE_DOWN - BLOCK_SIDE) {
+    if (block_y < 0 || block_y > STAGE_HEIGHT - BLOCK_SIDE) {
         speed_y = -speed_y;
         block_y += 2 * speed_y;
     }
@@ -130,7 +130,7 @@ void SCENE_CODE(mono, scene_mono_frame)(void) {
     // Send once the painting is 4 lines below the rectangle (a little slack: the Pico's idea
     // of where the painting is can be a line or two out), or on the very last line if the
     // rectangle reaches the bottom.
-    int below = changed.y + changed.down + 4;
+    int below = changed.y + changed.height + 4;
     screen_wait_for_line(below > SCREEN_LAST_LINE ? SCREEN_LAST_LINE : below);
     send_part(changed);
 }

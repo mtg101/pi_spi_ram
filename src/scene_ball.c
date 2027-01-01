@@ -27,16 +27,16 @@
 // Where the ball's middle is (column ball_x of row ball_y), and how many dots it moves each
 // frame: speed_x across (below zero is leftward), speed_y down (below zero is upward). Back
 // at these values at every load.
-static int SCENE_DATA(ball, ball_x) = STAGE_ACROSS / 2;
-static int SCENE_DATA(ball, ball_y) = STAGE_DOWN / 3;
+static int SCENE_DATA(ball, ball_x) = STAGE_WIDTH / 2;
+static int SCENE_DATA(ball, ball_y) = STAGE_HEIGHT / 3;
 static int SCENE_DATA(ball, speed_x) = BALL_SPEED_X;
 static int SCENE_DATA(ball, speed_y) = BALL_SPEED_Y;
 
 // This scene's picture: a whole 16-bit one, its copy of what the screen shows. dots is the
 // memory, in the wire's byte order, a row at a time from the top; picture is the same memory
 // with its width and height, which is what the drawing functions take (draw.h).
-static uint16_t SCENE_ROOM(ball, dots)[STAGE_ACROSS * STAGE_DOWN];
-static const picture_t picture = {dots, STAGE_ACROSS, STAGE_DOWN};
+static uint16_t SCENE_ROOM(ball, dots)[STAGE_WIDTH * STAGE_HEIGHT];
+static const picture_t picture = {dots, STAGE_WIDTH, STAGE_HEIGHT};
 
 // ball_rect: the square a ball at a given place takes up.
 //
@@ -84,18 +84,18 @@ static uint16_t SCENE_CODE(ball, ball_colour)(void) {
 // What it does: notes which colour the ball is to be. Nothing is drawn or sent here: the new
 //   colour shows at the next frame, when the ball is drawn in its new place.
 // Parameters:
-//   value   the poke's number, which the loader hands on from the tune: 0 to 127. To this
-//           scene: 0 yellow, 1 pink, 2 cyan, 3 white, and round again after 3 (4 is yellow, 5
-//           pink: the remainder after dividing by 4). Any value a uint8_t can hold is taken
-//           the same way.
+//   poke_number   the poke's number, which the loader hands on from the tune: 0 to 127. To this
+//                 scene: 0 yellow, 1 pink, 2 cyan, 3 white, and round again after 3 (4 is yellow, 5
+//                 pink: the remainder after dividing by 4). Any value a uint8_t can hold is taken
+//                 the same way.
 // Returns: nothing (void).
 // Runs from: the scenes' stretch of RAM, only while this scene plays (SCENE_CODE: scenes.h
 //   says how).
 // Before calling: only the loader calls this (scenes.c, through its table of scenes), between
 //   frames, while this scene plays.
 // Leaves: colour_number changed.
-void SCENE_CODE(ball, scene_ball_poke)(uint8_t value) {
-    colour_number = value % 4;
+void SCENE_CODE(ball, scene_ball_poke)(uint8_t poke_number) {
+    colour_number = poke_number % 4;
 }
 
 // scene_ball_start: the scene's start: draws and sends its first picture.
@@ -113,7 +113,7 @@ void SCENE_CODE(ball, scene_ball_poke)(uint8_t value) {
 // Leaves: the room's picture holding what the screen shows.
 void SCENE_CODE(ball, scene_ball_start)(void) {
     // The whole backdrop, with the ball on it.
-    const rect_t all = {0, 0, STAGE_ACROSS, STAGE_DOWN};
+    const rect_t all = {0, 0, STAGE_WIDTH, STAGE_HEIGHT};
     pictures_backdrop(&picture, all, true);
     draw_disc(&picture, ball_x, ball_y, BALL_RADIUS, ball_colour());
     scenes_send_first_picture(&picture);
@@ -139,11 +139,11 @@ void SCENE_CODE(ball, scene_ball_frame)(void) {
     rect_t old_place = ball_rect(ball_x, ball_y);
     ball_x += speed_x;
     ball_y += speed_y;
-    if (ball_x < BALL_RADIUS || ball_x > STAGE_ACROSS - 1 - BALL_RADIUS) {
+    if (ball_x < BALL_RADIUS || ball_x > STAGE_WIDTH - 1 - BALL_RADIUS) {
         speed_x = -speed_x;
         ball_x += 2 * speed_x;      // one step undoes the move that went too far, one goes back
     }
-    if (ball_y < BALL_RADIUS || ball_y > STAGE_DOWN - 1 - BALL_RADIUS) {
+    if (ball_y < BALL_RADIUS || ball_y > STAGE_HEIGHT - 1 - BALL_RADIUS) {
         speed_y = -speed_y;
         ball_y += 2 * speed_y;
     }
@@ -159,7 +159,7 @@ void SCENE_CODE(ball, scene_ball_frame)(void) {
     // of where the painting is can be a line or two out), or, if the rectangle reaches the
     // bottom, on the very last line: in the short rest after the picture's last line. The
     // rectangle is narrow, so it is all sent long before the painting comes round to it again.
-    int below = changed.y + changed.down + 4;
+    int below = changed.y + changed.height + 4;
     screen_wait_for_line(below > SCREEN_LAST_LINE ? SCREEN_LAST_LINE : below);
     screen_send_part(&picture, changed);
 }

@@ -63,8 +63,8 @@ static int SCENE_DATA(plasma, scheme) = 1;
 //                        dots of this number, and the logo covers it everywhere else
 static plasma_t SCENE_ROOM(plasma, waves);
 static uint16_t SCENE_ROOM(plasma, plasma_colours)[256];
-static uint16_t SCENE_ROOM(plasma, row_dots)[STAGE_ACROSS];
-static uint8_t SCENE_ROOM(plasma, background)[STAGE_ACROSS * STAGE_DOWN];
+static uint16_t SCENE_ROOM(plasma, row_dots)[STAGE_WIDTH];
+static uint8_t SCENE_ROOM(plasma, background)[STAGE_WIDTH * STAGE_HEIGHT];
 static uint16_t SCENE_ROOM(plasma, background_colours)[256];
 static uint8_t SCENE_ROOM(plasma, see_through);
 
@@ -95,7 +95,7 @@ static uint32_t SCENE_CODE(plasma, send_window_row)(int y) {
     }
     int x = WINDOW_X - half_width, count = 2 * half_width + 1;
     plasma_row(&waves, x, y, count, plasma_colours, row_dots);
-    packed_colour_row_over(background + y * STAGE_ACROSS + x, background_colours, see_through, count, row_dots);
+    packed_colour_row_over(background + y * STAGE_WIDTH + x, background_colours, see_through, count, row_dots);
     screen_send_run(x, y, count, row_dots);
     return (uint32_t)count * 2;
 }
@@ -125,13 +125,13 @@ void SCENE_CODE(plasma, scene_plasma_start)(void) {
     plasma_make_colours(scheme, true, plasma_colours);
     plasma_make_waves(&waves, frame_count);
 
-    const rect_t all = {0, 0, STAGE_ACROSS, STAGE_DOWN};
+    const rect_t all = {0, 0, STAGE_WIDTH, STAGE_HEIGHT};
     if (interlaced) {
         // The first picture: every row of plasma. After it, rows are sent one at a time.
         screen_part_begin(all);
-        for (int y = 0; y < STAGE_DOWN; y++) {
-            plasma_row(&waves, 0, y, STAGE_ACROSS, plasma_colours, row_dots);
-            screen_part_dots(row_dots, STAGE_ACROSS);
+        for (int y = 0; y < STAGE_HEIGHT; y++) {
+            plasma_row(&waves, 0, y, STAGE_WIDTH, plasma_colours, row_dots);
+            screen_part_dots(row_dots, STAGE_WIDTH);
         }
         screen_part_end();
         screen_rows_begin();
@@ -148,18 +148,18 @@ void SCENE_CODE(plasma, scene_plasma_start)(void) {
     }
     see_through = background[0];    // the picture's background: the colour of its top left dot
     screen_part_begin(all);
-    for (int y = 0; y < STAGE_DOWN; y++) {
-        packed_colour_row(background + y * STAGE_ACROSS, background_colours, STAGE_ACROSS, row_dots);
+    for (int y = 0; y < STAGE_HEIGHT; y++) {
+        packed_colour_row(background + y * STAGE_WIDTH, background_colours, STAGE_WIDTH, row_dots);
         // Where the row crosses the window, plasma goes over the logo's dots, and then the
         // logo goes back over the plasma wherever it isn't see-through.
         int half_width = plasma_half_width(WINDOW_RADIUS, y - WINDOW_Y);
         if (half_width >= 0) {
             uint16_t *part = row_dots + WINDOW_X - half_width;
             plasma_row(&waves, WINDOW_X - half_width, y, 2 * half_width + 1, plasma_colours, part);
-            packed_colour_row_over(background + y * STAGE_ACROSS + WINDOW_X - half_width, background_colours,
+            packed_colour_row_over(background + y * STAGE_WIDTH + WINDOW_X - half_width, background_colours,
                                    see_through, 2 * half_width + 1, part);
         }
-        screen_part_dots(row_dots, STAGE_ACROSS);
+        screen_part_dots(row_dots, STAGE_WIDTH);
     }
     screen_part_end();
 }
@@ -169,18 +169,18 @@ void SCENE_CODE(plasma, scene_plasma_start)(void) {
 // What it does: makes the plasma's table of 256 colours again, in the scheme the poke names.
 //   Nothing is sent here: the new colours show from the next frame.
 // Parameters:
-//   value   the poke's number, which the loader hands on from the tune: 0 to 127. To this
-//           scene, which colours: 0 rainbow, 1 neon, 2 fire, and round again (3 is 0: the
-//           remainder after dividing by 3). Any value a uint8_t can hold is taken the same
-//           way.
+//   poke_number   the poke's number, which the loader hands on from the tune: 0 to 127. To this
+//                 scene, which colours: 0 rainbow, 1 neon, 2 fire, and round again (3 is 0: the
+//                 remainder after dividing by 3). Any value a uint8_t can hold is taken the same
+//                 way.
 // Returns: nothing (void).
 // Runs from: the scenes' stretch of RAM, only while this scene plays (SCENE_CODE: scenes.h
 //   says how).
 // Before calling: only the loader calls this (scenes.c, through its table of scenes), between
 //   frames, while this scene plays.
 // Leaves: scheme and plasma_colours changed.
-void SCENE_CODE(plasma, scene_plasma_poke)(uint8_t value) {
-    scheme = value % PLASMA_SCHEMES;
+void SCENE_CODE(plasma, scene_plasma_poke)(uint8_t poke_number) {
+    scheme = poke_number % PLASMA_SCHEMES;
     plasma_make_colours(scheme, true, plasma_colours);
 }
 
@@ -209,12 +209,12 @@ void SCENE_CODE(plasma, scene_plasma_frame)(void) {
         int first_row = (int)(frame_count & 1);     // 1 or 0: odd rows one frame, even the next
         screen_wait_for_line(first_row + 2);
         uint32_t start = time_us_32();
-        for (int y = first_row; y < STAGE_DOWN; y += 2) {
-            plasma_row(&waves, 0, y, STAGE_ACROSS, plasma_colours, row_dots);
+        for (int y = first_row; y < STAGE_HEIGHT; y += 2) {
+            plasma_row(&waves, 0, y, STAGE_WIDTH, plasma_colours, row_dots);
             screen_send_row(y, row_dots);
             pieces++;
         }
-        scenes_count_sent(pieces, pieces * STAGE_ACROSS * 2, time_us_32() - start);
+        scenes_count_sent(pieces, pieces * STAGE_WIDTH * 2, time_us_32() - start);
         return;
     }
 

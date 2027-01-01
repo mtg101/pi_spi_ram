@@ -23,16 +23,16 @@ static void test_a_poke_carries_a_number_from_0_to_127(void) {
 }
 
 static void test_a_cue_is_found_by_its_number_in_the_table(void) {
-    TEST_ASSERT_EQUAL_PTR(&cues[0], cues_find(0));
-    TEST_ASSERT_EQUAL_PTR(&cues[cues_count - 1], cues_find((uint8_t)(cues_count - 1)));
+    TEST_ASSERT_EQUAL_PTR(&cues[0], cues_cue_of_mark(0));
+    TEST_ASSERT_EQUAL_PTR(&cues[cues_count - 1], cues_cue_of_mark((uint8_t)(cues_count - 1)));
 }
 
 static void test_a_poke_or_a_number_past_the_tables_end_finds_no_cue(void) {
-    TEST_ASSERT_NULL(cues_find(0x80));
-    TEST_ASSERT_NULL(cues_find(0xFF));
+    TEST_ASSERT_NULL(cues_cue_of_mark(0x80));
+    TEST_ASSERT_NULL(cues_cue_of_mark(0xFF));
     if (cues_count < CUES_MOST) {
-        TEST_ASSERT_NULL(cues_find((uint8_t)cues_count));
-        TEST_ASSERT_NULL(cues_find(0x7F));
+        TEST_ASSERT_NULL(cues_cue_of_mark((uint8_t)cues_count));
+        TEST_ASSERT_NULL(cues_cue_of_mark(0x7F));
     }
 }
 

@@ -33,7 +33,7 @@
 // the 128 order entries, plus one.
 //
 // How it is used: mod_open once, to check the file and find where everything is; then
-// mod_note for each cell as the player reaches it. What each parameter means and what
+// mod_cell_at for each cell as the player reaches it. What each parameter means and what
 // comes back are in the comment above each function, in mod.c.
 
 #ifndef MOD_H
@@ -81,8 +81,8 @@ typedef struct {
     uint16_t period;   // the pitch, the Amiga's way: how long to wait between one byte of the
                        // sample and the next, so a SMALLER number is a HIGHER note. 0: no note
     uint8_t effect;    // which effect, 0 to 15 (written as one hex digit, 0 to F)
-    uint8_t value;     // the effect's number, 0 to 255. Effect 0 with value 0: no effect
-} mod_note_t;
+    uint8_t effect_value;   // the effect's number, 0 to 255. Effect 0 with value 0: no effect
+} mod_cell_t;
 
 // Opens a MOD held in memory: checks it and fills in *mod. True if it could be opened; false
 // if it isn't a 4-channel MOD or is damaged (the full list of reasons is in mod.c).
@@ -90,6 +90,6 @@ bool mod_open(mod_t *mod, const uint8_t *bytes, size_t size);
 
 // Returns the cell at a pattern's row (0 to 63) and channel (0 to 3), or an empty cell if
 // there is no such cell.
-mod_note_t mod_note(const mod_t *mod, int pattern, int row, int channel);
+mod_cell_t mod_cell_at(const mod_t *mod, int pattern, int row, int channel);
 
 #endif

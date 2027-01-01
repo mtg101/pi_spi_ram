@@ -20,8 +20,8 @@
 #define SILHOUETTE_FRAMES 120
 
 // The film is this big, in dots: the screen upright.
-#define SILHOUETTE_ACROSS 320
-#define SILHOUETTE_DOWN 480
+#define SILHOUETTE_WIDTH 320
+#define SILHOUETTE_HEIGHT 480
 
 // Every run of every step, one after another, each packed into one 32-bit number
 // (silhouette_unpack_run takes one apart).

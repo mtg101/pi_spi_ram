@@ -22,7 +22,7 @@ static const uint32_t tunings[16] = {
     65536, 65065, 64596, 64132, 63670, 63212, 62757, 62306,
 };
 
-// pitch_of_note: gives the period of a note for a sample with a given fine tuning.
+// pitch_period_of_note: gives the period of a note for a sample with a given fine tuning.
 //
 // What it does: takes the note's plain period from the table above and multiplies it by the
 //   tuning's ratio, rounding to the nearest whole number.
@@ -34,7 +34,7 @@ static const uint32_t tunings[16] = {
 // Returns: the period, from 107 (B-3 at tuning 7) to 907 (C-1 at tuning -8). With tuning 0 it
 //   is exactly the note's entry in the table above.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-uint16_t __not_in_flash_func(pitch_of_note)(int note, int tuning) {
+uint16_t __not_in_flash_func(pitch_period_of_note)(int note, int tuning) {
     if (note < 0) {
         note = 0;
     }
@@ -49,10 +49,10 @@ uint16_t __not_in_flash_func(pitch_of_note)(int note, int tuning) {
     return (uint16_t)((periods[note] * tunings[tuning + 8] + 32768) >> 16);
 }
 
-// pitch_note: says which note a period is: the other way round from pitch_of_note.
+// pitch_note_of_period: says which note a period is: the other way round from pitch_period_of_note.
 //
 // What it does: tries each note in turn, counting up from the lowest, and stops at the first
-//   whose period (for this tuning, from pitch_of_note) is no bigger than the one given.
+//   whose period (for this tuning, from pitch_period_of_note) is no bigger than the one given.
 // Parameters:
 //   period   the period to look up. Any value: it need not be exactly a note's (a slide
 //            leaves the pitch between two notes). One between two notes gives the higher
@@ -62,32 +62,32 @@ uint16_t __not_in_flash_func(pitch_of_note)(int note, int tuning) {
 //            taken as 0.
 // Returns: the note, 0 (C-1) to 35 (B-3).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-int __not_in_flash_func(pitch_note)(uint16_t period, int tuning) {
+int __not_in_flash_func(pitch_note_of_period)(uint16_t period, int tuning) {
     for (int note = 0; note < PITCH_NOTES; note++) {
-        if (pitch_of_note(note, tuning) <= period) {
+        if (pitch_period_of_note(note, tuning) <= period) {
             return note;
         }
     }
     return PITCH_NOTES - 1;
 }
 
-// pitch_tuned: gives a cell's period as a sample with a given fine tuning should play it.
+// pitch_tuned_period: gives a cell's period as a sample with a given fine tuning should play it.
 //
-// What it does: finds which plain note the period is (pitch_note, with tuning 0) and gives
-//   that note's period for this tuning (pitch_of_note).
+// What it does: finds which plain note the period is (pitch_note_of_period, with tuning 0) and gives
+//   that note's period for this tuning (pitch_period_of_note).
 // Parameters:
 //   period   the period as a pattern's cell holds it: one of the plain 36 (the table
 //            above), or 0, which means "no note". One that is neither is first moved to the
 //            next note above it in pitch (one higher than any note, to B-3, the highest).
 //   tuning   the sample's fine tuning, -8 to 7, in eighths of a semitone. Anything else is
-//            taken as 0 by pitch_of_note: a plain period then comes back as it was, and one
+//            taken as 0 by pitch_period_of_note: a plain period then comes back as it was, and one
 //            that is not plain comes back moved to a note.
 // Returns: the period to play: 107 to 907, or period itself, unchanged, when tuning is 0 or
 //   period is 0.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-uint16_t __not_in_flash_func(pitch_tuned)(uint16_t period, int tuning) {
+uint16_t __not_in_flash_func(pitch_tuned_period)(uint16_t period, int tuning) {
     if (tuning == 0 || period == 0) {
         return period;
     }
-    return pitch_of_note(pitch_note(period, 0), tuning);
+    return pitch_period_of_note(pitch_note_of_period(period, 0), tuning);
 }

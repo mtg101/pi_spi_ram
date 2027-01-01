@@ -30,7 +30,7 @@ static int __not_in_flash_func(allowed_size)(int size) {
 // Returns: the height in dots, 7 to 63.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 int __not_in_flash_func(scroller_letter_height)(int size) {
-    return TEXT_DOWN * allowed_size(size);
+    return TEXT_HEIGHT * allowed_size(size);
 }
 
 // scroller_message_width: how many columns of dots the whole message is.
@@ -102,7 +102,7 @@ void __not_in_flash_func(scroller_make_masks)(const char *message, uint32_t scro
             // goes into the mask, size places further up for each dot down the letter.
             uint8_t letter_dots = text_letter_column(message[letter], column);
             mask = 0;
-            for (int row = 0; row < TEXT_DOWN; row++) {
+            for (int row = 0; row < TEXT_HEIGHT; row++) {
                 if (letter_dots & (1u << row)) {
                     mask |= block << (row * size);
                 }

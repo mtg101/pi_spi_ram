@@ -30,14 +30,14 @@
 #define PITCH_HIGHEST 113   // ...and at B-3's on the way up
 
 // Returns the period of a note, 0 (C-1) to 35 (B-3), for a sample with this tuning (-8 to 7).
-uint16_t pitch_of_note(int note, int tuning);
+uint16_t pitch_period_of_note(int note, int tuning);
 
 // Returns which note a period is, 0 to 35, for a sample with this tuning: the other way
-// round from pitch_of_note.
-int pitch_note(uint16_t period, int tuning);
+// round from pitch_period_of_note.
+int pitch_note_of_period(uint16_t period, int tuning);
 
 // Returns a cell's period (always one of the plain 36) as a sample with this tuning should
 // play it.
-uint16_t pitch_tuned(uint16_t period, int tuning);
+uint16_t pitch_tuned_period(uint16_t period, int tuning);
 
 #endif

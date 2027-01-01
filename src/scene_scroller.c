@@ -115,12 +115,12 @@ static uint32_t SCENE_DATA(scroller, message_column) = 0;
 //   inks                 a colour for each dot of a letter's height, top first, in the wire's
 //                        byte order: 64 is the most dots a mask can hold
 //   row_dots             one row of real colours on its way to the screen
-static uint8_t SCENE_ROOM(scroller, background)[STAGE_ACROSS * STAGE_DOWN];
+static uint8_t SCENE_ROOM(scroller, background)[STAGE_WIDTH * STAGE_HEIGHT];
 static uint16_t SCENE_ROOM(scroller, background_colours)[256];
-static uint64_t SCENE_ROOM(scroller, masks)[STAGE_ACROSS];
-static int16_t SCENE_ROOM(scroller, tops)[STAGE_ACROSS];
+static uint64_t SCENE_ROOM(scroller, masks)[STAGE_WIDTH];
+static int16_t SCENE_ROOM(scroller, tops)[STAGE_WIDTH];
 static uint16_t SCENE_ROOM(scroller, inks)[64];
-static uint16_t SCENE_ROOM(scroller, row_dots)[STAGE_ACROSS];
+static uint16_t SCENE_ROOM(scroller, row_dots)[STAGE_WIDTH];
 
 // work_out_columns: works out where the message is in every column of the screen.
 //
@@ -135,11 +135,11 @@ static uint16_t SCENE_ROOM(scroller, row_dots)[STAGE_ACROSS];
 // Before calling: the letters and the wave must be set up (scene_scroller_start does it).
 // Leaves: masks and tops filled in, all 320 of each.
 static void SCENE_CODE(scroller, work_out_columns)(void) {
-    scroller_make_masks(MESSAGE, message_column, letter_size, masks, STAGE_ACROSS);
+    scroller_make_masks(MESSAGE, message_column, letter_size, masks, STAGE_WIDTH);
     if (whole_letters) {
-        scroller_wave_tops_by_letter(MESSAGE, message_column, letter_size, rest_row, swing, angle_now, angle_per_column, tops, STAGE_ACROSS);
+        scroller_wave_tops_by_letter(MESSAGE, message_column, letter_size, rest_row, swing, angle_now, angle_per_column, tops, STAGE_WIDTH);
     } else {
-        scroller_wave_tops(rest_row, swing, angle_now, angle_per_column, tops, STAGE_ACROSS);
+        scroller_wave_tops(rest_row, swing, angle_now, angle_per_column, tops, STAGE_WIDTH);
     }
 }
 
@@ -161,16 +161,16 @@ static void SCENE_CODE(scroller, work_out_columns)(void) {
 //   itself).
 // Leaves: row_dots holding the last row sent.
 static void SCENE_CODE(scroller, send_rows)(int first_row, int end_row) {
-    const rect_t part = {0, first_row, STAGE_ACROSS, end_row - first_row};
+    const rect_t part = {0, first_row, STAGE_WIDTH, end_row - first_row};
     screen_part_begin(part);
     for (int y = first_row; y < end_row; y++) {
-        packed_colour_row(background + y * STAGE_ACROSS, background_colours, STAGE_ACROSS, row_dots);
+        packed_colour_row(background + y * STAGE_WIDTH, background_colours, STAGE_WIDTH, row_dots);
         // Rows outside the band are only the picture: the letters can't reach them. The band
         // is from the highest a letter's top can be to the lowest its foot can be.
         if (y >= rest_row - most_swing && y < rest_row + most_swing + letter_height) {
-            scroller_draw_row(masks, tops, letter_height, inks, y, STAGE_ACROSS, row_dots);
+            scroller_draw_row(masks, tops, letter_height, inks, y, STAGE_WIDTH, row_dots);
         }
-        screen_part_dots(row_dots, STAGE_ACROSS);
+        screen_part_dots(row_dots, STAGE_WIDTH);
     }
     screen_part_end();
 }
@@ -256,7 +256,7 @@ void SCENE_CODE(scroller, scene_scroller_start)(void) {
 
     // The first picture: the whole screen.
     work_out_columns();
-    send_rows(0, STAGE_DOWN);
+    send_rows(0, STAGE_HEIGHT);
 }
 
 // scene_scroller_poke: a poke from the tune changes the wave.
@@ -265,25 +265,25 @@ void SCENE_CODE(scroller, scene_scroller_start)(void) {
 //   drawn or sent here: the change shows from the next frame. The band of rows sent each
 //   frame stays the same size.
 // Parameters:
-//   value   the poke's number, which the loader hands on from the tune: 0 to 127. To this
-//           scene, which wave:
-//             0   flat: no swing
-//             1   half the setup's swing
-//             2   all of the setup's swing
-//             3   all of it, and twice as tight (a wave half as long)
-//           and round again (4 is 0: the remainder after dividing by 4). In 0, 1 and 2 the
-//           wave is as long as the setup made it. Any value a uint8_t can hold is taken the
-//           same way.
+//   poke_number   the poke's number, which the loader hands on from the tune: 0 to 127. To this
+//                 scene, which wave:
+//                   0   flat: no swing
+//                   1   half the setup's swing
+//                   2   all of the setup's swing
+//                   3   all of it, and twice as tight (a wave half as long)
+//                 and round again (4 is 0: the remainder after dividing by 4). In 0, 1 and 2 the
+//                 wave is as long as the setup made it. Any value a uint8_t can hold is taken the
+//                 same way.
 // Returns: nothing (void).
 // Runs from: the scenes' stretch of RAM, only while this scene plays (SCENE_CODE: scenes.h
 //   says how).
 // Before calling: only the loader calls this (scenes.c, through its table of scenes), between
 //   frames, while this scene plays.
 // Leaves: swing and angle_per_column changed.
-void SCENE_CODE(scroller, scene_scroller_poke)(uint8_t value) {
+void SCENE_CODE(scroller, scene_scroller_poke)(uint8_t poke_number) {
     // The setup's own angle a column: number [4] of its line of the table, kept in hundreds.
     uint16_t usual = (uint16_t)(setups[scenes_setup_given() >= 0 ? scenes_setup_given() % SETUPS : 0][4] * 100);
-    switch (value % 4) {
+    switch (poke_number % 4) {
     case 0:
         swing = 0;
         angle_per_column = usual;
@@ -329,5 +329,5 @@ void SCENE_CODE(scroller, scene_scroller_frame)(void) {
     screen_wait_for_line(first_row + 2);
     uint32_t start = time_us_32();
     send_rows(first_row, end_row);
-    scenes_count_sent(1, (uint32_t)(end_row - first_row) * STAGE_ACROSS * 2, time_us_32() - start);
+    scenes_count_sent(1, (uint32_t)(end_row - first_row) * STAGE_WIDTH * 2, time_us_32() - start);
 }

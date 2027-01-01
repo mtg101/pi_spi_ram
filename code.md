@@ -316,7 +316,8 @@ screen x = middle + x * 256 / z          (and the same for y)
 
 A star at `x = 100`, `z = 512` shows 50 dots right of the middle. At `z = 256`, 100 dots. Each frame
 `z` shrinks, so the same star slides outward faster and faster: flying through space. The 256 is the
-zoom.
+zoom (`STARS_ZOOM`). In the code a star's z is the field `distance_or_layer`: the 2D field uses the
+same number for which layer the star is in.
 
 **4. Only send what changed.** Keep where each thing was last frame. This frame, rub out the old
 place (put the background back) and draw the new, and send just those dots. The ball and the sprites
@@ -333,8 +334,8 @@ each can be sent just behind the painting.
   sends no dots.
 - Plain words over jargon: dots (pixels), a picture (frame buffer), a run (a span along one row), a
   room (a scene's working memory), the painting (the chip's repaint of the glass, line by line).
-- `across` and `down` are sizes or places counted in dots; `x` and `y` are places. Rows count down from
-  the top.
+- `width` and `height` are sizes counted in dots (a screen, a picture, a rectangle); `x` and `y` are
+  places: column x of row y. Rows count down from the top.
 - Units are in the name where it helps: `_us` millionths of a second, `_ns` thousand-millionths,
   `_hz` ticks a second, `_x100` a number times a hundred (so 5774 means 57.74).
 

@@ -142,25 +142,25 @@ static void test_a_sample_cut_short_by_the_end_of_the_file_is_shortened(void) {
 
 static void test_reads_a_cell_sample_period_effect_and_value(void) {
     // Pattern 1, row 2, channel 3: sample 0x1D (29), period 0x2AB, effect C, value 0x30.
-    uint8_t *cell = tune + PATTERNS_AT + PATTERN_BYTES + (2 * 4 + 3) * 4;
-    cell[0] = 0x12;
-    cell[1] = 0xAB;
-    cell[2] = 0xDC;
-    cell[3] = 0x30;
+    uint8_t *cell_bytes = tune + PATTERNS_AT + PATTERN_BYTES + (2 * 4 + 3) * 4;
+    cell_bytes[0] = 0x12;
+    cell_bytes[1] = 0xAB;
+    cell_bytes[2] = 0xDC;
+    cell_bytes[3] = 0x30;
     TEST_ASSERT_TRUE(mod_open(&mod, tune, sizeof tune));
 
-    mod_note_t note = mod_note(&mod, 1, 2, 3);
-    TEST_ASSERT_EQUAL_UINT8(29, note.sample);
-    TEST_ASSERT_EQUAL_UINT16(0x2AB, note.period);
-    TEST_ASSERT_EQUAL_UINT8(0xC, note.effect);
-    TEST_ASSERT_EQUAL_UINT8(0x30, note.value);
+    mod_cell_t cell = mod_cell_at(&mod, 1, 2, 3);
+    TEST_ASSERT_EQUAL_UINT8(29, cell.sample);
+    TEST_ASSERT_EQUAL_UINT16(0x2AB, cell.period);
+    TEST_ASSERT_EQUAL_UINT8(0xC, cell.effect);
+    TEST_ASSERT_EQUAL_UINT8(0x30, cell.effect_value);
 
     // Its neighbours are untouched, and empty.
-    note = mod_note(&mod, 1, 2, 2);
-    TEST_ASSERT_EQUAL_UINT8(0, note.sample);
-    TEST_ASSERT_EQUAL_UINT16(0, note.period);
-    note = mod_note(&mod, 0, 2, 3);
-    TEST_ASSERT_EQUAL_UINT16(0, note.period);
+    cell = mod_cell_at(&mod, 1, 2, 2);
+    TEST_ASSERT_EQUAL_UINT8(0, cell.sample);
+    TEST_ASSERT_EQUAL_UINT16(0, cell.period);
+    cell = mod_cell_at(&mod, 0, 2, 3);
+    TEST_ASSERT_EQUAL_UINT16(0, cell.period);
 }
 
 static void test_a_cell_that_is_not_there_comes_back_empty(void) {
@@ -169,11 +169,11 @@ static void test_a_cell_that_is_not_there_comes_back_empty(void) {
     TEST_ASSERT_TRUE(mod_open(&mod, tune, sizeof tune));
     const int asked[][3] = {{-1, 0, 0}, {2, 0, 0}, {0, -1, 0}, {0, 64, 0}, {0, 0, -1}, {0, 0, 4}};
     for (size_t i = 0; i < sizeof asked / sizeof asked[0]; i++) {
-        mod_note_t note = mod_note(&mod, asked[i][0], asked[i][1], asked[i][2]);
-        TEST_ASSERT_EQUAL_UINT8(0, note.sample);
-        TEST_ASSERT_EQUAL_UINT16(0, note.period);
-        TEST_ASSERT_EQUAL_UINT8(0, note.effect);
-        TEST_ASSERT_EQUAL_UINT8(0, note.value);
+        mod_cell_t cell = mod_cell_at(&mod, asked[i][0], asked[i][1], asked[i][2]);
+        TEST_ASSERT_EQUAL_UINT8(0, cell.sample);
+        TEST_ASSERT_EQUAL_UINT16(0, cell.period);
+        TEST_ASSERT_EQUAL_UINT8(0, cell.effect);
+        TEST_ASSERT_EQUAL_UINT8(0, cell.effect_value);
     }
 }
 

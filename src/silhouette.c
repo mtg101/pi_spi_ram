@@ -45,7 +45,7 @@ int __not_in_flash_func(silhouette_next)(int step) {
 //
 // What it does: draws every run of that step as ink or paper (with bits_rect, one row tall).
 // Parameters:
-//   picture   a one-bit picture of the film's size, SILHOUETTE_ACROSS by SILHOUETTE_DOWN.
+//   picture   a one-bit picture of the film's size, SILHOUETTE_WIDTH by SILHOUETTE_HEIGHT.
 //             Must not be NULL (not checked). On a smaller one, the parts of runs that are
 //             off it are left out.
 //   step      which step, 0 to SILHOUETTE_FRAMES. Not checked: any other number reads

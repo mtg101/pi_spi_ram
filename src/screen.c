@@ -506,7 +506,7 @@ void __not_in_flash_func(screen_send_wire_picture)(const picture_t *picture) {
 // Parameters:
 //   picture   the picture in RAM: as wide as the screen, its top left dot the screen's top
 //             left dot, and in the wire's byte order. Only read. Not NULL (not checked).
-//   part      the rectangle to send. One with no size (across or down of 0 or less) sends
+//   part      the rectangle to send. One with no size (width or height of 0 or less) sends
 //             nothing. It must be inside the picture: not checked here (draw_rect_inside
 //             makes sure).
 // Returns: nothing (void).
@@ -517,19 +517,19 @@ void __not_in_flash_func(screen_send_wire_picture)(const picture_t *picture) {
 //   bottom. A wider one goes slower than the painting: send it just after the painting
 //   passes its top.
 void __not_in_flash_func(screen_send_part)(const picture_t *picture, rect_t part) {
-    if (part.across <= 0 || part.down <= 0) {
+    if (part.width <= 0 || part.height <= 0) {
         return;
     }
-    int last_x = part.x + part.across - 1, last_y = part.y + part.down - 1;
+    int last_x = part.x + part.width - 1, last_y = part.y + part.height - 1;
     gpio_put(PIN_CS, 0);
     begin_rectangle_dots(part.x, part.y, last_x, last_y);
-    if (part.across == picture->width) {
+    if (part.width == picture->width) {
         // Full width: the rows sit one after another in RAM, so they go as one piece.
         spi_write_blocking(spi0, (const uint8_t *)(picture->dots + part.y * picture->width),
-                           (size_t)part.across * (size_t)part.down * 2);
+                           (size_t)part.width * (size_t)part.height * 2);
     } else {
         for (int y = part.y; y <= last_y; y++) {
-            spi_write_blocking(spi0, (const uint8_t *)(picture->dots + y * picture->width + part.x), (size_t)part.across * 2);
+            spi_write_blocking(spi0, (const uint8_t *)(picture->dots + y * picture->width + part.x), (size_t)part.width * 2);
         }
     }
     gpio_put(PIN_CS, 1);
@@ -548,7 +548,7 @@ void __not_in_flash_func(screen_send_part)(const picture_t *picture, rect_t part
 void __not_in_flash_func(screen_part_begin)(rect_t part) {
     // CS goes low here and stays low until screen_part_end: the dots come in between.
     gpio_put(PIN_CS, 0);
-    begin_rectangle_dots(part.x, part.y, part.x + part.across - 1, part.y + part.down - 1);
+    begin_rectangle_dots(part.x, part.y, part.x + part.width - 1, part.y + part.height - 1);
 }
 
 // screen_part_dots: the second of three: hands over the next dots of the rectangle.

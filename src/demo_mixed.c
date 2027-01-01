@@ -44,8 +44,8 @@
 
 // How many rows the strip held still at the top is, and how many rows the ring below it is:
 // the part that scrolls, 432 rows.
-#define STRIP_DOWN 48
-#define RING_DOWN (STAGE_DOWN - STRIP_DOWN)
+#define STRIP_HEIGHT 48
+#define RING_HEIGHT (STAGE_HEIGHT - STRIP_HEIGHT)
 
 // How many lines the ground moves each frame; and the ball: its radius in dots, and how many
 // dots it moves across and down the screen each frame.
@@ -71,19 +71,19 @@ static picture_t ring;
 // Parameters:
 //   x           the piece's first column: 0 to 319. Below 0, the part off the left of the
 //               screen is left out.
-//   across      how many dots wide. Any part off the side of the screen is left out; 0 or
+//   width       how many dots wide. Any part off the side of the screen is left out; 0 or
 //               less sends nothing.
 //   first_row   the piece's first world row: 0 or more (not checked)
 //   how_many    how many world rows, going down from there; 0 or less sends nothing
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-static void __not_in_flash_func(send_world)(int x, int across, int first_row, int how_many) {
+static void __not_in_flash_func(send_world)(int x, int width, int first_row, int how_many) {
     while (how_many > 0) {
         // Where the first row is in the ring, and how many rows can go in one piece: all
         // that are left, or only as many as there are before the ring's last row.
-        int ring_row = first_row % RING_DOWN;
-        int piece = RING_DOWN - ring_row < how_many ? RING_DOWN - ring_row : how_many;
-        rect_t part = {x, STRIP_DOWN + ring_row, across, piece};
+        int ring_row = first_row % RING_HEIGHT;
+        int piece = RING_HEIGHT - ring_row < how_many ? RING_HEIGHT - ring_row : how_many;
+        rect_t part = {x, STRIP_HEIGHT + ring_row, width, piece};
         screen_send_part(&stage_picture, draw_rect_inside(&stage_picture, part));
         first_row += piece;
         how_many -= piece;
@@ -104,10 +104,10 @@ static void __not_in_flash_func(send_world)(int x, int across, int first_row, in
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 // Before calling: demo_mixed must have filled in the ring.
 static void __not_in_flash_func(draw_ball)(int x, int world_y, uint16_t colour) {
-    int ring_y = world_y % RING_DOWN;
-    draw_disc(&ring, x, ring_y - RING_DOWN, BALL_RADIUS, colour);
+    int ring_y = world_y % RING_HEIGHT;
+    draw_disc(&ring, x, ring_y - RING_HEIGHT, BALL_RADIUS, colour);
     draw_disc(&ring, x, ring_y, BALL_RADIUS, colour);
-    draw_disc(&ring, x, ring_y + RING_DOWN, BALL_RADIUS, colour);
+    draw_disc(&ring, x, ring_y + RING_HEIGHT, BALL_RADIUS, colour);
 }
 
 // show_strip: shows words in the strip at the top of the screen.
@@ -124,10 +124,10 @@ static void __not_in_flash_func(draw_ball)(int x, int world_y, uint16_t colour) 
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 static void __not_in_flash_func(show_strip)(const char *words) {
     const rect_t place = {10, 10, 300, 28};
-    draw_rect(&stage_picture, place.x, place.y, place.across, place.down, draw_wire_colour(draw_colour(0, 0, 0)));
+    draw_rect(&stage_picture, place.x, place.y, place.width, place.height, draw_wire_colour(draw_colour(0, 0, 0)));
     text_draw(&stage_picture, place.x, place.y, words, 4, draw_wire_colour(draw_colour(255, 255, 255)));
     // Sent once the painting is below the strip: it is done long before the painting is back.
-    screen_wait_for_line(STRIP_DOWN + 12);
+    screen_wait_for_line(STRIP_HEIGHT + 12);
     screen_send_part(&stage_picture, place);
 }
 
@@ -144,29 +144,29 @@ static void __not_in_flash_func(show_strip)(const char *words) {
 // Before calling: stage_start.
 // Leaves: the chip's scroll area set (the top 48 lines held still).
 void __not_in_flash_func(demo_mixed)(void) {
-    ring.dots = stage_picture.dots + STRIP_DOWN * STAGE_ACROSS;
-    ring.width = STAGE_ACROSS;
-    ring.height = RING_DOWN;
+    ring.dots = stage_picture.dots + STRIP_HEIGHT * STAGE_WIDTH;
+    ring.width = STAGE_WIDTH;
+    ring.height = RING_HEIGHT;
 
     const uint16_t ball_colour = draw_wire_colour(draw_colour(255, 220, 0));
 
     // The world row at the top of the scrolling part. It starts a few rounds of the ring in,
     // so that sums on it never go below zero.
-    int top_row = 4 * RING_DOWN;
+    int top_row = 4 * RING_HEIGHT;
 
     // The ball: where it is on the screen (y counted from the top of the scrolling part).
-    int ball_x = STAGE_ACROSS / 2, ball_y = RING_DOWN / 3;
+    int ball_x = STAGE_WIDTH / 2, ball_y = RING_HEIGHT / 3;
     int speed_x = BALL_SPEED_X, speed_y = BALL_SPEED_Y;
 
     // To begin: an empty strip, the first 432 rows of ground, and the ball.
-    draw_rect(&stage_picture, 0, 0, STAGE_ACROSS, STRIP_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
-    pictures_ground(&ring, 0, STAGE_ACROSS, top_row, RING_DOWN, true);
+    draw_rect(&stage_picture, 0, 0, STAGE_WIDTH, STRIP_HEIGHT, draw_wire_colour(draw_colour(0, 0, 0)));
+    pictures_ground(&ring, 0, STAGE_WIDTH, top_row, RING_HEIGHT, true);
     draw_ball(ball_x, top_row + ball_y, ball_colour);
     // The chip is told: hold the top 48 lines still (and none at the bottom), and show the
     // scrolling part starting from the line of its memory where world row top_row is kept
     // (its ring row, plus the strip's 48 lines above the ring).
-    screen_scroll_area(STRIP_DOWN, 0);
-    screen_scroll_to(STRIP_DOWN + top_row % RING_DOWN);
+    screen_scroll_area(STRIP_HEIGHT, 0);
+    screen_scroll_to(STRIP_HEIGHT + top_row % RING_HEIGHT);
     screen_send_wire_picture(&stage_picture);
 
     // Counted since the last status line: frames made, millionths of a second spent drawing
@@ -185,18 +185,18 @@ void __not_in_flash_func(demo_mixed)(void) {
         //    bottom (into the ring rows that have just left the top).
         int was_top = top_row;
         top_row += SCROLL_STEP;
-        pictures_ground(&ring, 0, STAGE_ACROSS, top_row + RING_DOWN - SCROLL_STEP, SCROLL_STEP, true);
+        pictures_ground(&ring, 0, STAGE_WIDTH, top_row + RING_HEIGHT - SCROLL_STEP, SCROLL_STEP, true);
 
         // 3. Move the ball on the screen, turning it round at the edges (the speed is turned
         //    round and the ball put two steps back: one to undo the step, one to make this
         //    frame's move), and draw it at its new place in the world.
         ball_x += speed_x;
         ball_y += speed_y;
-        if (ball_x < BALL_RADIUS || ball_x > STAGE_ACROSS - 1 - BALL_RADIUS) {
+        if (ball_x < BALL_RADIUS || ball_x > STAGE_WIDTH - 1 - BALL_RADIUS) {
             speed_x = -speed_x;
             ball_x += 2 * speed_x;
         }
-        if (ball_y < BALL_RADIUS || ball_y > RING_DOWN - 1 - BALL_RADIUS) {
+        if (ball_y < BALL_RADIUS || ball_y > RING_HEIGHT - 1 - BALL_RADIUS) {
             speed_y = -speed_y;
             ball_y += 2 * speed_y;
         }
@@ -214,7 +214,7 @@ void __not_in_flash_func(demo_mixed)(void) {
         // Early in the repaint: the new scroll position.
         screen_wait_for_line(SCROLL_LINE);
         uint32_t sending = time_us_32();
-        screen_scroll_to(STRIP_DOWN + top_row % RING_DOWN);
+        screen_scroll_to(STRIP_HEIGHT + top_row % RING_HEIGHT);
         uint32_t scroll_sent = time_us_32();
 
         // Then wait until the painting is a few lines below everything about to change, as
@@ -222,16 +222,16 @@ void __not_in_flash_func(demo_mixed)(void) {
         // last_row - was_top is how far down the scrolling part the lowest changed row shows
         // just now; the strip's 48 lines are above that; then one more to be past it, and 4
         // to spare.
-        int below = STRIP_DOWN + (last_row - was_top) + 1 + 4;
+        int below = STRIP_HEIGHT + (last_row - was_top) + 1 + 4;
         screen_wait_for_line(below > SCREEN_LAST_LINE ? SCREEN_LAST_LINE : below);
         uint32_t waited = time_us_32();
-        send_world(0, STAGE_ACROSS, top_row + RING_DOWN - SCROLL_STEP, SCROLL_STEP);
+        send_world(0, STAGE_WIDTH, top_row + RING_HEIGHT - SCROLL_STEP, SCROLL_STEP);
         send_world(left, right - left + 1, first_row, last_row - first_row + 1);
         draw_us += drawn - start;
         send_us += (scroll_sent - sending) + (time_us_32() - waited);
         // Bytes: 3 for the scroll command, two a dot for the new rows of ground, two a dot
         // for the rectangle round the ball.
-        sent_bytes += 3 + (uint32_t)(SCROLL_STEP * STAGE_ACROSS * 2) + (uint32_t)((right - left + 1) * (last_row - first_row + 1) * 2);
+        sent_bytes += 3 + (uint32_t)(SCROLL_STEP * STAGE_WIDTH * 2) + (uint32_t)((right - left + 1) * (last_row - first_row + 1) * 2);
         frames++;
 
         if (!stage_status_due()) {

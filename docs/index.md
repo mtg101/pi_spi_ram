@@ -74,7 +74,36 @@ there is now a rule and a program that checks it:
   what each function is for in a line, and the detail is written once, beside the code.
 
 Every sine in the sprites and plasma now has its sum beside it ("multiplied by 330, so the wave is
-65,536 / 330 = 199 dots long"). Writing the comments turned up a few small faults, listed in the plan.
+65,536 / 330 = 199 dots long"). Writing the comments turned up a few small faults.
+
+**Later still: the faults mended, and the names other files use.** The labelled comments make a
+function say what happens with every value it can be given, and writing that down showed where the
+answer was "it goes wrong". Eleven such places were listed. Read against the code:
+
+- **Eight were real, and are mended:** the music player read through an empty pointer when a tune
+  used effect 9 (start a sample part-way in) on a sample with no sound; a vibrato before any note
+  gave a nonsense pitch; three test cards divided by nought on a picture one dot wide or one row
+  tall; two rectangle sums could overflow an int; the frames-a-second sum could divide by nought;
+  `scenes_run` with a scene number that doesn't exist waited its time out anyway; and a sprite sheet
+  narrower than it is tall made the sprites scene divide by nought. None of our tunes or pictures
+  set any of them off. Five new unit tests (178 in all). The program grew by 144 bytes.
+- **Two weren't faults:** the scroller's letter size is already held to 9 inside the functions it
+  is given to, and the screen remembering the speed asked for (not the one it got) is right, since
+  asking again gives the same answer. One was a wrong comment: wobble shape 3 is a square wave, as
+  it was on the Amiga.
+
+Then the names. Sizes are `width` and `height` everywhere now: `across` and `down` were used for
+both sizes and the two plasma waves, and `down` was also "the button is held down". So
+`STAGE_ACROSS` is `STAGE_WIDTH`, a rectangle has a `width` and a `height`, and the button has
+`held_down`. In the tune reader `mod_note` (which gave a whole cell, not a note) is `mod_cell_at`;
+`pitch_note` and `pitch_of_note` are `pitch_note_of_period` and `pitch_period_of_note`; the
+player's `made`, `waiting`, `target`, `offset` and `delay` are `numbers_made`, `late_period`,
+`glide_target`, `sample_offset` and `row_delay`; a star's `z` is `distance_or_layer`; `cues_find` is
+`cues_cue_of_mark`; `bits_get` is `bits_is_ink`. About 600 places in 64 files (an estimate: it was done by a script), and the built
+program is the same to the byte before and after, which is the check that a rename changed
+nothing. (One thing the rename script did change and shouldn't have: the scroller's message,
+"480 DOTS DOWN ONE WIRE", became "DOTS HEIGHT ONE WIRE". The program coming out 8 bytes longer
+gave it away.)
 
 ## 2027-01-01: Starfields, flying at you and sliding past
 

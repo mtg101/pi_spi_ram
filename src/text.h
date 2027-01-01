@@ -12,8 +12,8 @@
 
 // How many dots a letter is across and down at size 1, and how far along the next one starts
 // (a letter's 5 dots and 1 of gap). At size n, all three are n times as big.
-#define TEXT_ACROSS 5
-#define TEXT_DOWN 7
+#define TEXT_WIDTH 5
+#define TEXT_HEIGHT 7
 #define TEXT_STEP 6
 
 // Writes a line of text with its top-left corner at (x, y), each dot of a letter drawn as a

@@ -62,7 +62,7 @@ void __not_in_flash_func(stars_scatter_3d)(star_t *stars, int star_count, uint32
         stars[i].x = either_way(random_state, STARS_WIDE);
         stars[i].y = either_way(random_state, STARS_HIGH);
         // The remainder is 0 to 999, so z is 25 to 1,024: STARS_NEAR + 1 to STARS_FAR.
-        stars[i].z = (int16_t)(STARS_NEAR + 1 + stars_random(random_state) % (STARS_FAR - STARS_NEAR));
+        stars[i].distance_or_layer = (int16_t)(STARS_NEAR + 1 + stars_random(random_state) % (STARS_FAR - STARS_NEAR));
     }
 }
 
@@ -75,39 +75,39 @@ void __not_in_flash_func(stars_scatter_3d)(star_t *stars, int star_count, uint32
 //   star     the star: its x, y and z in space (stars.h). Read only; not NULL (not checked).
 //            z is meant to be 1 to STARS_FAR. Below 1 the star is "not showing". Above
 //            STARS_FAR is not checked: the shade can come out wrong.
-//   across   the screen's width in dots. Any number: a star can't show on a screen of 0 or
+//   width    the screen's width in dots. Any number: a star can't show on a screen of 0 or
 //            less.
-//   down     the screen's height in dots, the same
+//   height   the screen's height in dots, the same
 //   spot     filled in (written; not NULL: not checked): the top left corner of the star's
 //            square, its size (1 or 2 dots each way) and its shade (1 to STARS_SHADES). If
 //            any of the square would be off the screen, or z is below 1, everything in spot
 //            is 0: size 0 means "not showing".
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-void __not_in_flash_func(stars_project_3d)(const star_t *star, int across, int down, stars_spot_t *spot) {
+void __not_in_flash_func(stars_project_3d)(const star_t *star, int width, int height, stars_spot_t *spot) {
     spot->size = 0;
     spot->shade = 0;
     spot->x = spot->y = 0;
-    if (star->z < 1) {
+    if (star->distance_or_layer < 1) {
         return;
     }
     // Near stars are two dots each way: those in the nearest third, z below 1024 / 3 = 341.
-    int size = star->z < STARS_FAR / 3 ? 2 : 1;
+    int size = star->distance_or_layer < STARS_FAR / 3 ? 2 : 1;
     // Divide by the distance: all of perspective. The star's x is how far it is from the
-    // middle at distance STARS_FOCAL (256). Twice as far away (z = 512) it shows half as far
+    // middle at distance STARS_ZOOM (256). Twice as far away (z = 512) it shows half as far
     // from the middle; half as far away (z = 128), twice as far. y is the same sum with the
     // screen's height: so x = 100, y = -50 at z = 512 shows 50 dots right of the middle and 25
     // above it. The multiplying is done first, so nothing is lost to whole-number division.
-    int x = across / 2 + star->x * STARS_FOCAL / star->z;
-    int y = down / 2 + star->y * STARS_FOCAL / star->z;
-    if (x < 0 || y < 0 || x + size > across || y + size > down) {
+    int x = width / 2 + star->x * STARS_ZOOM / star->distance_or_layer;
+    int y = height / 2 + star->y * STARS_ZOOM / star->distance_or_layer;
+    if (x < 0 || y < 0 || x + size > width || y + size > height) {
         return;
     }
     // The shade: 1 at the far end, one more for every 73 of distance covered (1024 / 14),
     // and held at STARS_SHADES (7) from z = 585 inward. That is full brightness after 43% of
     // the way in, not at the very end: most stars are far off at any moment, and would all be
     // dim otherwise.
-    int shade = 1 + (STARS_FAR - star->z) * 2 * STARS_SHADES / STARS_FAR;
+    int shade = 1 + (STARS_FAR - star->distance_or_layer) * 2 * STARS_SHADES / STARS_FAR;
     spot->x = (int16_t)x;
     spot->y = (int16_t)y;
     spot->size = (uint8_t)size;
@@ -125,26 +125,26 @@ void __not_in_flash_func(stars_project_3d)(const star_t *star, int across, int d
 //   star_count     how many stars there are. 0 or less moves none.
 //   speed          how much z shrinks this frame, in the same units as z: 0 or more (the
 //                  scene uses 3 to 32). Below 0 is not checked.
-//   across, down   the screen's width and height in dots, for telling when a star has left
+//   width, height  the screen's width and height in dots, for telling when a star has left
 //   random_state   as for stars_random: moved on by two numbers for each new star
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-void __not_in_flash_func(stars_move_3d)(star_t *stars, int star_count, int speed, int across, int down,
+void __not_in_flash_func(stars_move_3d)(star_t *stars, int star_count, int speed, int width, int height,
                                         uint32_t *random_state) {
     for (int i = 0; i < star_count; i++) {
-        int z = stars[i].z - speed;
+        int z = stars[i].distance_or_layer - speed;
         // The spot is only used to ask "is it still on the screen?": size 0 says no. It
         // starts as 0, so a star that is too close (and is never asked about) counts as gone.
         stars_spot_t spot = {0, 0, 0, 0};
         if (z > STARS_NEAR) {
-            stars[i].z = (int16_t)z;
-            stars_project_3d(&stars[i], across, down, &spot);
+            stars[i].distance_or_layer = (int16_t)z;
+            stars_project_3d(&stars[i], width, height, &spot);
         }
         if (spot.size == 0) {
             // Too close, or off the edge: a new star, far away.
             stars[i].x = either_way(random_state, STARS_WIDE);
             stars[i].y = either_way(random_state, STARS_HIGH);
-            stars[i].z = STARS_FAR;
+            stars[i].distance_or_layer = STARS_FAR;
         }
     }
 }
@@ -155,22 +155,22 @@ void __not_in_flash_func(stars_move_3d)(star_t *stars, int star_count, int speed
 //   dots each way, so every star is kept a dot clear of the right and bottom edges.
 // Parameters:
 //   stars          the stars to set (written; not NULL: not checked): all of them are
-//                  overwritten. x and y become a place on the screen (x 0 to across - 2, y 0
-//                  to down - 2), z the layer: 1, 2, 3, 1, 2, 3 and so on down the list.
+//                  overwritten. x and y become a place on the screen (x 0 to width - 2, y 0
+//                  to height - 2), z the layer: 1, 2, 3, 1, 2, 3 and so on down the list.
 //   star_count     how many stars there are. 0 or less sets none.
-//   across, down   the screen's width and height in dots: each at least 2. 1 is divided by
+//   width, height  the screen's width and height in dots: each at least 2. 1 is divided by
 //                  zero, and less means nothing: not checked.
 //   random_state   as for stars_random: it is moved on by two numbers a star
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-void __not_in_flash_func(stars_scatter_2d)(star_t *stars, int star_count, int across, int down,
+void __not_in_flash_func(stars_scatter_2d)(star_t *stars, int star_count, int width, int height,
                                            uint32_t *random_state) {
     for (int i = 0; i < star_count; i++) {
-        stars[i].z = (int16_t)(1 + i % 3);      // the layers take turns: a third of the stars each
+        stars[i].distance_or_layer = (int16_t)(1 + i % 3);      // the layers take turns: a third of the stars each
         // A near star is two dots each way: kept a dot clear of the right and bottom edges.
-        // So x is 0 to across - 2 and y is 0 to down - 2.
-        stars[i].x = (int16_t)(stars_random(random_state) % (uint32_t)(across - 1));
-        stars[i].y = (int16_t)(stars_random(random_state) % (uint32_t)(down - 1));
+        // So x is 0 to width - 2 and y is 0 to height - 2.
+        stars[i].x = (int16_t)(stars_random(random_state) % (uint32_t)(width - 1));
+        stars[i].y = (int16_t)(stars_random(random_state) % (uint32_t)(height - 1));
     }
 }
 
@@ -185,14 +185,14 @@ void __not_in_flash_func(stars_scatter_2d)(star_t *stars, int star_count, int ac
 //   star_count   how many stars there are. 0 or less moves none.
 //   speed        dots a frame that layer 1 (the far one) moves to the LEFT. Layer 2 moves
 //                twice that and layer 3 four times. Below zero slides them to the right.
-//   across       the screen's width in dots, as given to stars_scatter_2d: at least 2. 1 is
+//   width        the screen's width in dots, as given to stars_scatter_2d: at least 2. 1 is
 //                divided by zero, and less means nothing: not checked.
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-void __not_in_flash_func(stars_move_2d)(star_t *stars, int star_count, int speed, int across) {
-    int track = across - 1;     // how many columns a star's left edge can be in: 0 to across - 2
+void __not_in_flash_func(stars_move_2d)(star_t *stars, int star_count, int speed, int width) {
+    int track = width - 1;     // how many columns a star's left edge can be in: 0 to width - 2
     for (int i = 0; i < star_count; i++) {
-        int step = speed * (stars[i].z >= 3 ? 4 : stars[i].z == 2 ? 2 : 1);
+        int step = speed * (stars[i].distance_or_layer >= 3 ? 4 : stars[i].distance_or_layer == 2 ? 2 : 1);
         // Going round: the remainder after dividing by the track's length. C's % gives an
         // answer below zero for a number below zero, so one track's length is added back.
         int x = (stars[i].x - step) % track;
@@ -215,8 +215,8 @@ void __not_in_flash_func(stars_move_2d)(star_t *stars, int star_count, int speed
 void __not_in_flash_func(stars_project_2d)(const star_t *star, stars_spot_t *spot) {
     spot->x = star->x;
     spot->y = star->y;
-    spot->size = star->z >= 3 ? 2 : 1;
-    spot->shade = star->z >= 3 ? STARS_SHADES : star->z == 2 ? 4 : 2;
+    spot->size = star->distance_or_layer >= 3 ? 2 : 1;
+    spot->shade = star->distance_or_layer >= 3 ? STARS_SHADES : star->distance_or_layer == 2 ? 4 : 2;
 }
 
 // add_spot: adds the runs for one spot to the end of a list.
@@ -227,7 +227,7 @@ void __not_in_flash_func(stars_project_2d)(const star_t *star, stars_spot_t *spo
 //   spot           the square (read only; not NULL: not checked); one of size 0 adds nothing
 //   shade          what to put in each run's shade: 0 for rubbing out, 1 to STARS_SHADES for
 //                  drawing. It is copied as it is (not checked).
-//   across, down   the screen's width and height in dots
+//   width, height  the screen's width and height in dots
 //   runs           the list being built (written; not NULL: not checked). It must have room
 //                  for up to spot->size more runs after run_count (not checked).
 //   run_count      how many runs are in the list already: the new ones go in from here
@@ -235,17 +235,17 @@ void __not_in_flash_func(stars_project_2d)(const star_t *star, stars_spot_t *spo
 //                  the count of the row each new run is on
 // Returns: the new length of the list: run_count plus the runs added.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-static int __not_in_flash_func(add_spot)(const stars_spot_t *spot, uint8_t shade, int across, int down,
+static int __not_in_flash_func(add_spot)(const stars_spot_t *spot, uint8_t shade, int width, int height,
                                          stars_run_t *runs, int run_count, uint16_t *runs_per_row) {
     // The columns of the square that are on the screen: left is the first, right is one past
     // the last.
     int left = spot->x < 0 ? 0 : spot->x;
-    int right = spot->x + spot->size > across ? across : spot->x + spot->size;
+    int right = spot->x + spot->size > width ? width : spot->x + spot->size;
     if (right <= left) {
         return run_count;
     }
     for (int y = spot->y; y < spot->y + spot->size; y++) {
-        if (y < 0 || y >= down) {
+        if (y < 0 || y >= height) {
             continue;
         }
         runs[run_count].x = (int16_t)left;
@@ -268,7 +268,7 @@ static int __not_in_flash_func(add_spot)(const stars_spot_t *spot, uint8_t shade
 //   new_spots      where each shows now; star number i is the same star in both lists. Read
 //                  only.
 //   star_count     how many spots are in each list. 0 or less gives an empty list.
-//   across, down   the screen's width and height in dots
+//   width, height  the screen's width and height in dots
 //   runs          where the finished list goes (written): room for 4 x star_count runs (a
 //                  star's square is at most 2 rows, once rubbed out and once drawn)
 //   spare          workspace for the sorting, as big as runs. What is left in it means
@@ -283,9 +283,9 @@ static int __not_in_flash_func(add_spot)(const stars_spot_t *spot, uint8_t shade
 // Before calling: none of the five pointers may be NULL, and the spots' sizes must be 0 to 2,
 //   as stars_project_3d and stars_project_2d make them (not checked).
 int __not_in_flash_func(stars_list_changes)(const stars_spot_t *old_spots, const stars_spot_t *new_spots,
-                                            int star_count, int across, int down, stars_run_t *runs,
+                                            int star_count, int width, int height, stars_run_t *runs,
                                             stars_run_t *spare, uint16_t *runs_per_row) {
-    for (int y = 0; y <= down; y++) {
+    for (int y = 0; y <= height; y++) {
         runs_per_row[y] = 0;
     }
     // Every rubbing-out first (pass 0), then every drawing (pass 1), into the spare list,
@@ -300,9 +300,9 @@ int __not_in_flash_func(stars_list_changes)(const stars_spot_t *old_spots, const
                 continue;   // it looks exactly as it did: nothing to send
             }
             if (pass == 0) {
-                run_count = add_spot(&old_spots[i], 0, across, down, spare, run_count, runs_per_row);
+                run_count = add_spot(&old_spots[i], 0, width, height, spare, run_count, runs_per_row);
             } else {
-                run_count = add_spot(&new_spots[i], new_spots[i].shade, across, down, spare, run_count,
+                run_count = add_spot(&new_spots[i], new_spots[i].shade, width, height, spare, run_count,
                                      runs_per_row);
             }
         }
@@ -312,7 +312,7 @@ int __not_in_flash_func(stars_list_changes)(const stars_spot_t *old_spots, const
     // where each row's runs must start in the finished list: runs_per_row[y] is changed from
     // "how many on row y" to "where row y's runs start".
     uint16_t start = 0;
-    for (int y = 0; y <= down; y++) {
+    for (int y = 0; y <= height; y++) {
         uint16_t runs_here = runs_per_row[y];
         runs_per_row[y] = start;
         start = (uint16_t)(start + runs_here);

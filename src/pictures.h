@@ -67,7 +67,7 @@ void pictures_scroll_card(const picture_t *picture, bool wire);
 // depends only on where it is in the "world", a picture as wide as the screen and as long as
 // you like. Draws some rows of the world into a picture used as a ring, which is how the
 // screen's chip scrolls.
-void pictures_ground(const picture_t *ring, int x, int across, int first_row, int how_many, bool wire);
+void pictures_ground(const picture_t *ring, int x, int width, int first_row, int how_many, bool wire);
 
 // The first rows of the ground with a ball on it, for the picture tests.
 void pictures_ground_card(const picture_t *picture);

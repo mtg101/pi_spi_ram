@@ -40,8 +40,8 @@ static void test_a_3d_field_is_scattered_through_the_whole_box(void) {
     for (int i = 0; i < COUNT; i++) {
         TEST_ASSERT_TRUE(stars[i].x >= -STARS_WIDE && stars[i].x <= STARS_WIDE);
         TEST_ASSERT_TRUE(stars[i].y >= -STARS_HIGH && stars[i].y <= STARS_HIGH);
-        TEST_ASSERT_TRUE(stars[i].z > STARS_NEAR && stars[i].z <= STARS_FAR);
-        near += stars[i].z < STARS_FAR / 2;
+        TEST_ASSERT_TRUE(stars[i].distance_or_layer > STARS_NEAR && stars[i].distance_or_layer <= STARS_FAR);
+        near += stars[i].distance_or_layer < STARS_FAR / 2;
         left += stars[i].x < 0;
     }
     TEST_ASSERT_INT_WITHIN(40, COUNT / 2, near);
@@ -102,10 +102,10 @@ static void test_flying_brings_stars_nearer_and_starts_the_lost_ones_again_far_a
     stars[1] = (star_t){10, 10, 30};        // passes the nearest allowed: starts again
     stars[2] = (star_t){600, 0, 400};       // slides off the right edge: starts again
     stars_move_3d(stars, 3, 8, 320, 480, &state);
-    TEST_ASSERT_EQUAL_INT16(492, stars[0].z);
+    TEST_ASSERT_EQUAL_INT16(492, stars[0].distance_or_layer);
     TEST_ASSERT_EQUAL_INT16(10, stars[0].x);
-    TEST_ASSERT_EQUAL_INT16(STARS_FAR, stars[1].z);
-    TEST_ASSERT_EQUAL_INT16(STARS_FAR, stars[2].z);
+    TEST_ASSERT_EQUAL_INT16(STARS_FAR, stars[1].distance_or_layer);
+    TEST_ASSERT_EQUAL_INT16(STARS_FAR, stars[2].distance_or_layer);
     TEST_ASSERT_TRUE(stars[2].x >= -STARS_WIDE && stars[2].x <= STARS_WIDE);
 }
 
@@ -132,11 +132,11 @@ static void test_a_2d_field_has_three_layers_and_the_near_ones_are_big_and_brigh
     stars_scatter_2d(stars, COUNT, 320, 480, &state);
     int layers[4] = {0, 0, 0, 0};
     for (int i = 0; i < COUNT; i++) {
-        TEST_ASSERT_TRUE(stars[i].z >= 1 && stars[i].z <= 3);
-        layers[stars[i].z]++;
+        TEST_ASSERT_TRUE(stars[i].distance_or_layer >= 1 && stars[i].distance_or_layer <= 3);
+        layers[stars[i].distance_or_layer]++;
         stars_spot_t spot;
         stars_project_2d(&stars[i], &spot);
-        TEST_ASSERT_EQUAL_UINT8(stars[i].z == 3 ? 2 : 1, spot.size);
+        TEST_ASSERT_EQUAL_UINT8(stars[i].distance_or_layer == 3 ? 2 : 1, spot.size);
         TEST_ASSERT_TRUE(spot.x >= 0 && spot.x + spot.size <= 320);
         TEST_ASSERT_TRUE(spot.y >= 0 && spot.y + spot.size <= 480);
     }

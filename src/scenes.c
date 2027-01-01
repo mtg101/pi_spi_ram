@@ -49,7 +49,7 @@ static const struct {
     const char *name;               // for the status line
     void (*start)(void);            // the scene's start: draws and sends its first picture
     void (*frame)(void);            // the scene's frame: makes and sends one frame
-    void (*poke)(uint8_t value);    // NULL if the scene takes no pokes
+    void (*poke)(uint8_t poke_number);    // NULL if the scene takes no pokes
     const uint8_t *in_flash;        // the scene in flash: its first byte,
     const uint8_t *in_flash_end;    // and one past its last
     const uint8_t *room_size;   // how big its room is (see __room_size_ above)
@@ -279,14 +279,14 @@ void __not_in_flash_func(scenes_cut)(unsigned scene, int setup) {
 // What it does: calls the playing scene's poke with the number, and counts the poke for the
 //   status line. Nothing happens if no scene is playing yet, or if the scene takes no pokes.
 // Parameters:
-//   value   the poke's number, 0 to 127 (cues_poke_number). What it means is up to the
-//           scene. Any other is handed on as it is (not checked).
+//   poke_number   the poke's number, 0 to 127 (cues_poke_number). What it means is up to the
+//                 scene. Any other is handed on as it is (not checked).
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 // Before calling: call it between frames, as scenes_cut is.
-void __not_in_flash_func(scenes_poke)(uint8_t value) {
+void __not_in_flash_func(scenes_poke)(uint8_t poke_number) {
     if (playing_scene >= 0 && scenes[playing_scene].poke != NULL) {
-        scenes[playing_scene].poke(value);
+        scenes[playing_scene].poke(poke_number);
         pokes_since_status++;
     }
 }
@@ -338,8 +338,8 @@ void __not_in_flash_func(scenes_frame)(void) {
 // What it does: cuts to the scene with no setup (the scene sees -1), then makes frames until
 //   the time is up, and returns.
 // Parameters:
-//   scene     the scene's number, 0 to SCENE_COUNT - 1 (cues.h). With any other number
-//             there is no cut: whatever scene was playing carries on for the time.
+//   scene     the scene's number, 0 to SCENE_COUNT - 1 (cues.h). Any other number does
+//             nothing at all, and returns at once.
 //   seconds   how long to play it, in whole seconds, counted from the end of the cut. The
 //             frame that is being made when the time runs out is finished first. 0 makes no
 //             frames. More than about 4,294,000 is not checked (the sum in thousandths of a
@@ -348,6 +348,9 @@ void __not_in_flash_func(scenes_frame)(void) {
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 // Before calling: as for scenes_cut: from the main loop, never from inside a scene.
 void __not_in_flash_func(scenes_run)(unsigned scene, uint32_t seconds) {
+    if (scene >= SCENE_COUNT) {
+        return;
+    }
     scenes_cut(scene, -1);
     absolute_time_t time_up = make_timeout_time_ms(seconds * 1000);
     while (absolute_time_diff_us(get_absolute_time(), time_up) > 0) {

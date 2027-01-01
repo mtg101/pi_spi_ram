@@ -6,20 +6,32 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 ## Questions for Russell
 
-- **Where do the megademo's silhouette films come from?** The scene and its packing take any two-colour
-  film; the one showing is a stand-in made by sums (`tools/make_silhouette.py`: a jointed figure rave dancing, as
-  Russell asked, "the sort of thing we'll want to show for the real demo"). Drawn
-  frames, traced video, 3D shapes turned by a PC tool: not chosen.
-- **Try for a round 30?** The glass repaints about 57.74 times a second (it varies: see Later), so in step is 28.9. The chip has a setting
-  for its repaint rate (command B1h): nudged up to 60, in step would be 30.0, with even less time to spare
-  (two repaints 33.3 ms, a picture 32.8 ms). Untested.
-- **What's printed on the Pico's breadboard where the photo didn't show?** [wiring.md](wiring.md)'s pictures
-  now use the names printed on the real board, but six were hidden by wires and are guesses: on the top edge
-  the four after 3e (drawn as 3V, Vr, 28, G), on the bottom edge 3, 4, 5 and the G after them.
+None waiting. (One that can wait is under Later: where the silhouette films come from.)
 
 ## Do next, in order
 
-### Now: the megademo
+### First: Russell understands the code
+
+Before any new effect (Russell, 1 Jan 2027). The code is commented and named for a new reader now, and
+[code.md](code.md) is its map; this step is Russell reading it until it makes sense, with Claude explaining.
+Six sittings, in code.md's reading order ("Where to start reading"), each a few files:
+
+1. Start-up: `src/main.c`, `src/stage.c`, and what "runs from RAM" means (`src/ram.h`).
+2. Talking to the screen: `src/screen.h`, then `src/screen.c` as far as `screen_send_run`. SPI, and the
+   chip's commands.
+3. The loader: `src/scenes.h`, `scenes_cut` in `src/scenes.c`, and the linker file
+   (`link/section_extra_post_data.incl`): how a scene gets from flash into RAM.
+4. The simplest scene, with all the parts: `src/scene_ball.c`.
+5. Sums in one file, sending in the other: `src/stars.h`, `src/stars.c`, `src/scene_stars.c`. Then the other
+   scenes' sums as wanted (plasma, the scroller, the sprites).
+6. The tune in charge: `src/cues.h`, `src/demo_cues.c`, and the player (`src/mod.h`, `src/player.h`).
+
+How a sitting goes (Claude's suggestion, not yet agreed): Russell reads the files and says what he takes
+each part to do; Claude puts right what's wrong and answers questions. Whatever he misreads is the code's
+fault: a misread name goes on the checker's list and is renamed, an unclear comment is rewritten, a gap
+in code.md is filled. A sitting is done when Russell says so, and comes out of this list.
+
+### Then: the megademo
 
 The screen is sent whole pictures from the Pico's RAM down a wire clocked at 75 MHz (75 million bits a second, the
 Pico's fastest: the wire's speed, not the picture's), and answers questions over a
@@ -144,31 +156,20 @@ or is a bigger job than a rename:
 - **A mark's printed row can be wrong** after a long cut: `demo_cues` prints where the player is now, not
   where the mark was.
 - **`demo_tricks` gives the ramps card 216 rows; it wants 320,** so the grey band never shows.
-- **Names other files use, still unclear** (the comment pass of 1 Jan left public names alone): `mod_note`
-  holds a whole cell of a pattern, not a note; `pitch_note` and `pitch_of_note` are easy to mix up;
-  `player_t`'s `made`, `waiting`, `target`, `offset`, `delay`; `plasma_t`'s `across` and `down` are lists of
-  wave heights, not sizes; `star_t.z` is a distance in 3D and a layer in 2D; `STARS_FOCAL`; `cues_find`;
-  `bits_get`; a poke's `value`; and `width`/`height` in `picture_t`, `bits_t` and `packed_t` where the rest
-  of the code says across and down. The checker doesn't look inside structs yet.
-- **Small faults the comment pass found, now written beside the code but not mended:** a picture 1 dot wide
-  or 1 row tall makes three of the test cards divide by zero; `vibrato` on a channel that has never played a
-  note can wrap round (harmless: nothing is sounding); the player treats wobble shape 3 as a square though
-  the header lists only 2; `scenes_run` with a bad scene number still waits its time out.
-- **A fault in the player, found by the same pass, not mended:** a cell with a note, effect 9 (start the
-  sample part-way in) and a sample that has no sound reads through an empty pointer (`play_row` in
-  `src/player.c`: striking an empty sample leaves the voice with none, and effect 9 then asks for its
-  length). Our tunes don't do it. The mending is one check, with a unit test.
-- **More small faults, written beside the code but not mended:** `stage_fps_x100` divides by zero if no time
-  has passed; `screen_start` and `screen_set_speed` remember the speed asked for, not the one the Pico
-  really gives; a sprite sheet narrower than it is tall gives 0 frames and the sprites scene divides by it;
-  the scroller scene doesn't hold its letter size to `SCROLLER_MOST_SIZE` (10 or more would write past a
-  list of 64); a scene's start carries on if its picture fails to unpack; `bits_rect` does its edge sums in
-  an int where `draw_rect` uses 64 bits.
+- **Should the checker look inside structs?** (open: Russell to say.) It checks names at the top of a file and
+  parameters, but not a struct's fields, which is where `down`, `made` and `z` were hiding until the rename
+  of 1 Jan (devlog).
+- **A scene's start carries on if its picture fails to unpack:** it prints a line and shows whatever did
+  unpack. Nothing is written out of place, and the PC tests check every picture, so it is left.
 - **Does a still picture's old tail linger?** `scene_logos.c` says the last rows show the old picture for
   one repaint; whether they do depends on the measured sending time (41.6 ms is 2.4 repaints). Work it out.
 
 ## Later
 
+- **Where do the megademo's silhouette films come from?** The scene and its packing take any two-colour
+  film; the one showing is a stand-in made by sums (`tools/make_silhouette.py`: a jointed figure rave dancing, as
+  Russell asked, "the sort of thing we'll want to show for the real demo"). Drawn
+  frames, traced video, 3D shapes turned by a PC tool: not chosen.
 - **Why does the glass's repaint rate change from start to start?** Measured 57.74 to 57.91 a second on most
   starts, but 56.2 to 56.3 on some and 59.5 once, with the same code. The chip's own clock seems to run at
   a different speed on those starts: on a 56.3 start the quiet it needs after answering a question was longer

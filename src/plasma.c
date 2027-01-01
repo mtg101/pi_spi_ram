@@ -56,18 +56,18 @@ void __not_in_flash_func(plasma_make_waves)(plasma_t *plasma, uint32_t frame_cou
     //
     // The four swings add up to 208 either way, far more than one byte's 256 values can
     // hold: the sum is meant to go round, and that is where the rings and bands come from.
-    for (int i = 0; i < PLASMA_ACROSS + 2 * PLASMA_SWAY; i++) {
-        plasma->across[i] = wave_byte((uint32_t)i * 330u + frame_count * 400u, 56);
+    for (int i = 0; i < PLASMA_WIDTH + 2 * PLASMA_SWAY; i++) {
+        plasma->column_heights[i] = wave_byte((uint32_t)i * 330u + frame_count * 400u, 56);
     }
-    for (int i = 0; i < PLASMA_DOWN; i++) {
-        plasma->down[i] = wave_byte((uint32_t)i * 260u - frame_count * 300u, 56);
+    for (int i = 0; i < PLASMA_HEIGHT; i++) {
+        plasma->row_heights[i] = wave_byte((uint32_t)i * 260u - frame_count * 300u, 56);
         // The sway is not added to anything, so it is kept as a real number with a sign:
         // how many dots to slide this row's "across" wave, -16 to 16.
-        plasma->sway[i] = (int8_t)(sine_at((uint16_t)((uint32_t)i * 300u + frame_count * 700u)) * PLASMA_SWAY / 32767);
+        plasma->row_sway[i] = (int8_t)(sine_at((uint16_t)((uint32_t)i * 300u + frame_count * 700u)) * PLASMA_SWAY / 32767);
     }
-    for (int i = 0; i < PLASMA_ACROSS + PLASMA_DOWN; i++) {
-        plasma->rising[i] = wave_byte((uint32_t)i * 210u + frame_count * 520u, 48);
-        plasma->falling[i] = wave_byte((uint32_t)i * 390u - frame_count * 250u, 48);
+    for (int i = 0; i < PLASMA_WIDTH + PLASMA_HEIGHT; i++) {
+        plasma->rising_heights[i] = wave_byte((uint32_t)i * 210u + frame_count * 520u, 48);
+        plasma->falling_heights[i] = wave_byte((uint32_t)i * 390u - frame_count * 250u, 48);
     }
 }
 
@@ -78,9 +78,9 @@ void __not_in_flash_func(plasma_make_waves)(plasma_t *plasma, uint32_t frame_cou
 // Parameters:
 //   plasma    this frame's waves, as plasma_make_waves left them (read only; not NULL: not
 //             checked)
-//   x, y      where the run starts: column x of row y. x is 0 to PLASMA_ACROSS - 1 (319) and
-//             y is 0 to PLASMA_DOWN - 1 (479).
-//   count     how many dots: 0 or more, and x + count no more than PLASMA_ACROSS
+//   x, y      where the run starts: column x of row y. x is 0 to PLASMA_WIDTH - 1 (319) and
+//             y is 0 to PLASMA_HEIGHT - 1 (479).
+//   count     how many dots: 0 or more, and x + count no more than PLASMA_WIDTH
 //   colours   a table of 256 colours (plasma_make_colours), read only; they go out as they
 //             are, so give them in the wire's byte order if the dots are to be sent. Not NULL
 //             (not checked).
@@ -88,10 +88,10 @@ void __not_in_flash_func(plasma_make_waves)(plasma_t *plasma, uint32_t frame_cou
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 // Note: nothing is made, and dots is left alone, if the row or any of the columns is outside
-//   the biggest plasma (PLASMA_ACROSS by PLASMA_DOWN) or count is below 0.
+//   the biggest plasma (PLASMA_WIDTH by PLASMA_HEIGHT) or count is below 0.
 void __not_in_flash_func(plasma_row)(const plasma_t *plasma, int x, int y, int count, const uint16_t *colours,
                                      uint16_t *dots) {
-    if (y < 0 || y >= PLASMA_DOWN || x < 0 || count < 0 || x + count > PLASMA_ACROSS) {
+    if (y < 0 || y >= PLASMA_HEIGHT || x < 0 || count < 0 || x + count > PLASMA_WIDTH) {
         return;
     }
     // Where this row starts in each list. Along the row every list is read one step at a time:
@@ -101,17 +101,17 @@ void __not_in_flash_func(plasma_row)(const plasma_t *plasma, int x, int y, int c
     //   rising    entry x + y
     //   falling   entry x - y, with 479 added to keep it from going below zero
     //   down      one height for the whole row
-    const uint8_t *across_wave = plasma->across + PLASMA_SWAY + plasma->sway[y] + x;
-    const uint8_t *rising_wave = plasma->rising + x + y;
-    const uint8_t *falling_wave = plasma->falling + x + (PLASMA_DOWN - 1 - y);
-    uint8_t down_wave = plasma->down[y];
+    const uint8_t *column_wave = plasma->column_heights + PLASMA_SWAY + plasma->row_sway[y] + x;
+    const uint8_t *rising_wave = plasma->rising_heights + x + y;
+    const uint8_t *falling_wave = plasma->falling_heights + x + (PLASMA_HEIGHT - 1 - y);
+    uint8_t row_wave = plasma->row_heights[y];
     for (int i = 0; i < count; i++) {
         // The dot's number: the four heights added, keeping only the low 8 bits (the cast).
         // Each byte stands for a height that may be below zero (250 is -6). Keeping the low 8
         // bits of a sum is taking the remainder after dividing by 256, and that comes out the
         // same whether the heights were added as bytes or as real numbers with signs: so
         // nothing is lost by never keeping the signs.
-        dots[i] = colours[(uint8_t)(across_wave[i] + rising_wave[i] + falling_wave[i] + down_wave)];
+        dots[i] = colours[(uint8_t)(column_wave[i] + rising_wave[i] + falling_wave[i] + row_wave)];
     }
 }
 
@@ -122,16 +122,16 @@ void __not_in_flash_func(plasma_row)(const plasma_t *plasma, int x, int y, int c
 // Parameters:
 //   plasma   this frame's waves, as plasma_make_waves left them (read only; not NULL: not
 //            checked)
-//   x        the dot's column: 0 to PLASMA_ACROSS - 1 (319)
-//   y        the dot's row: 0 to PLASMA_DOWN - 1 (479)
+//   x        the dot's column: 0 to PLASMA_WIDTH - 1 (319)
+//   y        the dot's row: 0 to PLASMA_HEIGHT - 1 (479)
 // Returns: the dot's number, 0 to 255. 0 for a dot outside the biggest plasma.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 uint8_t __not_in_flash_func(plasma_at)(const plasma_t *plasma, int x, int y) {
-    if (y < 0 || y >= PLASMA_DOWN || x < 0 || x >= PLASMA_ACROSS) {
+    if (y < 0 || y >= PLASMA_HEIGHT || x < 0 || x >= PLASMA_WIDTH) {
         return 0;
     }
-    return (uint8_t)(plasma->across[PLASMA_SWAY + plasma->sway[y] + x] + plasma->rising[x + y] +
-                     plasma->falling[x + (PLASMA_DOWN - 1 - y)] + plasma->down[y]);
+    return (uint8_t)(plasma->column_heights[PLASMA_SWAY + plasma->row_sway[y] + x] + plasma->rising_heights[x + y] +
+                     plasma->falling_heights[x + (PLASMA_HEIGHT - 1 - y)] + plasma->row_heights[y]);
 }
 
 // colour_level: how much of one of red, green or blue a colour of the table has.

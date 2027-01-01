@@ -28,10 +28,10 @@ Writes a C file (into the build folder: it is made again at every build, never c
 import math
 import sys
 
-ACROSS, DOWN = 320, 480
+WIDTH, HEIGHT = 320, 480
 FRAMES = 120
 
-ALL = (1 << ACROSS) - 1
+ALL = (1 << WIDTH) - 1
 
 # The film loops after FRAMES frames, and the dancer moves to a beat: four beats to the loop.
 # At 58 frames a second that is about 116 beats a minute.
@@ -54,7 +54,7 @@ def add_limb(rows, start, start_radius, end, end_radius):
                    (bx - side_x * end_radius, by - side_y * end_radius),
                    (ax - side_x * start_radius, ay - side_y * start_radius)]
     top = max(0, math.ceil(min(ay - start_radius, by - end_radius)))
-    bottom = min(DOWN - 1, math.floor(max(ay + start_radius, by + end_radius)))
+    bottom = min(HEIGHT - 1, math.floor(max(ay + start_radius, by + end_radius)))
     for y in range(top, bottom + 1):
         found = []
         for cx, cy, radius in ((ax, ay, start_radius), (bx, by, end_radius)):
@@ -67,7 +67,7 @@ def add_limb(rows, start, start_radius, end, end_radius):
                 found.append(x1 + (x2 - x1) * (y - y1) / (y2 - y1))
         if not found:
             continue
-        left, right = max(0, math.ceil(min(found))), min(ACROSS - 1, math.floor(max(found)))
+        left, right = max(0, math.ceil(min(found))), min(WIDTH - 1, math.floor(max(found)))
         if left <= right:
             rows[y] |= ((1 << (right - left + 1)) - 1) << left
 
@@ -81,7 +81,7 @@ def frame(number):
     turn = 2 * math.pi * (number % FRAMES) / FRAMES
     beat = BEATS * turn             # once round for every beat
     half = BEATS / 2 * turn         # once round for every two beats: left, right
-    rows = [0] * DOWN
+    rows = [0] * HEIGHT
 
     def along(point, angle, length, side):
         """The point "length" away from "point". The angle is 0 for straight down and swings
@@ -141,7 +141,7 @@ def runs_of(bits):
 def step(before, after):
     """The runs that turn one frame into another, top row first, left to right."""
     packed = []
-    for y in range(DOWN):
+    for y in range(HEIGHT):
         changed = before[y] ^ after[y]
         if not changed:
             continue
@@ -165,11 +165,11 @@ def main():
         print(__doc__)
         return 2
     frames = [frame(number) for number in range(FRAMES)]
-    steps = [step([0] * DOWN, frames[0])]
+    steps = [step([0] * HEIGHT, frames[0])]
     steps += [step(frames[number - 1], frames[number % FRAMES]) for number in range(1, FRAMES + 1)]
 
     # Check: playing the steps gives every frame back, and ends where it began.
-    rows = [0] * DOWN
+    rows = [0] * HEIGHT
     for number, packed in enumerate(steps):
         apply(rows, packed)
         if rows != frames[number % FRAMES]:

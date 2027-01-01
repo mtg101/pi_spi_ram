@@ -71,22 +71,22 @@ static int __not_in_flash_func(cosine)(uint16_t angle) {
 //   index          which sprite: 0 to sprite_count - 1 (not checked)
 //   sprite_count   how many sprites share the path (0 or less is taken as 1)
 //   frame_count    the moment, as a count of frames. Any number: add 1 each frame.
-//   across, down   the stage's width and height in dots: each at least size, for the sprite
+//   width, height  the stage's width and height in dots: each at least size, for the sprite
 //                  to fit (not checked)
 //   size           how many dots the sprite is each way (not checked). On the snake, across +
 //                  size must not be 0: it is divided by.
 //   x, y           set to the screen column and row of the sprite's top left corner (written;
 //                  not NULL: not checked). Always wholly on the stage, except on the snake,
-//                  where x runs from -size (just off the left edge) to across - 1 (all but
+//                  where x runs from -size (just off the left edge) to width - 1 (all but
 //                  off the right).
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 void __not_in_flash_func(sprites_path_position)(int path, int index, int sprite_count, uint32_t frame_count,
-                                                int across, int down, int size, int *x, int *y) {
+                                                int width, int height, int size, int *x, int *y) {
     // How far the top left corner can go with the sprite still wholly on the stage, and the
     // middle of that. A wave that swings middle_x either side of middle_x just reaches both
     // edges. (On a 320 x 480 stage with 32-dot sprites: room 288 by 448, middle 144 and 224.)
-    int room_x = across - size, room_y = down - size;
+    int room_x = width - size, room_y = height - size;
     int middle_x = room_x / 2, middle_y = room_y / 2;
 
     // How to read the numbers below: an angle of 65,536 is one whole turn (sine.h). So
@@ -114,7 +114,7 @@ void __not_in_flash_func(sprites_path_position)(int path, int index, int sprite_
         // wholly off one edge before it comes on at the other. "along" is how far along the
         // track this sprite is: its even share of the track, plus 2 dots for every frame, and
         // the remainder brings it round to the start when it passes the end.
-        int track = across + size;
+        int track = width + size;
         int along = (int)(((uint32_t)index * (uint32_t)track / (uint32_t)(sprite_count > 0 ? sprite_count : 1) +
                            frame_count * 2u) % (uint32_t)track);
         *x = along - size;

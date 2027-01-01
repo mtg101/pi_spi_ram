@@ -84,7 +84,7 @@ static uint32_t SCENE_DATA(sprites, frame_count) = 0;
 //   anim_frame           for each sprite, which frame of the sheet it is showing
 //   parts                this frame's rectangles to send: at most two for each sprite
 //   row_dots             one row of real colours on its way to the screen
-static uint8_t SCENE_ROOM(sprites, background)[STAGE_ACROSS * STAGE_DOWN];
+static uint8_t SCENE_ROOM(sprites, background)[STAGE_WIDTH * STAGE_HEIGHT];
 static uint16_t SCENE_ROOM(sprites, background_colours)[256];
 static uint8_t SCENE_ROOM(sprites, sheet_numbers)[SHEET_BYTES];
 static uint16_t SCENE_ROOM(sprites, sheet_colours)[256];
@@ -93,7 +93,7 @@ static int16_t SCENE_ROOM(sprites, at_x)[MAX_SPRITES];
 static int16_t SCENE_ROOM(sprites, at_y)[MAX_SPRITES];
 static uint8_t SCENE_ROOM(sprites, anim_frame)[MAX_SPRITES];
 static rect_t SCENE_ROOM(sprites, parts)[2 * MAX_SPRITES];
-static uint16_t SCENE_ROOM(sprites, row_dots)[STAGE_ACROSS];
+static uint16_t SCENE_ROOM(sprites, row_dots)[STAGE_WIDTH];
 
 // send_part: makes one rectangle of the screen and sends it.
 //
@@ -105,7 +105,7 @@ static uint16_t SCENE_ROOM(sprites, row_dots)[STAGE_ACROSS];
 //   part   the rectangle, in dots (a rect_t, draw.h: x and y its top left corner, across and
 //          down its size). It must be wholly on the screen (320 across, 480 down) and not
 //          empty (not checked).
-// Returns: how many bytes of dots it sent: two for each dot, so part.across x part.down x 2.
+// Returns: how many bytes of dots it sent: two for each dot, so part.width x part.height x 2.
 // Runs from: the scenes' stretch of RAM, only while this scene plays (SCENE_CODE: scenes.h
 //   says how).
 // Before calling: the room must be set up (scene_sprites_start) and the sprites placed
@@ -113,17 +113,17 @@ static uint16_t SCENE_ROOM(sprites, row_dots)[STAGE_ACROSS];
 // Leaves: row_dots holding the last row sent.
 static uint32_t SCENE_CODE(sprites, send_part)(rect_t part) {
     screen_part_begin(part);
-    for (int y = part.y; y < part.y + part.down; y++) {
+    for (int y = part.y; y < part.y + part.height; y++) {
         // This row of the rectangle: the background's numbers through its table of colours,
         // then each sprite in turn laid over (a later sprite covers an earlier one).
-        packed_colour_row(background + y * STAGE_ACROSS + part.x, background_colours, part.across, row_dots);
+        packed_colour_row(background + y * STAGE_WIDTH + part.x, background_colours, part.width, row_dots);
         for (int i = 0; i < sprite_count; i++) {
-            sprites_draw_row(&sheet, anim_frame[i], at_x[i], at_y[i], y, part.x, part.across, row_dots);
+            sprites_draw_row(&sheet, anim_frame[i], at_x[i], at_y[i], y, part.x, part.width, row_dots);
         }
-        screen_part_dots(row_dots, part.across);
+        screen_part_dots(row_dots, part.width);
     }
     screen_part_end();
-    return (uint32_t)part.across * (uint32_t)part.down * 2;
+    return (uint32_t)part.width * (uint32_t)part.height * 2;
 }
 
 // place_all: works out where every sprite is at this moment.
@@ -140,7 +140,7 @@ static uint32_t SCENE_CODE(sprites, send_part)(rect_t part) {
 static void SCENE_CODE(sprites, place_all)(void) {
     for (int i = 0; i < sprite_count; i++) {
         int x, y;
-        sprites_path_position(path, i, sprite_count, frame_count, STAGE_ACROSS, STAGE_DOWN, sheet.size, &x, &y);
+        sprites_path_position(path, i, sprite_count, frame_count, STAGE_WIDTH, STAGE_HEIGHT, sheet.size, &x, &y);
         at_x[i] = (int16_t)x;
         at_y[i] = (int16_t)y;
         // The animation steps on one frame of the sheet every FRAMES_PER_PICTURE frames of the
@@ -187,7 +187,8 @@ void SCENE_CODE(sprites, scene_sprites_start)(void) {
     size_t got_sheet = sheet_size <= sizeof sheet_numbers
                            ? packed_unpack(sprite->packed, sprite->packed_size, sheet_numbers, sizeof sheet_numbers)
                            : 0;
-    if (got != sizeof background || got_sheet != sheet_size || sprite->height == 0) {
+    // (A sheet narrower than it is tall holds no whole frame: place_all would divide by 0.)
+    if (got != sizeof background || got_sheet != sheet_size || sprite->height <= 0 || sprite->width < sprite->height) {
         // The PC tests check every picture and sheet, so this can't happen.
         printf("sprites: picture %s or sheet %s did not unpack: nothing shown\n", picture->name, sprite->name);
         sprite_count = 0;
@@ -205,7 +206,7 @@ void SCENE_CODE(sprites, scene_sprites_start)(void) {
 
     // The first picture: the whole screen, sprites and all.
     place_all();
-    const rect_t all = {0, 0, STAGE_ACROSS, STAGE_DOWN};
+    const rect_t all = {0, 0, STAGE_WIDTH, STAGE_HEIGHT};
     send_part(all);
 }
 
@@ -214,18 +215,18 @@ void SCENE_CODE(sprites, scene_sprites_start)(void) {
 // What it does: notes which path the sprites are to take. Nothing is drawn or sent here: they
 //   jump to their places on it at the next frame.
 // Parameters:
-//   value   the poke's number, which the loader hands on from the tune: 0 to 127. To this
-//           scene: 0 follow the leader, 1 the ring, 2 the snake, and round again after the
-//           last (3 is 0: the remainder after dividing by 3). Any value a uint8_t can hold is
-//           taken the same way.
+//   poke_number   the poke's number, which the loader hands on from the tune: 0 to 127. To this
+//                 scene: 0 follow the leader, 1 the ring, 2 the snake, and round again after the
+//                 last (3 is 0: the remainder after dividing by 3). Any value a uint8_t can hold is
+//                 taken the same way.
 // Returns: nothing (void).
 // Runs from: the scenes' stretch of RAM, only while this scene plays (SCENE_CODE: scenes.h
 //   says how).
 // Before calling: only the loader calls this (scenes.c, through its table of scenes), between
 //   frames, while this scene plays.
 // Leaves: path changed.
-void SCENE_CODE(sprites, scene_sprites_poke)(uint8_t value) {
-    path = value % SPRITES_PATH_COUNT;
+void SCENE_CODE(sprites, scene_sprites_poke)(uint8_t poke_number) {
+    path = poke_number % SPRITES_PATH_COUNT;
 }
 
 // scene_sprites_frame: one frame: every sprite moves on.
@@ -243,7 +244,7 @@ void SCENE_CODE(sprites, scene_sprites_poke)(uint8_t value) {
 // Leaves: frame_count one more, every sprite's place moved on, and parts holding this
 //   frame's rectangles.
 void SCENE_CODE(sprites, scene_sprites_frame)(void) {
-    const picture_t screen_size = {NULL, STAGE_ACROSS, STAGE_DOWN};   // only its size is used
+    const picture_t screen_size = {NULL, STAGE_WIDTH, STAGE_HEIGHT};   // only its size is used
     // 1 and 2: move everything, noting where each sprite was and is.
     rect_t old_places[MAX_SPRITES] = {{0, 0, 0, 0}};
     for (int i = 0; i < sprite_count; i++) {
@@ -267,7 +268,7 @@ void SCENE_CODE(sprites, scene_sprites_frame)(void) {
         for (int k = 0; k < (apart ? 2 : 1); k++) {
             // Cut off whatever is off the screen (the snake's sprites walk off the edges).
             rect_t part = draw_rect_inside(&screen_size, both[k]);
-            if (part.across > 0 && part.down > 0) {
+            if (part.width > 0 && part.height > 0) {
                 parts[part_count++] = part;
             }
         }
@@ -282,7 +283,7 @@ void SCENE_CODE(sprites, scene_sprites_frame)(void) {
     for (int i = 1; i < part_count; i++) {
         rect_t part = parts[i];
         int k = i;
-        while (k > 0 && parts[k - 1].y + parts[k - 1].down > part.y + part.down) {
+        while (k > 0 && parts[k - 1].y + parts[k - 1].height > part.y + part.height) {
             parts[k] = parts[k - 1];
             k--;
         }
@@ -295,13 +296,13 @@ void SCENE_CODE(sprites, scene_sprites_frame)(void) {
     // painting's place is worked out from the clock: it takes line_ns (thousand-millionths of
     // a second) a line, so it is 2 lines past a rectangle whose bottom is so many rows
     // further down at clear_us (millionths: hence the 1000).
-    int first_bottom = parts[0].y + parts[0].down;
+    int first_bottom = parts[0].y + parts[0].height;
     screen_wait_for_line(first_bottom + 2 > SCREEN_LAST_LINE ? SCREEN_LAST_LINE : first_bottom + 2);
     uint64_t start_us = time_us_64();
     uint32_t line_ns = screen_ns_per_line();
     uint32_t bytes = 0;
     for (int i = 0; i < part_count; i++) {
-        uint64_t clear_us = start_us + (uint64_t)(parts[i].y + parts[i].down - first_bottom) * line_ns / 1000;
+        uint64_t clear_us = start_us + (uint64_t)(parts[i].y + parts[i].height - first_bottom) * line_ns / 1000;
         while (time_us_64() < clear_us) {
         }
         bytes += send_part(parts[i]);

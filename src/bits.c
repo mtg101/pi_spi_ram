@@ -14,7 +14,7 @@
 
 #include "ram.h"
 
-// bits_get: says whether one dot of a one-bit picture is ink.
+// bits_is_ink: says whether one dot of a one-bit picture is ink.
 //
 // What it does: finds the dot's bit (the top of the file says how) and looks at it. Changes
 //   nothing.
@@ -23,7 +23,7 @@
 //   x, y      the dot: column x of row y. Any int: one off the picture gives false.
 // Returns: true if the dot is ink, false if it is paper or off the picture.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-bool __not_in_flash_func(bits_get)(const bits_t *picture, int x, int y) {
+bool __not_in_flash_func(bits_is_ink)(const bits_t *picture, int x, int y) {
     if (x < 0 || y < 0 || x >= picture->width || y >= picture->height) {
         return false;
     }
@@ -41,20 +41,19 @@ bool __not_in_flash_func(bits_get)(const bits_t *picture, int x, int y) {
 //   picture   the picture to change. Must not be NULL (not checked). Only its bits are
 //             written.
 //   x, y      the rectangle's top-left corner: column x of row y. May be off the picture.
-//   across    how many dots wide; 0 or less changes nothing. x + across must fit in an int
-//             (not checked).
-//   down      how many rows tall; 0 or less changes nothing. y + down must fit in an int
-//             (not checked).
+//   width     how many dots wide; 0 or less changes nothing. Any value.
+//   height    how many rows tall; 0 or less changes nothing. Any value.
 //   change    BITS_PAPER: every dot becomes paper. BITS_INK: every dot becomes ink.
 //             BITS_FLIP: every dot becomes the other of the two. Any other value flips, as
 //             BITS_FLIP does.
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-void __not_in_flash_func(bits_rect)(const bits_t *picture, int x, int y, int across, int down, bits_change_t change) {
+void __not_in_flash_func(bits_rect)(const bits_t *picture, int x, int y, int width, int height, bits_change_t change) {
     // Keep to the part that is on the picture. (right and bottom are one past the last.)
     int left = x < 0 ? 0 : x, top = y < 0 ? 0 : y;
-    int right = x + across > picture->width ? picture->width : x + across;
-    int bottom = y + down > picture->height ? picture->height : y + down;
+    // (The two sums are done in 64 bits: x + width can be too big for an int.)
+    int right = (int64_t)x + width > picture->width ? picture->width : (int)((int64_t)x + width);
+    int bottom = (int64_t)y + height > picture->height ? picture->height : (int)((int64_t)y + height);
     int bytes_per_row = (picture->width + 7) / 8;
 
     for (int at_y = top; at_y < bottom; at_y++) {
@@ -96,6 +95,6 @@ void __not_in_flash_func(bits_rect)(const bits_t *picture, int x, int y, int acr
 void __not_in_flash_func(bits_row_to_colours)(const bits_t *picture, int x, int y, int count, uint16_t ink, uint16_t paper,
                                    uint16_t *dots) {
     for (int i = 0; i < count; i++) {
-        dots[i] = bits_get(picture, x + i, y) ? ink : paper;
+        dots[i] = bits_is_ink(picture, x + i, y) ? ink : paper;
     }
 }

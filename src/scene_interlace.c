@@ -57,9 +57,9 @@ static uint32_t SCENE_DATA(interlace, last_send_us) = 0;
 // time from the top. swings is the wobble as a table: one whole sine wave, swings[i] being
 // how many rows (-24 to 24) to swing at step i of 256 along the wave. picture is the card's
 // memory with its width and height, which is what the drawing functions take (draw.h).
-static uint16_t SCENE_ROOM(interlace, dots)[STAGE_ACROSS * STAGE_DOWN];
+static uint16_t SCENE_ROOM(interlace, dots)[STAGE_WIDTH * STAGE_HEIGHT];
 static int8_t SCENE_ROOM(interlace, swings)[WAVE_LENGTH];
-static const picture_t picture = {dots, STAGE_ACROSS, STAGE_DOWN};
+static const picture_t picture = {dots, STAGE_WIDTH, STAGE_HEIGHT};
 
 // scene_interlace_start: the scene's start: sends the card and makes the wobble's table.
 //
@@ -80,9 +80,9 @@ void SCENE_CODE(interlace, scene_interlace_start)(void) {
     pictures_scroll_card(&picture, true);
     // The card has a pale line one row thick every 40 rows: the very thing interlacing can't
     // show. Each is rubbed out, by copying the row below over it.
-    for (int y = 0; y < STAGE_DOWN; y += 40) {
-        for (int x = 0; x < STAGE_ACROSS; x++) {
-            dots[y * STAGE_ACROSS + x] = dots[(y + 1) * STAGE_ACROSS + x];
+    for (int y = 0; y < STAGE_HEIGHT; y += 40) {
+        for (int x = 0; x < STAGE_WIDTH; x++) {
+            dots[y * STAGE_WIDTH + x] = dots[(y + 1) * STAGE_WIDTH + x];
         }
     }
     // One whole sine wave, rounded to whole rows. This uses the maths library's sine (sinf,
@@ -134,13 +134,13 @@ void SCENE_CODE(interlace, scene_interlace_frame)(void) {
     // It next reaches our last row a repaint after that: painting_us + repaint_us after it
     // passed our first. We reach our last row about behind_us + last_send_us after it passed
     // our first. That must be the sooner, by 8 lines to be safe.
-    uint32_t painting_us = (uint32_t)((uint64_t)line_ns * (STAGE_DOWN - 2) / 1000);
+    uint32_t painting_us = (uint32_t)((uint64_t)line_ns * (STAGE_HEIGHT - 2) / 1000);
     if (behind_us + last_send_us > (uint64_t)painting_us + repaint_us - 8 * line_ns / 1000) {
         passed_us += repaint_us;
     }
 
     uint64_t start_us = 0;
-    for (int y = first_row; y < STAGE_DOWN; y += 2) {
+    for (int y = first_row; y < STAGE_HEIGHT; y += 2) {
         // Not before the painting has passed this row: 2 lines past it.
         uint64_t clear_us = passed_us + (uint64_t)(y - first_row + 2) * line_ns / 1000;
         while (time_us_64() < clear_us) {
@@ -156,13 +156,13 @@ void SCENE_CODE(interlace, scene_interlace_frame)(void) {
         // roll adds one more row of the card each frame, so the card climbs a row a frame.
         //
         // C's % can give an answer below zero, so the second line brings it into 0 to 479.
-        int card_row = y + swings[(uint32_t)(y + (int)frame_count * 3) % WAVE_LENGTH] + (int)(frame_count % STAGE_DOWN);
-        card_row = ((card_row % STAGE_DOWN) + STAGE_DOWN) % STAGE_DOWN;
-        screen_send_row(y, dots + card_row * STAGE_ACROSS);
+        int card_row = y + swings[(uint32_t)(y + (int)frame_count * 3) % WAVE_LENGTH] + (int)(frame_count % STAGE_HEIGHT);
+        card_row = ((card_row % STAGE_HEIGHT) + STAGE_HEIGHT) % STAGE_HEIGHT;
+        screen_send_row(y, dots + card_row * STAGE_WIDTH);
     }
     last_send_us = (uint32_t)(time_us_64() - start_us);
     // 240 rows were sent. The bytes are 240 rows x 320 dots x 2 bytes a dot, and the half and
     // the two cancel: that is the only reason "dots across x rows down" is the right number.
-    scenes_count_sent(STAGE_DOWN / 2, STAGE_ACROSS * STAGE_DOWN, last_send_us);
+    scenes_count_sent(STAGE_HEIGHT / 2, STAGE_WIDTH * STAGE_HEIGHT, last_send_us);
     frame_count++;
 }

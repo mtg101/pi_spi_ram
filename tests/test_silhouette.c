@@ -7,9 +7,9 @@
 #include "silhouette.h"
 #include "unity.h"
 
-static uint8_t memory[BITS_BYTES(SILHOUETTE_ACROSS, SILHOUETTE_DOWN)];
+static uint8_t memory[BITS_BYTES(SILHOUETTE_WIDTH, SILHOUETTE_HEIGHT)];
 static uint8_t first_frame[sizeof memory];
-static const bits_t picture = {memory, SILHOUETTE_ACROSS, SILHOUETTE_DOWN};
+static const bits_t picture = {memory, SILHOUETTE_WIDTH, SILHOUETTE_HEIGHT};
 
 void setUp(void) {
     memset(memory, 0, sizeof memory);
@@ -46,8 +46,8 @@ static void test_every_run_of_the_film_is_on_the_screen_and_in_order(void) {
         for (uint32_t i = silhouette_starts[step]; i < silhouette_starts[step + 1]; i++) {
             silhouette_run_t run = silhouette_unpack_run(silhouette_runs[i]);
             TEST_ASSERT_TRUE(run.count >= 1);
-            TEST_ASSERT_TRUE(run.x + run.count <= SILHOUETTE_ACROSS);
-            TEST_ASSERT_TRUE(run.y < SILHOUETTE_DOWN);
+            TEST_ASSERT_TRUE(run.x + run.count <= SILHOUETTE_WIDTH);
+            TEST_ASSERT_TRUE(run.y < SILHOUETTE_HEIGHT);
             // Top row first; along a row, left to right with no overlap.
             TEST_ASSERT_TRUE(run.y > last_y || (run.y == last_y && run.x >= last_end));
             last_y = run.y;

@@ -35,8 +35,8 @@
 
 // How many rows the strip held still at the top is (it carries the label), and how many rows
 // the card below it is: the part that scrolls, 432 rows.
-#define LABEL_DOWN 48
-#define CARD_DOWN (STAGE_DOWN - LABEL_DOWN)
+#define LABEL_HEIGHT 48
+#define CARD_HEIGHT (STAGE_HEIGHT - LABEL_HEIGHT)
 
 // How many ways of scrolling are tried, turn about: the lines of the table below.
 #define WAYS 4
@@ -59,7 +59,7 @@ static const struct {
 
 // show_label: shows words in the label strip at the top of the screen.
 //
-// What it does: draws the label strip (the top LABEL_DOWN rows) in the Pico's picture, black
+// What it does: draws the label strip (the top LABEL_HEIGHT rows) in the Pico's picture, black
 //   with white letters, and sends it to the screen. Waits for the painting to reach line 4
 //   first, so it can take up to one repaint. (The strip is full width, so it goes down the
 //   screen slower than the painting: it is sent just after the painting has passed its top.)
@@ -70,8 +70,8 @@ static const struct {
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 static void __not_in_flash_func(show_label)(const char *label) {
-    const rect_t strip = {0, 0, STAGE_ACROSS, LABEL_DOWN};
-    draw_rect(&stage_picture, 0, 0, STAGE_ACROSS, LABEL_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
+    const rect_t strip = {0, 0, STAGE_WIDTH, LABEL_HEIGHT};
+    draw_rect(&stage_picture, 0, 0, STAGE_WIDTH, LABEL_HEIGHT, draw_wire_colour(draw_colour(0, 0, 0)));
     text_draw(&stage_picture, 10, 10, label, 4, draw_wire_colour(draw_colour(255, 255, 255)));
     // Full width, so it goes down the screen slower than the painting: send it just after the
     // painting has passed its top.
@@ -93,15 +93,15 @@ static void __not_in_flash_func(show_label)(const char *label) {
 void __not_in_flash_func(demo_scroll)(void) {
     // The card is drawn into the part of the picture below the label strip: a picture in its
     // own right, 320 across and 432 down, that starts 48 rows into the whole one.
-    const picture_t card = {stage_picture.dots + LABEL_DOWN * STAGE_ACROSS, STAGE_ACROSS, CARD_DOWN};
+    const picture_t card = {stage_picture.dots + LABEL_HEIGHT * STAGE_WIDTH, STAGE_WIDTH, CARD_HEIGHT};
     pictures_scroll_card(&card, true);
-    draw_rect(&stage_picture, 0, 0, STAGE_ACROSS, LABEL_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
+    draw_rect(&stage_picture, 0, 0, STAGE_WIDTH, LABEL_HEIGHT, draw_wire_colour(draw_colour(0, 0, 0)));
     screen_send_wire_picture(&stage_picture);
-    screen_scroll_area(LABEL_DOWN, 0);      // the top 48 lines held still, none at the bottom
+    screen_scroll_area(LABEL_HEIGHT, 0);      // the top 48 lines held still, none at the bottom
 
-    // The chip's memory line shown at the top of the scrolling part: LABEL_DOWN is "not
+    // The chip's memory line shown at the top of the scrolling part: LABEL_HEIGHT is "not
     // scrolled at all", and the lines up to 479 are the rest of the card.
-    int position = LABEL_DOWN;
+    int position = LABEL_HEIGHT;
     unsigned shown_way = WAYS;      // the way whose label is on the screen; WAYS means none yet
     uint32_t frames = 0;            // frames made since the last status line
 
@@ -117,16 +117,16 @@ void __not_in_flash_func(demo_scroll)(void) {
 
         if (ways[way].step == 0) {
             // A still spell: two commands every repaint, the second at the line given.
-            screen_wait_for_line(LABEL_DOWN + CARD_DOWN / 2);
-            screen_scroll_to(LABEL_DOWN + CARD_DOWN / 2);
+            screen_wait_for_line(LABEL_HEIGHT + CARD_HEIGHT / 2);
+            screen_scroll_to(LABEL_HEIGHT + CARD_HEIGHT / 2);
             screen_wait_for_line(ways[way].line);
-            screen_scroll_to(LABEL_DOWN);
-            position = LABEL_DOWN;
+            screen_scroll_to(LABEL_HEIGHT);
+            position = LABEL_HEIGHT;
         } else {
             // Move on by the step. The sum is done on how far into the card the position is
-            // (0 to 431), so that "% CARD_DOWN" takes it from the card's last line back to
+            // (0 to 431), so that "% CARD_HEIGHT" takes it from the card's last line back to
             // its first; then the strip's 48 lines are added back on.
-            position = LABEL_DOWN + (position - LABEL_DOWN + ways[way].step) % CARD_DOWN;
+            position = LABEL_HEIGHT + (position - LABEL_HEIGHT + ways[way].step) % CARD_HEIGHT;
             screen_wait_for_line(ways[way].line);
             screen_scroll_to(position);
         }

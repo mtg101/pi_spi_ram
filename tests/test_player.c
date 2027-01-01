@@ -450,6 +450,27 @@ static void test_effect_9_strikes_the_note_part_way_into_the_sample(void) {
     TEST_ASSERT_EQUAL_INT16(0, left_at(3 * ROW));
 }
 
+static void test_effect_9_on_a_sample_with_no_sound_is_silence_and_safe(void) {
+    // Sample 3 has no heading, so no sound: striking it leaves the voice with no sample, and
+    // effect 9 must not go looking for that sample's length. (It once did: 1 Jan 2027.)
+    cell(0, 0, 0, 3, 428, 0x9, 1);
+    begin();
+    player_make_sound(&player, out, ROW);
+    TEST_ASSERT_NULL(player.voices[0].sample);
+    TEST_ASSERT_EQUAL_INT16(0, left_at(0));
+    TEST_ASSERT_EQUAL_INT16(0, left_at(ROW - 1));
+}
+
+static void test_a_vibrato_before_any_note_leaves_the_channel_with_no_pitch(void) {
+    // Nothing has been struck, so there is no note to wobble either side of: the voice must
+    // stand still (step 0), not take a swing below nought as a very high number.
+    cell(0, 0, 0, 0, 0, 0x4, 0x8F);
+    begin();
+    player_make_sound(&player, out, ROW);
+    TEST_ASSERT_EQUAL_UINT32(0, player.voices[0].step);
+    TEST_ASSERT_EQUAL_INT16(0, left_at(ROW - 1));
+}
+
 static void test_the_fine_e_effects_happen_once_on_the_rows_first_tick(void) {
     cell(0, 0, 0, 1, 428, 0xE, 0x13);   // E13: pitch up 3
     cell(0, 1, 0, 0, 0, 0xE, 0x25);     // E25: pitch down 5
@@ -617,10 +638,10 @@ static void test_effect_8_leaves_a_mark_with_its_value_and_its_moment(void) {
 
     player_make_sound(&player, out, 4 * ROW);
     TEST_ASSERT_TRUE(player_take_mark(&player, &mark));
-    TEST_ASSERT_EQUAL_UINT8(0x05, mark.value);
+    TEST_ASSERT_EQUAL_UINT8(0x05, mark.mark_value);
     TEST_ASSERT_EQUAL_UINT32(0, mark.when);
     TEST_ASSERT_TRUE(player_take_mark(&player, &mark));
-    TEST_ASSERT_EQUAL_UINT8(0x91, mark.value);
+    TEST_ASSERT_EQUAL_UINT8(0x91, mark.mark_value);
     TEST_ASSERT_EQUAL_UINT32(3 * ROW, mark.when);
     TEST_ASSERT_FALSE(player_take_mark(&player, &mark));     // each is collected once
 }
@@ -647,7 +668,7 @@ static void test_a_mark_is_noted_as_soon_as_its_row_begins_and_changes_no_sound(
     TEST_ASSERT_FALSE(player_take_mark(&player, &mark));
     player_make_sound(&player, out, 1);
     TEST_ASSERT_TRUE(player_take_mark(&player, &mark));
-    TEST_ASSERT_EQUAL_UINT8(0x7F, mark.value);
+    TEST_ASSERT_EQUAL_UINT8(0x7F, mark.mark_value);
     TEST_ASSERT_EQUAL_UINT32(2 * ROW, mark.when);
 }
 
@@ -663,7 +684,7 @@ static void test_marks_on_one_row_come_in_channel_order_and_the_oldest_is_lost_w
     player_mark_t mark;
     for (int i = 4; i < 12; i++) {
         TEST_ASSERT_TRUE(player_take_mark(&player, &mark));
-        TEST_ASSERT_EQUAL_UINT8((i / 4) * 16 + i % 4, mark.value);
+        TEST_ASSERT_EQUAL_UINT8((i / 4) * 16 + i % 4, mark.mark_value);
         TEST_ASSERT_EQUAL_UINT32((uint32_t)(i / 4) * ROW, mark.when);
     }
     TEST_ASSERT_FALSE(player_take_mark(&player, &mark));
@@ -694,6 +715,8 @@ int main(void) {
     RUN_TEST(test_effects_5_and_6_carry_on_a_glide_or_vibrato_while_sliding_the_volume);
     RUN_TEST(test_effect_7_wobbles_the_volume_and_the_next_row_is_back_to_the_channels_own);
     RUN_TEST(test_effect_9_strikes_the_note_part_way_into_the_sample);
+    RUN_TEST(test_effect_9_on_a_sample_with_no_sound_is_silence_and_safe);
+    RUN_TEST(test_a_vibrato_before_any_note_leaves_the_channel_with_no_pitch);
     RUN_TEST(test_the_fine_e_effects_happen_once_on_the_rows_first_tick);
     RUN_TEST(test_ec_cuts_a_note_ed_strikes_it_late_and_e9_strikes_it_again);
     RUN_TEST(test_e6_goes_back_up_the_pattern_the_number_of_times_asked);

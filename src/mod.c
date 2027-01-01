@@ -179,10 +179,10 @@ bool __not_in_flash_func(mod_open)(mod_t *mod, const uint8_t *bytes, size_t size
     return true;
 }
 
-// mod_note: unpacks the cell at one row and channel of a pattern.
+// mod_cell_at: unpacks the cell at one row and channel of a pattern.
 //
 // What it does: finds the cell's four bytes in the file and unpacks them into the four fields
-//   of a mod_note_t. Changes nothing.
+//   of a mod_cell_t. Changes nothing.
 // Parameters:
 //   mod       a tune opened by mod_open (read only; not NULL: not checked)
 //   pattern   which pattern: 0 to mod->patterns - 1 (a pattern's number, as the order holds
@@ -194,24 +194,24 @@ bool __not_in_flash_func(mod_open)(mod_t *mod, const uint8_t *bytes, size_t size
 //   effect's value (0 to 255). Asked for a cell that isn't there (pattern, row or channel out
 //   of range), it gives an empty cell: no sample, no note, no effect (all four fields 0).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-mod_note_t __not_in_flash_func(mod_note)(const mod_t *mod, int pattern, int row, int channel) {
-    mod_note_t note = {0, 0, 0, 0};
+mod_cell_t __not_in_flash_func(mod_cell_at)(const mod_t *mod, int pattern, int row, int channel) {
+    mod_cell_t cell = {0, 0, 0, 0};
     if (pattern < 0 || pattern >= mod->patterns || row < 0 || row >= MOD_ROWS || channel < 0 ||
         channel >= MOD_CHANNELS) {
-        return note;
+        return cell;
     }
     // Cells sit one after another: all of pattern 0, then pattern 1...; within a pattern,
     // row by row; within a row, channel by channel.
-    const uint8_t *cell = mod->cells + (size_t)pattern * PATTERN_BYTES + (size_t)(row * MOD_CHANNELS + channel) * CELL_BYTES;
+    const uint8_t *cell_bytes = mod->cells + (size_t)pattern * PATTERN_BYTES + (size_t)(row * MOD_CHANNELS + channel) * CELL_BYTES;
 
     // A cell is 4 bytes, 32 bits, packed like this (s = sample, p = period, e = effect,
     // v = the effect's value). The sample number was split in two when MODs grew from 15
     // samples to 31 and needed one more bit than there was room for in one place:
     //
     //     ssssPPPP pppppppp SSSSeeee vvvvvvvv      sample = ssssSSSS, period = PPPPpppppppp
-    note.sample = (uint8_t)((cell[0] & 0xF0) | (cell[2] >> 4));
-    note.period = (uint16_t)(((cell[0] & 0x0F) << 8) | cell[1]);
-    note.effect = cell[2] & 0x0F;
-    note.value = cell[3];
-    return note;
+    cell.sample = (uint8_t)((cell_bytes[0] & 0xF0) | (cell_bytes[2] >> 4));
+    cell.period = (uint16_t)(((cell_bytes[0] & 0x0F) << 8) | cell_bytes[1]);
+    cell.effect = cell_bytes[2] & 0x0F;
+    cell.effect_value = cell_bytes[3];
+    return cell;
 }

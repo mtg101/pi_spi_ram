@@ -210,7 +210,7 @@ static uint16_t __not_in_flash_func(period_within)(int period) {
 // What it does: reads the four cells of the row the player has reached (player->position and
 //   player->row) and does what they say, channel by channel. Sample numbers, notes and the
 //   once-only effects are dealt with here; the effect and its value are also remembered
-//   (player->effect, player->value) for play_tick to carry on with on the row's other ticks.
+//   (player->effect, player->effect_value) for play_tick to carry on with on the row's other ticks.
 // Parameters:
 //   player   the player (read and written; not NULL: not checked)
 // Returns: nothing (void).
@@ -224,37 +224,37 @@ static void __not_in_flash_func(play_row)(player_t *player) {
     const mod_t *mod = player->mod;
     int pattern = mod->order[player->position];
     for (int channel = 0; channel < MOD_CHANNELS; channel++) {
-        mod_note_t note = mod_note(mod, pattern, player->row, channel);
+        mod_cell_t cell = mod_cell_at(mod, pattern, player->row, channel);
         voice_t *voice = &player->voices[channel];
         // The effect's value as its two hex digits: x the first, y the second.
-        uint8_t x = note.value >> 4, y = note.value & 0x0F;
-        player->effect[channel] = note.effect;
-        player->value[channel] = note.value;
-        player->waiting[channel] = 0;
+        uint8_t x = cell.effect_value >> 4, y = cell.effect_value & 0x0F;
+        player->effect[channel] = cell.effect;
+        player->effect_value[channel] = cell.effect_value;
+        player->late_period[channel] = 0;
 
         // A sample number: that sample becomes the channel's, and the channel's volume and
         // tuning go to the sample's own.
-        if (note.sample >= 1 && note.sample <= MOD_SAMPLES) {
-            player->sample[channel] = note.sample;
-            player->volume[channel] = mod->samples[note.sample - 1].volume;
-            player->tuning[channel] = mod->samples[note.sample - 1].tuning;
+        if (cell.sample >= 1 && cell.sample <= MOD_SAMPLES) {
+            player->sample[channel] = cell.sample;
+            player->volume[channel] = mod->samples[cell.sample - 1].volume;
+            player->tuning[channel] = mod->samples[cell.sample - 1].tuning;
         }
         // E5y retunes the channel, and must do it before this row's note is worked out.
         // y is the tuning as a MOD file holds it: 0 to 7, then 8 to 15 for -8 to -1.
-        if (note.effect == 0xE && x == 0x5) {
+        if (cell.effect == 0xE && x == 0x5) {
             player->tuning[channel] = (int8_t)(y < 8 ? y : y - 16);
         }
 
         // A note: usually struck at once. Two effects say otherwise.
         bool struck = false;
-        if (note.period != 0 && player->sample[channel] != 0) {
-            uint16_t period = pitch_tuned(note.period, player->tuning[channel]);
-            bool gliding = (note.effect == 0x3 || note.effect == 0x5) && player->period[channel] != 0;
-            bool late = note.effect == 0xE && x == 0xD && y != 0;
+        if (cell.period != 0 && player->sample[channel] != 0) {
+            uint16_t period = pitch_tuned_period(cell.period, player->tuning[channel]);
+            bool gliding = (cell.effect == 0x3 || cell.effect == 0x5) && player->period[channel] != 0;
+            bool late = cell.effect == 0xE && x == 0xD && y != 0;
             if (gliding) {
-                player->target[channel] = period;    // not struck: the pitch slides there
+                player->glide_target[channel] = period;    // not struck: the pitch slides there
             } else if (late) {
-                player->waiting[channel] = period;   // struck on a later tick (play_tick)
+                player->late_period[channel] = period;   // struck on a later tick (play_tick)
             } else {
                 player->period[channel] = period;
                 strike(player, channel);
@@ -262,27 +262,27 @@ static void __not_in_flash_func(play_row)(player_t *player) {
             }
         }
 
-        switch (note.effect) {
+        switch (cell.effect) {
         case 0x8:   // a mark for the megademo: note it and the moment, and play on
             if (player->marks_waiting == PLAYER_MARKS) {
                 // Nobody is collecting: the oldest makes way.
                 memmove(player->marks, player->marks + 1, (PLAYER_MARKS - 1) * sizeof player->marks[0]);
                 player->marks_waiting--;
             }
-            player->marks[player->marks_waiting].value = note.value;
-            player->marks[player->marks_waiting].when = player->made;
+            player->marks[player->marks_waiting].mark_value = cell.effect_value;
+            player->marks[player->marks_waiting].when = player->numbers_made;
             player->marks_waiting++;
             break;
         case 0x3:   // glide to a note: remember how fast
-            if (note.value != 0) {
-                player->glide_speed[channel] = note.value;
+            if (cell.effect_value != 0) {
+                player->glide_speed[channel] = cell.effect_value;
             }
             break;
         case 0x4:   // vibrato: remember how fast and how deep
         case 0x7:   // tremolo: the same
         {
-            uint8_t *speed = note.effect == 0x4 ? &player->vibrato_speed[channel] : &player->tremolo_speed[channel];
-            uint8_t *depth = note.effect == 0x4 ? &player->vibrato_depth[channel] : &player->tremolo_depth[channel];
+            uint8_t *speed = cell.effect == 0x4 ? &player->vibrato_speed[channel] : &player->tremolo_speed[channel];
+            uint8_t *depth = cell.effect == 0x4 ? &player->vibrato_depth[channel] : &player->tremolo_depth[channel];
             // A digit of 0 means "as it was last time".
             if (x != 0) {
                 *speed = x;
@@ -293,11 +293,15 @@ static void __not_in_flash_func(play_row)(player_t *player) {
             break;
         }
         case 0x9:   // start the sample part-way in: value x 256 bytes
-            if (note.value != 0) {
-                player->offset[channel] = note.value;   // 900 uses the offset last given
+            if (cell.effect_value != 0) {
+                player->sample_offset[channel] = cell.effect_value;   // 900 uses the offset last given
             }
             if (struck) {
-                uint32_t start_byte = (uint32_t)player->offset[channel] * 256;
+                uint32_t start_byte = (uint32_t)player->sample_offset[channel] * 256;
+                // (Striking a sample with no sound leaves the voice with none: nothing to move.)
+                if (voice->sample == NULL) {
+                    break;
+                }
                 if (start_byte < voice->sample->length) {
                     // The voice keeps its place in 65,536ths of a byte (VOICE_ONE, voice.h).
                     voice->place = (uint64_t)start_byte * VOICE_ONE;
@@ -307,10 +311,10 @@ static void __not_in_flash_func(play_row)(player_t *player) {
             }
             break;
         case 0xB:   // jump to a position, when this row is done
-            player->jump_to = note.value;
+            player->jump_to = cell.effect_value;
             break;
         case 0xC:   // set the volume
-            player->volume[channel] = volume_within(note.value);
+            player->volume[channel] = volume_within(cell.effect_value);
             break;
         case 0xD:   // on to the next position at a given row, when this row is done
             // The two digits are read as an ordinary number, not hex: D32 is row 32.
@@ -341,7 +345,7 @@ static void __not_in_flash_func(play_row)(player_t *player) {
                     }
                 }
             } else if (x == 0xE) {   // pattern delay: this row lasts y rows longer
-                player->delay = y;
+                player->row_delay = y;
             } else if (x == 0x1) {   // fine slide up: once, on this tick only
                 player->period[channel] = player->period[channel] != 0 ? period_within(player->period[channel] - y) : 0;
             } else if (x == 0x2) {   // fine slide down
@@ -353,10 +357,10 @@ static void __not_in_flash_func(play_row)(player_t *player) {
             }
             break;
         case 0xF:   // set the speed or the tempo; F00 is left alone
-            if (note.value >= 32) {
-                set_tempo(player, note.value);
-            } else if (note.value != 0) {
-                player->speed = note.value;
+            if (cell.effect_value >= 32) {
+                set_tempo(player, cell.effect_value);
+            } else if (cell.effect_value != 0) {
+                player->speed = cell.effect_value;
             }
             break;
         default:    // effects that work only on the other ticks (play_tick)
@@ -389,7 +393,7 @@ static void __not_in_flash_func(slide_volume)(player_t *player, int channel, uin
 
 // glide: one tick's step of a glide to a note.
 //
-// What it does: moves a channel's period toward the note aimed at (player->target) by
+// What it does: moves a channel's period toward the note aimed at (player->glide_target) by
 //   player->glide_speed, and stops on it (3xy, 5xy). Does nothing if the channel has no note
 //   yet, or no note to aim at.
 // Parameters:
@@ -399,7 +403,7 @@ static void __not_in_flash_func(slide_volume)(player_t *player, int channel, uin
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 // Leaves: player->period[channel] changed.
 static void __not_in_flash_func(glide)(player_t *player, int channel) {
-    int period = player->period[channel], target = player->target[channel];
+    int period = player->period[channel], target = player->glide_target[channel];
     if (period == 0 || target == 0) {
         return;
     }
@@ -430,7 +434,7 @@ static int __not_in_flash_func(stepped_period)(const player_t *player, int chann
         return -1;
     }
     int tuning = player->tuning[channel];
-    return pitch_of_note(pitch_note(player->period[channel], tuning), tuning);
+    return pitch_period_of_note(pitch_note_of_period(player->period[channel], tuning), tuning);
 }
 
 // vibrato: one tick's step of a vibrato.
@@ -443,7 +447,7 @@ static int __not_in_flash_func(stepped_period)(const player_t *player, int chann
 //   channel   which channel: 0 to 3 (not checked)
 // Returns: the period to play for this tick: the channel's own, moved by at most 29 either
 //   way. It is not kept within the highest and lowest notes. A channel with no note yet
-//   (period 0) is not checked for: a swing below zero then comes back as a number near 65,535.
+//   (period 0) gives 0, which is "no note" to voice_pitch too.
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 // Leaves: player->vibrato_place[channel] moved on, within 0 to 63.
 static uint16_t __not_in_flash_func(vibrato)(player_t *player, int channel) {
@@ -453,6 +457,9 @@ static uint16_t __not_in_flash_func(vibrato)(player_t *player, int channel) {
     int delta = swing(player->vibrato_place[channel], player->vibrato_shape[channel]) * player->vibrato_depth[channel] / 128;
     // Once round the wave is 64 places: "& 63" brings 64 and over back to the start.
     player->vibrato_place[channel] = (uint8_t)((player->vibrato_place[channel] + player->vibrato_speed[channel]) & 63);
+    if (player->period[channel] == 0) {
+        return 0;   // no note yet: nothing to wobble either side of
+    }
     return (uint16_t)(player->period[channel] + delta);
 }
 
@@ -470,7 +477,7 @@ static uint16_t __not_in_flash_func(vibrato)(player_t *player, int channel) {
 static void __not_in_flash_func(play_tick)(player_t *player) {
     for (int channel = 0; channel < MOD_CHANNELS; channel++) {
         voice_t *voice = &player->voices[channel];
-        uint8_t value = player->value[channel];
+        uint8_t value = player->effect_value[channel];
         // The effect's value as its two hex digits: x the first, y the second.
         uint8_t x = value >> 4, y = value & 0x0F;
         const mod_sample_t *sample = sample_of(player, channel);
@@ -487,7 +494,7 @@ static void __not_in_flash_func(play_tick)(player_t *player) {
                 int semitones_up = player->tick % 3 == 1 ? x : player->tick % 3 == 2 ? y : 0;
                 if (semitones_up != 0) {
                     int tuning = player->tuning[channel];
-                    period_now = pitch_of_note(pitch_note(player->period[channel], tuning) + semitones_up, tuning);
+                    period_now = pitch_period_of_note(pitch_note_of_period(player->period[channel], tuning) + semitones_up, tuning);
                 }
             }
             break;
@@ -533,9 +540,9 @@ static void __not_in_flash_func(play_tick)(player_t *player) {
                 strike(player, channel);
             } else if (x == 0xC && player->tick == y) {          // cut the note on tick y
                 player->volume[channel] = 0;
-            } else if (x == 0xD && player->tick == y && player->waiting[channel] != 0) {   // the late note
-                player->period[channel] = player->waiting[channel];
-                player->waiting[channel] = 0;
+            } else if (x == 0xD && player->tick == y && player->late_period[channel] != 0) {   // the late note
+                player->period[channel] = player->late_period[channel];
+                player->late_period[channel] = 0;
                 strike(player, channel);
             }
             break;
@@ -617,12 +624,12 @@ static void __not_in_flash_func(next_tick)(player_t *player) {
         }
     }
     if (player->tick == 0) {
-        player->delay = 0;
+        player->row_delay = 0;
         play_row(player);
         // How long this row lasts: its ticks, and as many again for each row of delay (EEy).
         // The cells are not read again in that time, but the tick effects go on working.
         // Worked out after play_row, so a new speed (Fxy) on this row counts for this row.
-        player->row_ticks = player->speed * (1 + player->delay);
+        player->row_ticks = player->speed * (1 + player->row_delay);
     } else {
         play_tick(player);
     }
@@ -698,7 +705,7 @@ static int32_t __not_in_flash_func(soften)(const player_t *player, int32_t *stag
 //   pairs    how many pairs (one left, one right) to make. 0 or less makes none.
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-// Leaves: the player moved on by that much time (player->made goes up by pairs), and perhaps
+// Leaves: the player moved on by that much time (player->numbers_made goes up by pairs), and perhaps
 //   marks added for player_take_mark to collect.
 // Note: uses about 512 bytes of stack for its workspace.
 void __not_in_flash_func(player_make_sound)(player_t *player, int16_t *out, int pairs) {
@@ -732,7 +739,7 @@ void __not_in_flash_func(player_make_sound)(player_t *player, int16_t *out, int 
             *out++ = fit_16_bits(soften(player, player->filter_right, to_right));
         }
         player->left_in_tick -= (uint32_t)pairs_now;
-        player->made += (uint32_t)pairs_now;
+        player->numbers_made += (uint32_t)pairs_now;
         pairs -= pairs_now;
     }
 }

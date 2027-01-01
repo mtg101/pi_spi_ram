@@ -49,18 +49,18 @@ void __not_in_flash_func(draw_fill)(const picture_t *picture, uint16_t colour) {
 //             written.
 //   x, y      the rectangle's top-left corner: column x of row y. Any int: either may be
 //             negative or past the picture's edge.
-//   across    how many dots wide. Any int; 0 or less draws nothing.
-//   down      how many rows tall. Any int; 0 or less draws nothing.
+//   width     how many dots wide. Any int; 0 or less draws nothing.
+//   height    how many rows tall. Any int; 0 or less draws nothing.
 //   colour    put in exactly as given, so it can be in either byte order. Any value.
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
-void __not_in_flash_func(draw_rect)(const picture_t *picture, int x, int y, int across, int down, uint16_t colour) {
+void __not_in_flash_func(draw_rect)(const picture_t *picture, int x, int y, int width, int height, uint16_t colour) {
     // Work out the edges, then pull each one in to the picture's own edges.
     // (Sums are done in a wider type so huge sizes can't overflow.)
     int64_t left = x;
     int64_t top = y;
-    int64_t right = (int64_t)x + across;  // one past the last column
-    int64_t bottom = (int64_t)y + down;   // one past the last row
+    int64_t right = (int64_t)x + width;  // one past the last column
+    int64_t bottom = (int64_t)y + height;   // one past the last row
     if (left < 0) left = 0;
     if (top < 0) top = 0;
     if (right > picture->width) right = picture->width;
@@ -159,25 +159,25 @@ void __not_in_flash_func(draw_disc)(const picture_t *picture, int centre_x, int 
 // What it does: takes the left and top edges furthest out and the right and bottom edges
 //   furthest out. A sum only: nothing is drawn.
 // Parameters:
-//   first, second   the two rectangles, in either order. One with no size (across or down of
-//                   0 or less) doesn't count. Numbers so big that x + across or y + down does
+//   first, second   the two rectangles, in either order. One with no size (width or height of
+//                   0 or less) doesn't count. Numbers so big that x + width or y + height does
 //                   not fit in an int are not checked.
 // Returns: the smallest rectangle that holds both. If one has no size, the other is returned
 //   just as it was given (so if neither has a size, the answer has none either).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 rect_t __not_in_flash_func(draw_rect_around)(rect_t first, rect_t second) {
-    if (first.across <= 0 || first.down <= 0) {
+    if (first.width <= 0 || first.height <= 0) {
         return second;
     }
-    if (second.across <= 0 || second.down <= 0) {
+    if (second.width <= 0 || second.height <= 0) {
         return first;
     }
     // The left and top edges furthest out, and the right and bottom edges furthest out
     // (right and bottom are one past the last column and row).
     int left = first.x < second.x ? first.x : second.x;
     int top = first.y < second.y ? first.y : second.y;
-    int right = first.x + first.across > second.x + second.across ? first.x + first.across : second.x + second.across;
-    int bottom = first.y + first.down > second.y + second.down ? first.y + first.down : second.y + second.down;
+    int right = first.x + first.width > second.x + second.width ? first.x + first.width : second.x + second.width;
+    int bottom = first.y + first.height > second.y + second.height ? first.y + first.height : second.y + second.height;
     rect_t around = {left, top, right - left, bottom - top};
     return around;
 }
@@ -190,8 +190,7 @@ rect_t __not_in_flash_func(draw_rect_around)(rect_t first, rect_t second) {
 //   picture   the picture whose width and height are the limits. Must not be NULL (not
 //             checked). Read only.
 //   rect      the rectangle to trim. It may be partly or wholly off the picture, or have no
-//             size. Numbers so big that x + across or y + down does not fit in an int are not
-//             checked.
+//             size. Any numbers.
 // Returns: the part of rect that is inside the picture. If none of it is inside (or rect has
 //   no size), a rectangle of no size at all: (0, 0, 0, 0).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
@@ -199,10 +198,11 @@ rect_t __not_in_flash_func(draw_rect_around)(rect_t first, rect_t second) {
 rect_t __not_in_flash_func(draw_rect_inside)(const picture_t *picture, rect_t rect) {
     int left = rect.x < 0 ? 0 : rect.x;
     int top = rect.y < 0 ? 0 : rect.y;
-    int right = rect.x + rect.across > picture->width ? picture->width : rect.x + rect.across;
-    int bottom = rect.y + rect.down > picture->height ? picture->height : rect.y + rect.down;
+    // (The two sums are done in 64 bits: x + width can be too big for an int.)
+    int right = (int64_t)rect.x + rect.width > picture->width ? picture->width : (int)((int64_t)rect.x + rect.width);
+    int bottom = (int64_t)rect.y + rect.height > picture->height ? picture->height : (int)((int64_t)rect.y + rect.height);
     rect_t inside = {left, top, right - left, bottom - top};
-    if (inside.across <= 0 || inside.down <= 0) {
+    if (inside.width <= 0 || inside.height <= 0) {
         rect_t nothing = {0, 0, 0, 0};
         return nothing;
     }

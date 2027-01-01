@@ -49,7 +49,7 @@ PICO_TOP = ["VBUS", "VSYS", "GND", "3V3_EN", "3V3(OUT)", "VREF", "GP28", "GND", 
 
 # What the breadboard has printed along its edges, left to right from the USB end: a short name for
 # each Pico pin, then plain numbers 21 to 30 past the Pico's end. Read from a photo of the real board;
-# the ones in UNREAD were hidden by wires in that photo and are guesses.
+# the few hidden by wires in it were checked against the board by Russell (1 Jan 2027).
 BOARD_TOP = ["5V", "Vs", "G", "3e", "3V", "Vr", "28", "G", "27", "26",
              "Rn", "22", "G", "21", "20", "19", "18", "G", "17", "16"]
 BOARD_BOTTOM = ["TX", "RX", "G", "2", "3", "4", "5", "G", "6", "7",

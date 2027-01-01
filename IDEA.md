@@ -106,6 +106,10 @@ Those count drawing and sending time only. Printing the half-second status line 
 In step needs the screen upright (320 across, 480 down), so the picture's rows are the lines the glass is
 painted by, and leaves under 2 ms between pictures for drawing. How: [screens.md](screens.md).
 
+A round 30 was thought of and turned down (Russell, 1 Jan 2027: "let's not bother"): the chip has a setting
+for its repaint rate (command B1h), and nudged up to 60 a second, in step would be 30.0. It would leave even
+less time to spare (two repaints 33.3 ms, a picture 32.8 ms). Never tested.
+
 **Worked out from the fill, at 75 MHz** (not measured):
 
 | What is sent | Bytes | Time | Best possible fps |

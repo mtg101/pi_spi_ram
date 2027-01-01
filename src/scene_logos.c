@@ -46,9 +46,9 @@ static uint32_t SCENE_DATA(logos, shown_at_us) = 0;
 // The room. The picture, one byte a dot: each is a number, 0 to 255, a row at a time from
 // the top. Its table of 256 colours, in the wire's byte order: colours[n] is the colour of
 // number n. And one row of real colours, made from those two, on its way to the screen.
-static uint8_t SCENE_ROOM(logos, background)[STAGE_ACROSS * STAGE_DOWN];
+static uint8_t SCENE_ROOM(logos, background)[STAGE_WIDTH * STAGE_HEIGHT];
 static uint16_t SCENE_ROOM(logos, colours)[256];
-static uint16_t SCENE_ROOM(logos, row_dots)[STAGE_ACROSS];
+static uint16_t SCENE_ROOM(logos, row_dots)[STAGE_WIDTH];
 
 // unpack_and_send: changes the picture on the screen.
 //
@@ -91,12 +91,12 @@ static void SCENE_CODE(logos, unpack_and_send)(int which_picture) {
 
     screen_wait_for_line(0);
     start = time_us_32();
-    const rect_t all = {0, 0, STAGE_ACROSS, STAGE_DOWN};
+    const rect_t all = {0, 0, STAGE_WIDTH, STAGE_HEIGHT};
     screen_part_begin(all);
-    for (int y = 0; y < STAGE_DOWN; y++) {
+    for (int y = 0; y < STAGE_HEIGHT; y++) {
         // Row y's numbers, looked up in the table, become a row of colours ready to send.
-        packed_colour_row(background + y * STAGE_ACROSS, colours, STAGE_ACROSS, row_dots);
-        screen_part_dots(row_dots, STAGE_ACROSS);
+        packed_colour_row(background + y * STAGE_WIDTH, colours, STAGE_WIDTH, row_dots);
+        screen_part_dots(row_dots, STAGE_WIDTH);
     }
     screen_part_end();
     uint32_t send_us = time_us_32() - start;
@@ -136,18 +136,18 @@ void SCENE_CODE(logos, scene_logos_start)(void) {
 //   frame: that takes a few repaints. A scene showing the pictures in turn carries on in turn
 //   from this one.
 // Parameters:
-//   value   the poke's number, which the loader hands on from the tune: 0 to 127. To this
-//           scene: which picture, by its place in packed_pictures (0 the first). One past
-//           the last picture goes round to the first again (the remainder after dividing by
-//           packed_pictures_count). Any value a uint8_t can hold is taken the same way.
+//   poke_number   the poke's number, which the loader hands on from the tune: 0 to 127. To this
+//                 scene: which picture, by its place in packed_pictures (0 the first). One past
+//                 the last picture goes round to the first again (the remainder after dividing by
+//                 packed_pictures_count). Any value a uint8_t can hold is taken the same way.
 // Returns: nothing (void).
 // Runs from: the scenes' stretch of RAM, only while this scene plays (SCENE_CODE: scenes.h
 //   says how).
 // Before calling: only the loader calls this (scenes.c, through its table of scenes), between
 //   frames, while this scene plays.
 // Leaves: picture_number changed, and whatever unpack_and_send leaves.
-void SCENE_CODE(logos, scene_logos_poke)(uint8_t value) {
-    picture_number = value % packed_pictures_count;
+void SCENE_CODE(logos, scene_logos_poke)(uint8_t poke_number) {
+    picture_number = poke_number % packed_pictures_count;
     unpack_and_send(picture_number);
 }
 

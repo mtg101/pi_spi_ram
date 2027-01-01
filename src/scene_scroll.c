@@ -23,21 +23,21 @@
 
 // How many rows the strip held still at the top is, and how many the part below it that
 // scrolls (432).
-#define LABEL_DOWN 48
-#define CARD_DOWN (STAGE_DOWN - LABEL_DOWN)
+#define LABEL_HEIGHT 48
+#define CARD_HEIGHT (STAGE_HEIGHT - LABEL_HEIGHT)
 
 // Lines moved each frame.
 #define LINES_A_FRAME 2
 
-// The chip's memory line shown at the top of the scrolling part: LABEL_DOWN is "not scrolled
+// The chip's memory line shown at the top of the scrolling part: LABEL_HEIGHT is "not scrolled
 // at all", and the lines up to 479 are the rest of the card.
-static int SCENE_DATA(scroll, top_line) = LABEL_DOWN;
+static int SCENE_DATA(scroll, top_line) = LABEL_HEIGHT;
 
 // This scene's picture: a whole 16-bit one, though it is only needed once, to send the card.
 // dots is the memory, in the wire's byte order; picture is the same memory with its width and
 // height, which is what the drawing functions take (draw.h).
-static uint16_t SCENE_ROOM(scroll, dots)[STAGE_ACROSS * STAGE_DOWN];
-static const picture_t picture = {dots, STAGE_ACROSS, STAGE_DOWN};
+static uint16_t SCENE_ROOM(scroll, dots)[STAGE_WIDTH * STAGE_HEIGHT];
+static const picture_t picture = {dots, STAGE_WIDTH, STAGE_HEIGHT};
 
 // scene_scroll_start: the scene's start: sends the card and switches the chip's scrolling on.
 //
@@ -56,15 +56,15 @@ static const picture_t picture = {dots, STAGE_ACROSS, STAGE_DOWN};
 void SCENE_CODE(scroll, scene_scroll_start)(void) {
     // The card is drawn into the part of the picture below the label strip: a picture in its
     // own right, 320 across and 432 down, that starts 48 rows into the whole one.
-    const picture_t card = {dots + LABEL_DOWN * STAGE_ACROSS, STAGE_ACROSS, CARD_DOWN};
+    const picture_t card = {dots + LABEL_HEIGHT * STAGE_WIDTH, STAGE_WIDTH, CARD_HEIGHT};
     pictures_scroll_card(&card, true);
-    draw_rect(&picture, 0, 0, STAGE_ACROSS, LABEL_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
+    draw_rect(&picture, 0, 0, STAGE_WIDTH, LABEL_HEIGHT, draw_wire_colour(draw_colour(0, 0, 0)));
     text_draw(&picture, 10, 10, "SCENE: SCROLL", 4, draw_wire_colour(draw_colour(255, 255, 255)));
 
     scenes_send_first_picture(&picture);
 
     // Hold the label's rows still; the rest will scroll.
-    screen_scroll_area(LABEL_DOWN, 0);
+    screen_scroll_area(LABEL_HEIGHT, 0);
 }
 
 // scene_scroll_frame: one frame: the card rolls up two lines.
@@ -81,11 +81,11 @@ void SCENE_CODE(scroll, scene_scroll_start)(void) {
 // Leaves: top_line moved on two lines (round to 48 after 478), and the chip showing its
 //   memory from that line.
 void SCENE_CODE(scroll, scene_scroll_frame)(void) {
-    // A count that goes round the card's lines. Taking LABEL_DOWN away makes it 0 to 431,
+    // A count that goes round the card's lines. Taking LABEL_HEIGHT away makes it 0 to 431,
     // "how far the card has rolled"; 2 is added; the remainder after dividing by the card's
-    // 432 lines brings it round; and LABEL_DOWN goes back on, since the chip wants the line
+    // 432 lines brings it round; and LABEL_HEIGHT goes back on, since the chip wants the line
     // of its whole memory.
-    top_line = LABEL_DOWN + (top_line - LABEL_DOWN + LINES_A_FRAME) % CARD_DOWN;
+    top_line = LABEL_HEIGHT + (top_line - LABEL_HEIGHT + LINES_A_FRAME) % CARD_HEIGHT;
     // Sent near the bottom of a repaint; the chip takes it up at the top of the next.
     // Line 481 is in the short rest after the picture's last line (screen.h), so the change
     // lands between two repaints.

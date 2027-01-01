@@ -38,7 +38,7 @@ static void test_the_same_moment_gives_the_same_waves_and_another_moment_others(
 static void test_a_row_is_each_dots_number_looked_up_in_the_colours(void) {
     plasma_make_waves(&plasma, 123);
     uint16_t dots[40];
-    for (int y = 0; y < PLASMA_DOWN; y += 37) {
+    for (int y = 0; y < PLASMA_HEIGHT; y += 37) {
         plasma_row(&plasma, 100, y, 40, colours, dots);
         for (int i = 0; i < 40; i++) {
             TEST_ASSERT_EQUAL_UINT16(5000 + plasma_at(&plasma, 100 + i, y), dots[i]);
@@ -48,11 +48,11 @@ static void test_a_row_is_each_dots_number_looked_up_in_the_colours(void) {
 
 static void test_a_row_asked_for_in_two_pieces_is_the_same_as_in_one(void) {
     plasma_make_waves(&plasma, 9);
-    uint16_t whole[PLASMA_ACROSS], pieces[PLASMA_ACROSS];
-    plasma_row(&plasma, 0, 200, PLASMA_ACROSS, colours, whole);
+    uint16_t whole[PLASMA_WIDTH], pieces[PLASMA_WIDTH];
+    plasma_row(&plasma, 0, 200, PLASMA_WIDTH, colours, whole);
     plasma_row(&plasma, 0, 200, 111, colours, pieces);
-    plasma_row(&plasma, 111, 200, PLASMA_ACROSS - 111, colours, pieces + 111);
-    TEST_ASSERT_EQUAL_UINT16_ARRAY(whole, pieces, PLASMA_ACROSS);
+    plasma_row(&plasma, 111, 200, PLASMA_WIDTH - 111, colours, pieces + 111);
+    TEST_ASSERT_EQUAL_UINT16_ARRAY(whole, pieces, PLASMA_WIDTH);
 }
 
 static void test_nothing_is_made_outside_the_plasma(void) {
@@ -60,14 +60,14 @@ static void test_nothing_is_made_outside_the_plasma(void) {
     uint16_t dots[4] = {1, 2, 3, 4};
     const uint16_t untouched[4] = {1, 2, 3, 4};
     plasma_row(&plasma, 0, -1, 4, colours, dots);
-    plasma_row(&plasma, 0, PLASMA_DOWN, 4, colours, dots);
+    plasma_row(&plasma, 0, PLASMA_HEIGHT, 4, colours, dots);
     plasma_row(&plasma, -1, 10, 4, colours, dots);
-    plasma_row(&plasma, PLASMA_ACROSS - 3, 10, 4, colours, dots);
+    plasma_row(&plasma, PLASMA_WIDTH - 3, 10, 4, colours, dots);
     TEST_ASSERT_EQUAL_UINT16_ARRAY(untouched, dots, 4);
     // The very last dots of the last row are inside.
-    plasma_row(&plasma, PLASMA_ACROSS - 4, PLASMA_DOWN - 1, 4, colours, dots);
-    TEST_ASSERT_EQUAL_UINT16(5000 + plasma_at(&plasma, PLASMA_ACROSS - 1, PLASMA_DOWN - 1), dots[3]);
-    TEST_ASSERT_EQUAL_UINT8(0, plasma_at(&plasma, PLASMA_ACROSS, 0));
+    plasma_row(&plasma, PLASMA_WIDTH - 4, PLASMA_HEIGHT - 1, 4, colours, dots);
+    TEST_ASSERT_EQUAL_UINT16(5000 + plasma_at(&plasma, PLASMA_WIDTH - 1, PLASMA_HEIGHT - 1), dots[3]);
+    TEST_ASSERT_EQUAL_UINT8(0, plasma_at(&plasma, PLASMA_WIDTH, 0));
     TEST_ASSERT_EQUAL_UINT8(0, plasma_at(&plasma, 0, -1));
 }
 
@@ -77,8 +77,8 @@ static void test_the_plasma_is_smooth_along_a_row_and_from_one_frame_to_the_next
     for (uint32_t time = 0; time < 600; time += 97) {
         plasma_make_waves(&plasma, time);
         plasma_make_waves(&other, time + 1);
-        for (int y = 0; y < PLASMA_DOWN; y += 13) {
-            for (int x = 0; x + 1 < PLASMA_ACROSS; x += 3) {
+        for (int y = 0; y < PLASMA_HEIGHT; y += 13) {
+            for (int x = 0; x + 1 < PLASMA_WIDTH; x += 3) {
                 TEST_ASSERT_TRUE(apart(plasma_at(&plasma, x, y), plasma_at(&plasma, x + 1, y)) <= 8);
                 TEST_ASSERT_TRUE(apart(plasma_at(&plasma, x, y), plasma_at(&other, x, y)) <= 20);
             }
@@ -89,8 +89,8 @@ static void test_the_plasma_is_smooth_along_a_row_and_from_one_frame_to_the_next
 static void test_the_plasma_uses_the_whole_round_of_numbers(void) {
     bool seen[256] = {false};
     plasma_make_waves(&plasma, 300);
-    for (int y = 0; y < PLASMA_DOWN; y++) {
-        for (int x = 0; x < PLASMA_ACROSS; x++) {
+    for (int y = 0; y < PLASMA_HEIGHT; y++) {
+        for (int x = 0; x < PLASMA_WIDTH; x++) {
             seen[plasma_at(&plasma, x, y)] = true;
         }
     }

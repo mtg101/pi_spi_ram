@@ -22,12 +22,12 @@
 
 // What is known about one button. Start it as all zeros: up.
 typedef struct {
-    bool down;         // what is believed: is the button held down?
+    bool held_down;       // what is believed: is the button held down?
     uint8_t changed;   // how many looks running it has looked different from that
 } button_t;
 
 // Call at a steady pace with what the pin says right now. True once for each press, at the
 // moment the press is believed; letting go gives nothing. (The detail is in button.c.)
-bool button_pressed(button_t *button, bool down_now);
+bool button_pressed(button_t *button, bool held_down_now);
 
 #endif

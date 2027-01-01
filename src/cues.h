@@ -57,13 +57,13 @@ extern const cue_t cues[];
 extern const int cues_count;
 
 // True if a mark's value is a poke (80 to FF in hex), false if it is a cue.
-bool cues_is_poke(uint8_t value);
+bool cues_is_poke(uint8_t mark_value);
 
 // Returns the number a poke carries: 0 to 127.
-uint8_t cues_poke_number(uint8_t value);
+uint8_t cues_poke_number(uint8_t mark_value);
 
 // Returns the table's line for a mark's value, or NULL if the value is a poke or past the
 // table's end.
-const cue_t *cues_find(uint8_t value);
+const cue_t *cues_cue_of_mark(uint8_t mark_value);
 
 #endif

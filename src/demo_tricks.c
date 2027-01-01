@@ -57,9 +57,9 @@
 
 // In rows: the label strip at the top (48), the card below it (432), and the colour bars
 // that are the card's top half (216). The ramps get the rows that are left, 216 more.
-#define LABEL_DOWN 48
-#define CARD_DOWN (STAGE_DOWN - LABEL_DOWN)
-#define BARS_DOWN (CARD_DOWN / 2)
+#define LABEL_HEIGHT 48
+#define CARD_HEIGHT (STAGE_HEIGHT - LABEL_HEIGHT)
+#define BARS_HEIGHT (CARD_HEIGHT / 2)
 
 // The dots read back in trick J: a run along one row that starts two dots before the first
 // colour bar (white) gives way to the second (yellow), so the answer has a change in it to
@@ -104,7 +104,7 @@ static void __not_in_flash_func(send_command_and_byte)(uint8_t command, uint8_t 
 
 // show_label: shows words in the label strip at the top of the screen.
 //
-// What it does: draws the label strip (the top LABEL_DOWN rows) in the Pico's picture, black
+// What it does: draws the label strip (the top LABEL_HEIGHT rows) in the Pico's picture, black
 //   with white letters, and sends it to the screen. Waits for the painting to reach line 4
 //   first (just past the strip's top: the strip is full width, so it goes down the screen
 //   slower than the painting), so it can take up to one repaint.
@@ -115,8 +115,8 @@ static void __not_in_flash_func(send_command_and_byte)(uint8_t command, uint8_t 
 // Returns: nothing (void).
 // Runs from: RAM (__not_in_flash_func: ram.h says how).
 static void __not_in_flash_func(show_label)(const char *label) {
-    const rect_t strip = {0, 0, STAGE_ACROSS, LABEL_DOWN};
-    draw_rect(&stage_picture, 0, 0, STAGE_ACROSS, LABEL_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
+    const rect_t strip = {0, 0, STAGE_WIDTH, LABEL_HEIGHT};
+    draw_rect(&stage_picture, 0, 0, STAGE_WIDTH, LABEL_HEIGHT, draw_wire_colour(draw_colour(0, 0, 0)));
     text_draw(&stage_picture, 10, 10, label, 4, draw_wire_colour(draw_colour(255, 255, 255)));
     screen_wait_for_line(4);
     screen_send_part(&stage_picture, strip);
@@ -160,7 +160,7 @@ static void __not_in_flash_func(undo_trick)(int trick, bool was_lit) {
         send_command_and_byte(0x26, 0x01);
         break;
     case SHAKE:
-        screen_scroll_to(LABEL_DOWN);   // not scrolled at all: the card's top line at the top
+        screen_scroll_to(LABEL_HEIGHT);   // not scrolled at all: the card's top line at the top
         break;
     default:
         break;
@@ -185,21 +185,21 @@ void __not_in_flash_func(demo_tricks)(void) {
     // ramps are another, the 216 rows below the bars. pictures_ramps wants 320 rows for its
     // four ramps, so only red, green and part of the blue are drawn: the grey never shows
     // (listed in PLAN.md).
-    const picture_t bars = {stage_picture.dots + LABEL_DOWN * STAGE_ACROSS, STAGE_ACROSS, BARS_DOWN};
-    const picture_t ramps = {bars.dots + BARS_DOWN * STAGE_ACROSS, STAGE_ACROSS, CARD_DOWN - BARS_DOWN};
+    const picture_t bars = {stage_picture.dots + LABEL_HEIGHT * STAGE_WIDTH, STAGE_WIDTH, BARS_HEIGHT};
+    const picture_t ramps = {bars.dots + BARS_HEIGHT * STAGE_WIDTH, STAGE_WIDTH, CARD_HEIGHT - BARS_HEIGHT};
     pictures_colour_bars(&bars);
     pictures_ramps(&ramps);
     // For trick J's status line: the colours drawn at the first dot that will be read back
     // (white) and two dots further along (yellow), noted now while they are ordinary colours.
-    uint16_t sent_dot = stage_picture.dots[READ_Y * STAGE_ACROSS + READ_X];
-    uint16_t sent_next = stage_picture.dots[READ_Y * STAGE_ACROSS + READ_X + 2];
+    uint16_t sent_dot = stage_picture.dots[READ_Y * STAGE_WIDTH + READ_X];
+    uint16_t sent_next = stage_picture.dots[READ_Y * STAGE_WIDTH + READ_X + 2];
     // Every dot below the label strip is changed over to the wire's byte order.
-    for (int i = LABEL_DOWN * STAGE_ACROSS; i < STAGE_ACROSS * STAGE_DOWN; i++) {
+    for (int i = LABEL_HEIGHT * STAGE_WIDTH; i < STAGE_WIDTH * STAGE_HEIGHT; i++) {
         stage_picture.dots[i] = draw_wire_colour(stage_picture.dots[i]);
     }
-    draw_rect(&stage_picture, 0, 0, STAGE_ACROSS, LABEL_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
+    draw_rect(&stage_picture, 0, 0, STAGE_WIDTH, LABEL_HEIGHT, draw_wire_colour(draw_colour(0, 0, 0)));
     screen_send_wire_picture(&stage_picture);
-    screen_scroll_area(LABEL_DOWN, 0);   // for trick I: the label stays put, the card scrolls
+    screen_scroll_area(LABEL_HEIGHT, 0);   // for trick I: the label stays put, the card scrolls
 
     int trick = -1;               // the trick that is running; -1 before the first
     bool was_lit = true;          // the backlight, as the button left it, when the trick began
@@ -265,8 +265,8 @@ void __not_in_flash_func(demo_tricks)(void) {
         case BAND: {
             // A band around the middle of the card, its half-height growing from 8 rows to
             // the whole card over the four seconds. 30h: first row and last row, two bytes each.
-            int middle = LABEL_DOWN + CARD_DOWN / 2;
-            int half = 8 + (int)(ms % TRICK_MS) * (CARD_DOWN / 2 - 8) / TRICK_MS;
+            int middle = LABEL_HEIGHT + CARD_HEIGHT / 2;
+            int half = 8 + (int)(ms % TRICK_MS) * (CARD_HEIGHT / 2 - 8) / TRICK_MS;
             int first = middle - half, last = middle + half - 1;
             // Each row number goes as two bytes, its high half first: ">> 8" is the top 8 bits
             // of the number, "& 0xFF" the bottom 8.
@@ -287,10 +287,10 @@ void __not_in_flash_func(demo_tricks)(void) {
                 // and add another, letting the answer overflow. Its low bits are the least
                 // random, so the jump is taken from bit 16 upward (">> 16").
                 seed = seed * 1103515245u + 12345u;
-                screen_scroll_to(LABEL_DOWN + (int)((seed >> 16) % 16));
+                screen_scroll_to(LABEL_HEIGHT + (int)((seed >> 16) % 16));
             } else {
                 // The card's two halves changing places, twice a second.
-                screen_scroll_to((ms / 500) % 2 == 0 ? LABEL_DOWN + CARD_DOWN / 2 : LABEL_DOWN);
+                screen_scroll_to((ms / 500) % 2 == 0 ? LABEL_HEIGHT + CARD_HEIGHT / 2 : LABEL_HEIGHT);
             }
             break;
         default:
