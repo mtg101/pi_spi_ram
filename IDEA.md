@@ -4,14 +4,14 @@
 
 Drive a credit-card-sized colour screen from a Raspberry Pi Pico 2 W, and get smooth 60 fps graphics out of it.
 
-**The whole 480x320 screen is used** (Russell, 31 Dec 2026). The catch: the wire to the screen (SPI) is too slow to send every dot 60 times a second; the sums below say about 25 times at best. So smooth movement has to come from being clever about what is sent.
+**The whole 480x320 screen is used** (Russell, 31 Dec 2026). The catch: the wire to the screen (SPI) is too slow to send every dot 60 times a second: a whole screen goes 30 times a second (measured, below). So smooth movement has to come from being clever about what is sent.
 
 **Use whatever the screen's own hardware offers, however fast the wire turns out to be** (Russell, 31 Dec 2026): it can save RAM, or leave more time to work out effects. So both of these are wanted, not one or the other:
 
 - **Sending only the parts that changed** (painting rectangles).
 - **The screen chip's own scrolling** (the picture slides for three bytes sent).
 
-Using both at once may be possible later "with clever timings or something". How a frame is built from them, and how smooth is smooth enough, is worked out after the real speed is measured.
+Using both at once was a hope at first ("with clever timings or something"); it works (31 Dec 2026: a ball bouncing over a scrolling ground). How a frame is built from them is in "How a frame is built and sent", below.
 
 What to build on top: **a megademo** (decided 1 Jan 2027: "What it's going to be", below).
 
@@ -31,7 +31,9 @@ What to build on top: **a megademo** (decided 1 Jan 2027: "What it's going to be
 | Touch | Resistive. Not needed, so leave it unwired |
 | SD card slot | On the screen board. Not needed at first |
 | Debug probe | Russell has one for the Pico (31 Dec 2026): programs go on, and messages come back, through it |
-| Wires | 8 female-to-female jumper wires, 20 cm or shorter |
+| Wires | 9 female-to-female jumper wires to the screen, 20 cm or shorter |
+| Push button | Between GP15 and ground: turns the screen's backlight off and on |
+| Sound | Two kinds of I2S sound board and small speakers, ordered 1 Jan 2027, not here yet: [sound.md](sound.md) |
 
 The Pico has its header pins fitted (Russell, 31 Dec 2026). The screen's details as its listing gives them, pin by pin, and the two smaller screens: [screens.md](screens.md).
 
@@ -123,12 +125,12 @@ RAM: one full-screen picture is 307,200 bytes. Measured with it in place (31 Dec
   - How: every function of ours is marked `__not_in_flash_func(...)`. A test checks none was missed ([tests.md](tests.md)).
   - **What the rule is worth, measured 1 Jan 2027** (the mixed demo built both ways, about 10 seconds each): drawing a frame took 180 millionths of a second from RAM and 181 from flash, sending it 598 and 599: no real difference, because code this small (5 KiB) sits in the flash's 16 KiB cache. But the flash build ran about 2 frames a second slower (53.9 against 56.0 on like-for-like lines), one more repaint missed around each status line; why isn't known. The rule costs 5,052 bytes of RAM. Russell: "keep the rule for now". To measure again when the code has grown: build with `-DOUR_CODE_IN_FLASH=ON`.
   - **The Pico SDK and the wireless chip's driver stay in flash,** because Russell wants the onboard LED kept (a simple "is it on?" check) and the LED hangs off the wireless chip, whose firmware is about 223 KiB: measured, it does not fit in RAM beside the picture.
-  - Not yet in RAM: our text strings and other constants (the compiler puts them in flash). Tables the effects need fast will be put in RAM by hand.
-- **RAM budget (measured from the build, 31 Dec 2026):** the main block is 512 KiB. The other 8 KiB of the 520 is two side blocks for the stacks: the first core's is 2 KiB; the second core gets one only when it's used. The hello-world uses 10.7 KiB. A 300 KiB picture leaves about 201 KiB. The live numbers are in [memory-report.txt](memory-report.txt), rewritten by every build.
-- **The ARM cores** (the chip also has RISC-V ones; ARM is what the build uses, and mypi_blink found RISC-V had trouble starting the wireless chip). There are two; using the second is not planned yet.
-- One full-screen buffer in RAM holding the picture; DMA sends it (or pieces of it) to the screen while the program gets on with drawing.
+  - Not in RAM: our text strings and other constants (the compiler puts them in flash). That includes the tables the effects look things up in (the sine table, the letters' shapes), and the packed pictures, sprites, film and tunes, which belong there. Moving a table the effects need fast into RAM by hand hasn't been needed or tried: small ones sit in the flash's 16 KiB cache.
+- **RAM budget (measured from the build, 31 Dec 2026):** the main block is 512 KiB. The other 8 KiB of the 520 is two side blocks for the stacks: the first core's is 2 KiB; the second core gets one only when it's used. The first hello-world used 10.7 KiB. Now (1 Jan 2027) about 335 KiB is used, 300 KiB of it the scenes' shared room, which is as big as the biggest scene's picture. The live numbers are in [memory-report.txt](memory-report.txt), rewritten by every build.
+- **The ARM cores** (the chip also has RISC-V ones; ARM is what the build uses, and mypi_blink found RISC-V had trouble starting the wireless chip). There are two; only one is used so far. Trying the second is in the plan, under Later.
+- At first: one full-screen picture in RAM, and the Pico waits while each piece is sent. In the megademo each scene keeps its own kind of picture (below). Sending in the background (DMA) while the program draws is not built: the plan, under Later.
 - Movement is kept smooth by sending only what changed and by the chip's scrolling (see The idea, above); how they fit together is a step in [PLAN.md](PLAN.md).
-- Print the measured fps, draw time and send time through the debug probe (UART on GP0 and GP1, which the screen doesn't use).
+- The measured fps and sending times are printed twice a second, through the debug probe (UART on GP0 and GP1, which the screen doesn't use) and the Pico's own USB.
 
 ## How a frame is built and sent (proposed 31 Dec 2026; agreed by Russell 1 Jan 2027; partly untested)
 
@@ -148,22 +150,22 @@ RAM: one full-screen picture is 307,200 bytes. Measured with it in place (31 Dec
 ## What it's going to be: a megademo (decided 1 Jan 2027)
 
 Russell: "i'm thinking megademo... it's like a 5 disk amiga demo", then "this is what i want to make".
-Several scenes, one after another, in time with a tracker tune. Nothing of it is built yet.
+Several scenes, one after another, in time with a tracker tune. Built so far (1 Jan 2027): the scene loader, nine scenes, and the tune's marks working them, with no sound yet. The list of effects still to make is in [PLAN.md](PLAN.md).
 
 | Question | Answer | Standing |
 |---|---|---|
 | Where it all lives | In flash: about 3.9 MB free, nearly four and a half Amiga floppies (880 KB each) | Measured |
-| How a scene runs | Every scene is built to run from the same stretch of RAM; starting one copies its code in from flash over the last ("overlays": this machine's "insert disk 2"). So all our code still runs from RAM, however much there is. The linker's OVERLAY does it ([src/scenes.h](src/scenes.h)); the build fails if one scene calls another | Built 1 Jan 2027 with two scenes and seen swapping on the board: a load takes about 15 millionths of a second (measured) |
-| How one scene gives way to the next | The same for every scene, done by the loader: backlight off, every screen trick undone, the new scene loaded, its first picture drawn and sent whole, backlight on. A scene is just two functions, "start" and "frame", and never tidies up | Built 1 Jan 2027: dark for 43 ms (measured). Russell: "we need a standard way to end one scene and move to the next" |
-| What stays in RAM throughout | The music player, the screen code and the scene loader | Proposed |
+| How a scene runs | Every scene is built to run from the same stretch of RAM; starting one copies its code in from flash over the last ("overlays": this machine's "insert disk 2"). So all our code still runs from RAM, however much there is. The linker's OVERLAY does it ([src/scenes.h](src/scenes.h)); the build fails if one scene calls another | Built 1 Jan 2027, first with two scenes, now nine, and seen swapping on the board: a load takes 12 to 101 millionths of a second for 184 to about 2,000 bytes (measured) |
+| How one scene gives way to the next | The same for every scene, done by the loader: backlight off, every screen trick undone, the new scene loaded, its first picture drawn and sent whole, backlight on. A scene is just two functions, "start" and "frame" (and "poke" if it wants the tune's pokes), and never tidies up | Built 1 Jan 2027: dark for 41 to 70 ms for most scenes, 110 ms for the one-bit scene (measured). Russell: "we need a standard way to end one scene and move to the next" |
+| What stays in RAM throughout | The scene loader, the screen code, the music player, and the hardware-free code the scenes share (drawing, letters, the unpacker, sprites, the scroller, plasma) | Built: 16.5 KiB of code (measured: [memory-report.txt](memory-report.txt)) |
 | What starts a scene | The tune, from inside the tracker (decided by Russell, 1 Jan 2027: "allowing you to control everything from the tracker"). Effect 8, which does nothing to the sound, is a mark. Values 00 to 7F are **cues**: a line in a table in the program (`src/cues.c`) naming a scene and a setup number the scene reads as it starts (which picture, which sprites), so one scene's code can be many cues: up to 128. Values 80 to FF are **pokes**: a number from 0 to 127 handed to the scene that's playing, to do what it likes with. One catch: OpenMPT plays effect 8 as panning, so a tune with marks pans about when played there | Decided. Built on the PC with tests (the player notes each mark and its moment); on the Pico, a silent click track with marks works the scenes (`demo_cues`): seen on the board 1 Jan 2027, each mark acted on 1 to 24 ms after its moment (measured over 39 marks). Not yet heard |
-| A scene's picture | **Each scene chooses** (Russell: "not every scene has to have a full 300k screen buffer"): the full 16-bit picture (307,200 bytes), 8 bits a dot with a table of 256 colours (153,600), 1 bit a dot (19,200), or none. A scene with its own picture format brings its own code to send it | Built 1 Jan 2027: each scene has a "room" of its own size, all rooms sharing one place in RAM. Seen on the board with two 16-bit scenes (room 307,200 bytes) and a one-bit scene (19,840) |
+| A scene's picture | **Each scene chooses** (Russell: "not every scene has to have a full 300k screen buffer"): the full 16-bit picture (307,200 bytes), 8 bits a dot with a table of 256 colours (153,600), 1 bit a dot (19,200), or none. A scene with its own picture format brings its own code to send it | Built 1 Jan 2027: each scene has a "room" of its own size, all rooms sharing one place in RAM. Seen on the board with 16-bit scenes (room 307,200 bytes), scenes at 8 bits a dot with a table (about 155,000 to 172,000 with their other things), a one-bit scene (19,840) and a silhouette scene with no picture at all (1,280) |
 | What no format changes | The wire: the screen takes 16 bits for every dot sent, whatever the Pico keeps. A whole screen is 307,200 bytes and 29 a second in step, however it's stored. Faster needs fewer dots sent, not smaller dots | Measured (the speed budget above) |
 | Strobes and fades | By the backlight, which is on a Pico pin (GP21): flicking it strobes the whole screen and pulsing it fast dims it, with nothing sent down the wire (Russell: "that is a nice hack to strobe - let's keep it") | Decided, and tested 1 Jan 2027: both work ([screens.md](screens.md)) |
 | Silhouette animations | Two colours, frames kept packed in flash as runs ("17 dark, 40 light..."). From one frame to the next only the edges move, so only those dots are sent | Built and seen on the board 1 Jan 2027 with a stand-in film of 120 frames, a rave dancer made by sums (461 KB in flash, 4 bytes a run): one frame for every repaint, about 1,000 runs and 4,700 bytes of dots a frame, no picture kept in RAM at all (measured). Where real films come from isn't chosen |
 | Still pictures kept in flash | Decided by Russell, 1 Jan 2027: the usual form is 256 colours from a table (one byte a dot), then packed the LZ4 way ("copy these bytes, then repeat so many from so far back"), unpacked into the scene's room at the cut. A full-colour picture, when one is wanted, is packed the same way and just accepted as big | Built and measured on the board 1 Jan 2027 with four test logos (`pictures/`, packed at build time by `tools/pack_pictures.py`, unpacked by `src/packed.c`). From 153,600 bytes each: a flat two-colour logo packs to 5,528 bytes and unpacks in 5.2 ms; a flat logo with a fine grid, 7,711 bytes and 3.9 ms; smooth fades speckled to 256 colours, 43,556 bytes and 13.1 ms; a busy city in the rain, 87,773 bytes and 18.0 ms. Sending one to the screen through its table takes 41.6 ms. Full colour not tried |
 
-## Music (decided 1 Jan 2027; nothing built or tested yet)
+## Music (decided 1 Jan 2027; the player built and measured, nothing heard from the Pico yet)
 
 Russell: "demos work best with music". An old-school tracker tune plays alongside the pictures.
 
@@ -192,13 +194,15 @@ buffer at a time by DMA, so it never waits for the screen; the second core filli
 - **If the picture glitches,** shorten the wires or slow down: 37.5 MHz is the next speed below 75.
 - **Colours wrong?** Check the byte order (the screen wants the high byte first) and the RGB/BGR setting.
 - **The Pico 2 W's onboard LED is on the wireless chip**, not a normal GPIO, so ordinary blink code won't work.
-- **Tearing:** the chip has a sync signal (TE) but this board doesn't bring it out to a pin, so a faint line may appear during fast movement. A possible way round (asking the chip which line it's painting, over the SDO pin) is in [screens.md](screens.md).
+- **Tearing:** the chip has a sync signal (TE) but this board doesn't bring it out to a pin. The way round works (31 Dec 2026): the Pico asks the chip which line it's painting, over the SDO pin, and keeps count in between ([screens.md](screens.md)).
+- **The chip needs quiet after answering a question:** 5 thousandths of a second before the next command, or it can mis-hear it (found and measured 1 Jan 2027: the devlog).
 
 ## Milestones
 
-1. Build and flash a hello-world that prints over USB serial.
+1. Build and flash a hello-world that prints over USB serial. Done, 31 Dec 2026.
 2. Wire the screen and fill it with red, green, then blue at about 20 MHz. Done, 31 Dec 2026.
 3. Raise the SPI speed and measure the full-screen fps. Done, 31 Dec 2026: 75 MHz, 30 a second.
-4. Read something back from the screen, then work out how sending only what changed and the chip's scrolling fit together, from the measured numbers.
+4. Read something back from the screen, then work out how sending only what changed and the chip's scrolling fit together, from the measured numbers. Done, 31 Dec 2026.
 5. Bounce a ball around the whole screen (done, 31 Dec 2026: 58 a second, no tearing), then scroll the whole picture (done the same day: 58 steps a second), each with its fps measured.
-6. Decide what to make, and how to control it (buttons are not chosen yet).
+6. Decide what to make, and how to control it. Done, 1 Jan 2027: a megademo, run by marks in its tune; one button, for the backlight.
+7. The megademo itself: [PLAN.md](PLAN.md).

@@ -1,7 +1,7 @@
 # pi_spi_ram: Claude Code
 
 Claude Code loads this file at the start of every session. What's here: [README.md](README.md). The idea, hardware,
-planned wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.md](screens.md). The wiring on a breadboard: [wiring.md](wiring.md) (its pictures are drawn by `tools/draw_wiring.py`: when the wiring changes, change its list and redraw). The sound boards to try: [sound.md](sound.md). The Pico 2 W itself (pins, the debug probe's wiring, official documents, what's tested): [pico2w.md](pico2w.md). What's left to do: [PLAN.md](PLAN.md). Progress: the devlog,
+wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.md](screens.md). The wiring on a breadboard: [wiring.md](wiring.md) (its pictures are drawn by `tools/draw_wiring.py`: when the wiring changes, change its list and redraw). The sound boards to try: [sound.md](sound.md). The Pico 2 W itself (pins, the debug probe's wiring, official documents, what's tested): [pico2w.md](pico2w.md). What goes into the program at build time: `pictures/`, `sprites/` and `tunes/` (each has a README). What's left to do, and the list of effects to make: [PLAN.md](PLAN.md). Progress: the devlog,
 [docs/index.md](docs/index.md), published by GitHub Pages at https://mtg101.github.io/pi_spi_ram/.
 
 ## Working with Russell on hardware
@@ -53,6 +53,8 @@ How testing works, and how to run it: [tests.md](tests.md). The rules:
   the wireless driver (kept for the onboard LED) stay in flash. The build fails if one of ours lands in flash.
   A megademo scene's functions are declared `SCENE_CODE(scene, name)` instead (`src/scenes.h`): kept in flash
   and copied into a shared stretch of RAM while that scene plays. The build fails if one scene calls another.
+  A new scene goes in: `link/section_extra_post_data.incl`, the list in `src/cues.h`, `src/scenes.c` and
+  `src/scenes.h`, a cue in `src/cues.c`, the seconds in `src/demo_scenes.c`, and `CMakeLists.txt`.
 - **Memory is watched:** every build runs `tools/mem_report.py`, which rewrites `memory-report.txt` (kept in
   git) and prints what changed since the last commit. When RAM or flash use changes, say by how much and why in
   the message, and commit the new report with the change that caused it.
@@ -61,7 +63,9 @@ How testing works, and how to run it: [tests.md](tests.md). The rules:
 - The Pico SDK (2.3.0) and its tools (compiler, cmake, ninja, openocd, picotool) are in `%USERPROFILE%\.pico-sdk`,
   installed by the Raspberry Pi Pico extension. To build without VS Code: put the toolchain, cmake and ninja
   folders from there on the PATH, set `PICO_SDK_PATH`, then `cmake -S . -B build -G Ninja` and `ninja -C build`.
-  Build before saying a code change is done.
+  Build before saying a code change is done. Both builds need Python with Pillow.
+- **GitHub's cppcheck is older than this PC's** and has failed a push that passed here (1 Jan 2027: it wanted a
+  list given a starting value). Give a local list or struct a starting value where it is declared.
 - **Never flash the board or wire anything yourself:** Russell does both. Say what to do and wait.
 - `.vscode/` is committed (the extension needs it); keep the user's folder out of it (`${userHome}`).
 - `reference/` holds pictures saved from the shop listings: on this PC only, never committed (they aren't ours).

@@ -1,7 +1,9 @@
 # The screens
 
-What the shop listings say about the two kinds of screen, read from saved copies of the pages on 31 Dec 2026.
-**Everything here is "as listed": nothing is measured or tested yet.** The pictures it was read from are in
+What the shop listings say about the two kinds of screen, read from saved copies of the pages on 31 Dec 2026,
+and, for the big one, what has been tested on the real board since. **The tables at the top are "as listed";
+whatever has been measured or tested says so, with its date.** The two small screens are untested. The
+pictures the listings were read from are in
 `reference/` on Russell's PC (not in git: they're the sellers' and customers' pictures).
 
 ## The big one: LAFVIN 4.0" TFT (Amazon UK B0CQ87KN3Q)
@@ -125,7 +127,7 @@ when the screen lies on its side **with the pins on the right.**
 - **Reading back** (needs the SDO pin wired): the chip's ID (04h, D3h), and the colours in its memory (2Eh,
   always as 18 bits). Useful for board tests: the Pico can check the picture really arrived.
 - **Brightness commands** (51h, 53h, 55h) exist, but on this board the backlight is wired to the LED pin, so they
-  probably do nothing here (a guess). Dimming would be done by the Pico pulsing the LED pin.
+  probably do nothing here (a guess). Dimming is done by the Pico pulsing the LED pin (tested 1 Jan 2027: below).
 
 **Tearing and "vblank":**
 

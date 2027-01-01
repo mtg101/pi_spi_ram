@@ -19,7 +19,7 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 ## Do next, in order
 
-### Now: building frames
+### Now: the megademo
 
 The screen shows whole pictures from the Pico's RAM at 75 MHz, the Pico's fastest, and answers questions over a
 ninth wire. Sent in step with the glass's repaint, a whole picture shows with no tearing 28.9 times a second;
@@ -55,7 +55,8 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
       tremolo, volume slides, sample offset, and the E-effects (the treble filter, fine slides, glide by
       notes, wave shapes, retune, pattern loop, retrigger, note cut, note delay, pattern delay). Next:
       Russell listens to a tune that uses them (one of his from OpenMPT, or any MOD in
-      `reference/tunes/`). Left out, with reasons in [src/player.h](src/player.h): EF (invert loop) and 8.
+      `reference/tunes/`). Left out, with the reason in [src/player.h](src/player.h): EF (invert loop). Effect 8
+      is the megademo's mark (step 1).
       Test tunes:
       [tunes/](tunes/README.md); `mod_play` in the PC tests' build turns one into a .wav.
       Passes when they sound right to Russell, and a tiny test tune made in the tests gives the same numbers
@@ -65,11 +66,12 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
       PC's sound and needs 2.5% of a core. Left: the sound itself (I2S to a board, step 2), and the
       player running alongside the scenes.
    3. S3M tunes, then XM tunes (each a bigger job than the last).
-   4. Pictures in time with the music: the player says which row it is on.
+   4. Pictures in time with the music: built without sound (step 1: the tune's marks). To come: scenes
+      that react to what the player is doing (each channel's volume and note), from the list below.
 
 ## Scenes and effects to make
 
-The megademo's shopping list: nothing here is built, and the order isn't chosen. What shapes every one of
+The megademo's shopping list. Three are started (marked below); the order of the rest isn't chosen. What shapes every one of
 them: the wire carries a whole screen 29 times a second, or 58 with every other row
 (interlacing); anything that changes only part of the screen can run at 58.
 

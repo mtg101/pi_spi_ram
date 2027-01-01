@@ -30,9 +30,12 @@ pyserial (`pip install pillow pyserial`; Pillow is also needed by every build, t
 
 The code in `src/` is split in two:
 
-- **Hardware-free files** (`draw.c`: drawing into the picture in RAM, colour sums; scrolling later): plain C that
-  never touches the Pico, so the same files also build and run on the PC.
-- **Hardware files** (`main.c`; SPI, DMA and the screen's commands later): only run on the Pico.
+- **Hardware-free files:** plain C that never touches the Pico, so the same files also build and run on the PC.
+  Drawing and letters (`draw.c`, `text.c`, `pictures.c`, `bits.c`), the effects' sums (`sine.c`, `sprites.c`,
+  `scroller.c`, `plasma.c`, `silhouette.c`), unpacking pictures (`packed.c`), the tune's marks (`cues.c`), the
+  tracker player (`mod.c`, `voice.c`, `pitch.c`, `player.c`, `tunes.c`) and the button's logic (`button.c`).
+- **Hardware files:** only run on the Pico. `main.c`, the screen over SPI (`screen.c`), what every demo shares
+  (`stage.c`), the scene loader (`scenes.c`), every scene (`scene_*.c`) and every demo (`demo_*.c`).
 
 The first kind gets tested on the PC, quickly and without the board. The second kind can only be tested on the
 board. No simulator (Russell, 31 Dec).
@@ -42,7 +45,11 @@ the PC, where there's no flash, it does nothing.
 
 **A new hardware-free file** goes in three lists: `OUR_FILES` in `CMakeLists.txt`, `OUR_FILES` in
 `tests/CMakeLists.txt`, and its tests get a new `tests/test_<name>.c` added to `tests/CMakeLists.txt` and to
-`unit_tests` in `tools/run_tests.py`.
+`unit_tests` and `cppcheck` in `tools/run_tests.py`.
+
+**Some of what's tested is made at build time** by Python tools, into C files in the build folder: the
+silhouette film (`tools/make_silhouette.py`), the tunes (`tools/embed_tunes.py`) and the packed pictures and
+sprite sheets (`tools/pack_pictures.py`). Both builds, the Pico's and the PC tests', run them.
 
 ## Unit tests
 
@@ -55,7 +62,9 @@ tests with gcc to cover the difference.
 
 ## Picture tests
 
-`tests/frames.c` draws whole 480x320 frames with the real drawing code and saves each as raw bytes.
+`tests/frames.c` draws whole frames with the real drawing code (480x320, and 320x480 for the screen upright, as
+the scenes use it) and saves each as raw bytes. A scene's own file can't run on the PC, so a scene's picture is
+made here from the same hardware-free pieces the scene uses.
 `tools/picture_check.py` turns each into a PNG and compares it, dot for dot, with the PNG of the same name in
 `tests/expected/`, which is kept in git.
 
@@ -71,13 +80,15 @@ python tools/picture_check.py --accept ramps    # or: --accept all
 ## Board tests
 
 `tools/board_test.py` flashes `build/pi_spi_ram.elf` through the debug probe (openocd), then reads the probe's
-serial port for a few seconds (pyserial) and checks the lines the program prints: today the counted hello
-line, the 150 MHz clock, the LED changing, and a colour worked out by the drawing code on the Pico itself; later,
-measured numbers such as `fps=24.8`. The program is the demo itself, not a special test program.
+serial port for a few seconds (pyserial) and checks the lines the program prints: the counted hello line,
+the 150 MHz clock, the LED changing, and a colour worked out by the drawing code on the Pico itself. The rest of
+each line is the running demo's own measurements (frames a second, bytes sent, how long the sending took), which
+are read by eye, not checked. The program is the demo itself, not a special test program. The measuring tools
+(`demo_music`, `demo_quiet`) print fewer lines than it expects, and it says so.
 
 Only one program can have a serial port open at a time. If a serial monitor is holding the probe's port, the
 test says so and listens on the Pico's own USB port instead (the program prints the same lines to both). Tried on
-the board 31 Dec 2026: 7 of 7 pass.
+the board 31 Dec 2026.
 
 **Run only when Russell asks,** having said the board is wired and plugged in ([pico2w.md](pico2w.md) has the
 probe's wiring).
@@ -93,8 +104,9 @@ probe's wiring).
 
 `tools/mem_report.py` runs at the end of every build, and again in the one command. It reads the linker's map
 file and adds up where every byte went: RAM and flash, split into ours, the Pico SDK, USB serial, the wireless
-chip's driver and firmware, the C library; the stacks; our own big things in RAM by name (the picture buffer will
-show there).
+chip's driver and firmware, the C library; the stacks; our own big things in RAM by name; and each megademo
+scene's code and room (all scenes share one stretch of RAM and one room, each counted once). It describes the
+demo that `src/main.c` runs: code no demo in use calls is left out of the program.
 
 - It saves the result as [memory-report.txt](memory-report.txt), which is kept in git, and prints what changed
   since the last commit: memory can't creep up unnoticed, and each commit's diff shows its cost.
