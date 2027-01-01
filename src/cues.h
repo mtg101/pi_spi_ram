@@ -31,6 +31,7 @@ enum {
     SCENE_SPRITES,
     SCENE_SCROLLER,
     SCENE_PLASMA,
+    SCENE_STARS,
     SCENES
 };
 

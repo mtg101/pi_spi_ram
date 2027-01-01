@@ -17,7 +17,7 @@ the Raspberry Pi Pico extension for VS Code puts them. It ends with a summary, o
 | Pico build | Builds the real program for the Pico | The compiler has any warning about our own files |
 | in RAM | Runs the memory report ([memory-report.txt](memory-report.txt)) | A function of ours landed in flash |
 | PC build | Builds the hardware-free files and their tests with the PC's compiler | Any warning, again |
-| unit tests | Runs `tests/test_draw.c`, `test_mod.c`, `test_button.c`, `test_voice.c`, `test_pitch.c`, `test_player.c`, `test_bits.c`, `test_silhouette.c`, `test_tunes.c`, `test_packed.c`, `test_cues.c`, `test_sprites.c`, `test_scroller.c` and `test_plasma.c` | A sum gives the wrong answer |
+| unit tests | Runs `tests/test_draw.c`, `test_mod.c`, `test_button.c`, `test_voice.c`, `test_pitch.c`, `test_player.c`, `test_bits.c`, `test_silhouette.c`, `test_tunes.c`, `test_packed.c`, `test_cues.c`, `test_sprites.c`, `test_scroller.c`, `test_plasma.c` and `test_stars.c` | A sum gives the wrong answer |
 | picture tests | Draws whole frames and compares them with `tests/expected/` | A single dot differs, or a picture is new |
 | cppcheck | Reads the code looking for likely mistakes | It finds one |
 | board test | Only with `--board`: flashes the Pico and reads what it prints | The lines are missing or wrong |
@@ -32,7 +32,7 @@ The code in `src/` is split in two:
 
 - **Hardware-free files:** plain C that never touches the Pico, so the same files also build and run on the PC.
   Drawing and letters (`draw.c`, `text.c`, `pictures.c`, `bits.c`), the effects' sums (`sine.c`, `sprites.c`,
-  `scroller.c`, `plasma.c`, `silhouette.c`), unpacking pictures (`packed.c`), the tune's marks (`cues.c`), the
+  `scroller.c`, `plasma.c`, `stars.c`, `silhouette.c`), unpacking pictures (`packed.c`), the tune's marks (`cues.c`), the
   tracker player (`mod.c`, `voice.c`, `pitch.c`, `player.c`, `tunes.c`) and the button's logic (`button.c`).
 - **Hardware files:** only run on the Pico. `main.c`, the screen over SPI (`screen.c`), what every demo shares
   (`stage.c`), the scene loader (`scenes.c`), every scene (`scene_*.c`) and every demo (`demo_*.c`).

@@ -17,6 +17,47 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: Starfields, flying at you and sliding past
+
+The cheapest effect there is for a screen fed down a slow wire: only the stars change, a few hundred
+dots out of 153,600. So where plasma had to pick between a small window and half speed, stars get the
+whole screen at full speed.
+
+![Stars flying at you behind the Nullwave logo, and three layers sliding past](media/2027-01-01-stars.webp)
+
+Two setups, 240 stars each:
+
+- **3D (cue 11).** Each star has a place in space, and every frame it comes a little nearer. Where it
+  shows is the oldest trick in 3D: divide by the distance. A far star sits near the middle and barely
+  moves; as it nears, the same sideways place is divided by less and less, so it slides outward faster
+  and faster. Near stars are brighter, and the nearest are two dots wide. They pass *behind* the
+  Nullwave logo: a star is drawn only where the picture is its background colour.
+- **2D (cue 12).** Three layers sliding sideways over black, the near layer big, bright and four times
+  as fast as the far one: how the hedge rushes past a train window while the hills crawl.
+
+A poke from the tune changes the speed (the 2D field's last speed runs backwards).
+
+Each frame the scene makes a list of what changed: rub out where each star was, draw where it is, as
+runs of one or two dots, put in order down the screen. Each run is sent just after the glass's painting
+has passed its row. If the sending falls behind the painting, that is safe too: it sends flat out
+until it has caught up.
+
+| Measured on the board | 3D behind the logo (cue 11) | 2D, three layers (cue 12) |
+|---|---|---|
+| Frames a second | 58.0 to 58.3 | 58.0 |
+| Sent each frame | 445 to 500 runs, about 1,000 bytes of dots | 640 runs, 1,920 bytes of dots |
+| The cut | dark for 48 ms | dark for 43 ms |
+
+Every run also costs 11 bytes saying where it goes, so a frame is about 6,500 to 9,000 bytes on the
+wire (worked out, not measured): a fortieth of a whole screen. The scene's code is 1,016 bytes, loaded
+in 55 millionths of a second; its room is 171,576 bytes, mostly the picture at one byte a dot. Neither
+setup lost a frame to the status line, which the scroller and plasma both do.
+
+One small flaw left in: a star that crosses another that is standing still can rub it out until that
+one next moves. Only the farthest stars are ever still, and on the screen it doesn't show.
+
+Ten scenes now, and the test tune is 61 seconds with 36 marks, the stars first.
+
 ## 2027-01-01: Plasma, through a window and over everything
 
 The slow swirl of colour every demo has had since 1990. Each dot gets a number by adding up waves that

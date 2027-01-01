@@ -30,6 +30,7 @@ set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/pictures.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pitch.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/plasma.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/stars.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/player.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/scroller.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/silhouette.c
@@ -149,6 +150,11 @@ target_include_directories(test_plasma PRIVATE ../src)
 target_compile_options(test_plasma PRIVATE ${STRICT})
 target_link_libraries(test_plasma PRIVATE unity)
 
+add_executable(test_stars test_stars.c ${OUR_FILES})
+target_include_directories(test_stars PRIVATE ../src)
+target_compile_options(test_stars PRIVATE ${STRICT})
+target_link_libraries(test_stars PRIVATE unity)
+
 # mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
 add_executable(mod_play mod_play.c ${OUR_FILES})
 target_include_directories(mod_play PRIVATE ../src)
@@ -184,3 +190,4 @@ add_test(NAME test_cues COMMAND test_cues)
 add_test(NAME test_sprites COMMAND test_sprites)
 add_test(NAME test_scroller COMMAND test_scroller)
 add_test(NAME test_plasma COMMAND test_plasma)
+add_test(NAME test_stars COMMAND test_stars)

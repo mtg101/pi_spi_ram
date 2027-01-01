@@ -15,6 +15,7 @@
 #include "packed.h"
 #include "pictures.h"
 #include "plasma.h"
+#include "stars.h"
 #include "scroller.h"
 #include "silhouette.h"
 #include "sprites.h"
@@ -224,6 +225,48 @@ int main(int argc, char **argv) {
             }
         }
         failed |= save_picture(argv[1], "plasma_window", &upright);
+
+        // Stars flying at you behind the same logo, 100 frames in, as the stars scene's first
+        // setup makes them: drawn only where the picture is its background colour.
+        static star_t field[240];
+        uint16_t star_table[STARS_SHADES + 1] = {0};
+        uint32_t state = 2027;
+        stars_colours(false, star_table);
+        stars_scatter_3d(field, 240, &state);
+        for (int frame = 0; frame < 100; frame++) {
+            stars_fly(field, 240, 8, DOWN, ACROSS, &state);
+        }
+        for (int y = 0; y < ACROSS; y++) {
+            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+        }
+        for (int i = 0; i < 240; i++) {
+            stars_spot_t spot = {0, 0, 0, 0};
+            stars_spot_3d(&field[i], DOWN, ACROSS, &spot);
+            for (int at = 0; at < spot.size * spot.size; at++) {
+                int place = (spot.y + at / spot.size) * DOWN + spot.x + at % spot.size;
+                if (numbers[place] == numbers[0]) {
+                    dots[place] = star_table[spot.shade];
+                }
+            }
+        }
+        failed |= save_picture(argv[1], "stars_3d", &upright);
+
+        // And the three layers that slide sideways, over black, after 50 frames.
+        stars_scatter_2d(field, 240, DOWN, ACROSS, &state);
+        for (int frame = 0; frame < 50; frame++) {
+            stars_drift(field, 240, 1, DOWN);
+        }
+        for (int place = 0; place < DOWN * ACROSS; place++) {
+            dots[place] = 0;
+        }
+        for (int i = 0; i < 240; i++) {
+            stars_spot_t spot = {0, 0, 0, 0};
+            stars_spot_2d(&field[i], &spot);
+            for (int at = 0; at < spot.size * spot.size; at++) {
+                dots[(spot.y + at / spot.size) * DOWN + spot.x + at % spot.size] = star_table[spot.shade];
+            }
+        }
+        failed |= save_picture(argv[1], "stars_2d", &upright);
     }
 
     return failed;

@@ -10,9 +10,9 @@ scrolling, every other row, and sending each piece just behind the glass's repai
 
 **So far** (1 Jan 2027): data goes down the wire to the screen at 75 million bits a second (an SPI clock of
 75 MHz, the fastest this Pico can make), which is a whole screen's worth 30 times a second. That is the speed of
-the wire, not of the picture: the glass itself repaints about 58 times a second. Nine scenes play on it, each
+the wire, not of the picture: the glass itself repaints about 58 times a second. Ten scenes play on it, each
 loaded from flash into the same stretch of RAM: a bouncing ball, a scroll, a one-bit block, a silhouette film of a
-dancer, an interlaced wobble, still pictures unpacked from flash, animated sprites, a sine scroller and plasma.
+dancer, an interlaced wobble, still pictures unpacked from flash, animated sprites, a sine scroller, plasma and starfields.
 Most run at one frame for every repaint of the glass, about 58 a second. A tracker player written here plays
 MOD tunes, and marks in the tune say when each scene starts and what it does. **There is no sound yet:** the
 sound boards haven't arrived, so the player keeps time silently.

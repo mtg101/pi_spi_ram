@@ -116,5 +116,8 @@ void scene_scroller_poke(uint8_t value);
 void scene_plasma_start(void);
 void scene_plasma_frame(void);
 void scene_plasma_poke(uint8_t value);
+void scene_stars_start(void);
+void scene_stars_frame(void);
+void scene_stars_poke(uint8_t value);
 
 #endif

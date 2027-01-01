@@ -30,6 +30,9 @@ const cue_t cues[] = {
     // Plasma: through the round window in the Nullwave logo, or over the whole screen (scene_plasma.c).
     /* 0F */ {SCENE_PLASMA, 0},
     /* 10 */ {SCENE_PLASMA, 1},
+    // Starfields: 3D, flying behind the Nullwave logo, or 2D, three layers sliding past (scene_stars.c).
+    /* 11 */ {SCENE_STARS, 0},
+    /* 12 */ {SCENE_STARS, 1},
 };
 const int cues_count = (int)(sizeof cues / sizeof cues[0]);
 

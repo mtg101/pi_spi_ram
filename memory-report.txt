@@ -3,7 +3,7 @@ Made by tools/mem_report.py from the build's map file. Don't edit by hand.
 Every size is given in bytes and in KiB (1 KiB = 1,024 bytes).
 
 RAM: the main block is 524,288 bytes (512.0 KiB)
-  RAM, ours: code                                      16,880 bytes     16.5 KiB
+  RAM, ours: code                                      18,464 bytes     18.0 KiB
   RAM, ours: the scenes' shared room (pictures)       307,456 bytes    300.2 KiB
   RAM, ours: the scenes' shared stretch (code and variables)    1,992 bytes      1.9 KiB
   RAM, ours: variables                                  5,589 bytes      5.5 KiB
@@ -15,8 +15,8 @@ RAM: the main block is 524,288 bytes (512.0 KiB)
   RAM, C library: code                                  1,548 bytes      1.5 KiB
   RAM, RAM-to-flash stepping stones: code                 184 bytes      0.2 KiB
   RAM, padding between pieces                              40 bytes      0.0 KiB
-RAM used                                              343,152 bytes    335.1 KiB
-RAM free                                              181,136 bytes    176.9 KiB
+RAM used                                              344,736 bytes    336.7 KiB
+RAM free                                              179,552 bytes    175.3 KiB
 
 Our own big things in RAM (1,024 bytes (1.0 KiB) or more), counted in the lines above
   big: player_mix                                       3,180 bytes      3.1 KiB
@@ -33,6 +33,7 @@ Scenes: one at a time in RAM. Code and variables are copied from flash; a room i
   scene: sprites: code and variables                    1,992 bytes      1.9 KiB
   scene: scroller: code and variables                   1,312 bytes      1.3 KiB
   scene: plasma: code and variables                       740 bytes      0.7 KiB
+  scene: stars: code and variables                      1,016 bytes      1.0 KiB
   scene: ball: room                                   307,200 bytes    300.0 KiB
   scene: scroll: room                                 307,200 bytes    300.0 KiB
   scene: mono: room                                    19,840 bytes     19.4 KiB
@@ -42,14 +43,15 @@ Scenes: one at a time in RAM. Code and variables are copied from flash; a room i
   scene: sprites: room                                172,256 bytes    168.2 KiB
   scene: scroller: room                               158,080 bytes    154.4 KiB
   scene: plasma: room                                 158,180 bytes    154.5 KiB
+  scene: stars: room                                  171,576 bytes    167.6 KiB
 
 Stacks: outside the main block, in two side blocks of 4,096 bytes (4.0 KiB) each
   stack, first core                                     2,048 bytes      2.0 KiB
   stack, second core (0 until that core is used)            0 bytes      0.0 KiB
 
 Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
-  flash, ours: constants                              656,744 bytes    641.4 KiB
-  flash, everyone's: text strings                       2,748 bytes      2.7 KiB
+  flash, ours: constants                              657,816 bytes    642.4 KiB
+  flash, everyone's: text strings                       2,792 bytes      2.7 KiB
   flash, Pico SDK: code                                20,350 bytes     19.9 KiB
   flash, Pico SDK: constants                              501 bytes      0.5 KiB
   flash, Pico SDK: other                                  168 bytes      0.2 KiB
@@ -62,6 +64,6 @@ Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
   flash, C library: code                                  652 bytes      0.6 KiB
   flash, C library: other                                   8 bytes      0.0 KiB
   flash, RAM-to-flash stepping stones: code               144 bytes      0.1 KiB
-flash used (with the copy of what loads into RAM)     958,300 bytes    935.8 KiB
+flash used (with the copy of what loads into RAM)     962,020 bytes    939.5 KiB
 
 All of our functions run from RAM.

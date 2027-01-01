@@ -66,6 +66,8 @@ set(OUR_FILES
     src/sine.c
     src/scene_plasma.c
     src/plasma.c
+    src/scene_stars.c
+    src/stars.c
     src/packed.c
     src/silhouette.c
     src/bits.c

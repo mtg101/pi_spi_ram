@@ -2,10 +2,15 @@
 
 The megademo is worked from the tracker: effect 8 in a tune is a mark, and its value is a cue
 (cut to a scene) or a poke (a number for the scene that's playing). See src/cues.h. Until there
-is a real tune with marks in it, this makes one: seven patterns of a plain click track, 54
+is a real tune with marks in it, this makes one: eight patterns of a plain click track, 61
 seconds long, with marks in channel 4. The newest scene is played first.
 
-    pattern 6   (played first) cue 0F: plasma through the round window in the Nullwave logo.
+    pattern 7   (played first) cue 11: stars flying at you, behind the Nullwave logo.
+                Row 12, poke 2: faster. Row 20, poke 3: faster still. Row 28, poke 0: as
+                it began. Row 32, cue 12: three layers of stars sliding sideways; row 44,
+                poke 2: faster; row 54, poke 3: back the other way.
+
+    pattern 6   cue 0F: plasma through the round window in the Nullwave logo.
                 Row 16, poke 0: rainbow colours. Row 32, cue 10: plasma over the whole
                 screen, interlaced; row 48, poke 2: fire colours.
 
@@ -43,9 +48,10 @@ MARKS = [(0, 0, 0x05), (0, 16, 0x81), (0, 32, 0x82), (0, 48, 0x83),
          (3, 0, 0x01), (3, 32, 0x02),
          (4, 0, 0x09), (4, 16, 0x81), (4, 32, 0x0A), (4, 48, 0x82),
          (5, 0, 0x0E), (5, 20, 0x0C), (5, 32, 0x83), (5, 44, 0x0D), (5, 56, 0x80),
-         (6, 0, 0x0F), (6, 16, 0x80), (6, 32, 0x10), (6, 48, 0x82)]
-PATTERNS = 7
-ORDER = [6, 5, 4, 0, 1, 2, 3]     # the order the patterns are played in
+         (6, 0, 0x0F), (6, 16, 0x80), (6, 32, 0x10), (6, 48, 0x82),
+         (7, 0, 0x11), (7, 12, 0x82), (7, 20, 0x83), (7, 28, 0x80), (7, 32, 0x12), (7, 44, 0x82), (7, 54, 0x83)]
+PATTERNS = 8
+ORDER = [7, 6, 5, 4, 0, 1, 2, 3]     # the order the patterns are played in
 
 
 def click():
