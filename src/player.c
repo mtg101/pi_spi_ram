@@ -126,9 +126,9 @@ static void __not_in_flash_func(play_row)(player_t *player) {
         bool struck = false;
         if (note.period != 0 && player->sample[channel] != 0) {
             uint16_t period = pitch_tuned(note.period, player->tuning[channel]);
-            bool glide = (note.effect == 0x3 || note.effect == 0x5) && player->period[channel] != 0;
+            bool gliding = (note.effect == 0x3 || note.effect == 0x5) && player->period[channel] != 0;
             bool late = note.effect == 0xE && x == 0xD && y != 0;
-            if (glide) {
+            if (gliding) {
                 player->target[channel] = period;    // not struck: the pitch slides there
             } else if (late) {
                 player->waiting[channel] = period;   // struck on a later tick (play_tick)
