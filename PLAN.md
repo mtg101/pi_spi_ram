@@ -7,7 +7,8 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 ## Questions for Russell
 
 - **Where do the megademo's silhouette films come from?** The scene and its packing take any two-colour
-  film; the one showing is a stand-in made by sums (`tools/make_silhouette.py`: four discs drifting). Drawn
+  film; the one showing is a stand-in made by sums (`tools/make_silhouette.py`: a jointed figure rave dancing, as
+  Russell asked, "the sort of thing we'll want to show for the real demo"). Drawn
   frames, traced video, 3D shapes turned by a PC tool: not chosen.
 - **Try for a round 30?** The glass repaints about 57.74 times a second (it varies: see Later), so in step is 28.9. The chip has a setting
   for its repaint rate (command B1h): nudged up to 60, in step would be 30.0, with even less time to spare
@@ -73,7 +74,7 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
 - **The one-bit scene's slow start.** Turning a whole one-bit screen into colours takes about 70 ms as
   written (a dot at a time: `bits_row` in `src/bits.c`). Working a byte at a time would make it several
   times quicker. Only the cut is slow (dark for 110 ms); its frames keep up.
-- **How much more could a silhouette frame send?** The film's frames (about 600 runs) fit in a repaint, but
+- **How much more could a silhouette frame send?** The dancer's frames (about 1,000 runs) fit in a repaint, but
   the time measured is mostly waiting for the painting. To find the limit: time a frame's sending with no
   waiting, and try merging nearby runs into fewer, bigger pieces (each run costs 11 bytes to say where it goes).
 

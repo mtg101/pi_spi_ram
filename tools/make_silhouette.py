@@ -1,6 +1,6 @@
 """Makes the silhouette scene's animation: a looping two-colour film, packed as changes only.
 
-The film here is a stand-in made by sums: a few discs drifting round and merging, 320 dots
+The film here is a stand-in made by sums: a jointed figure dancing to a beat, 320 dots
 across and 480 down. What matters is the packing, which would suit any two-colour film.
 
 Each frame is stored only as what differs from the frame before: a list of "runs", each
@@ -31,30 +31,99 @@ import sys
 ACROSS, DOWN = 320, 480
 FRAMES = 120
 
-# The discs: radius, then how far each swings across and down, how many times it goes round
-# in one loop of the film, and where in its swing it starts (as a part of a whole turn).
-DISCS = [
-    (58, 95, 150, 1, 1, 0.00, 0.25),
-    (44, 110, 170, 1, 2, 0.30, 0.10),
-    (36, 100, 180, 2, 1, 0.55, 0.70),
-    (50, 70, 120, 1, 1, 0.80, 0.45),
-]
-
 ALL = (1 << ACROSS) - 1
+
+# The film loops after FRAMES frames, and the dancer moves to a beat: four beats to the loop.
+# At 58 frames a second that is about 116 beats a minute.
+BEATS = 4
+
+
+def add_limb(rows, start, start_radius, end, end_radius):
+    """Inks a limb: a fat line from one point to another, round at both ends, that may be
+    fatter at one end. Its outline is the two end discs and the four-cornered piece joining
+    them. On any one row all of that is a single stretch of ink, from its leftmost point to
+    its rightmost."""
+    (ax, ay), (bx, by) = start, end
+    length = math.hypot(bx - ax, by - ay)
+    # The four corners of the joining piece: out to each side of both ends.
+    corners = []
+    if length > 0:
+        side_x, side_y = -(by - ay) / length, (bx - ax) / length
+        corners = [(ax + side_x * start_radius, ay + side_y * start_radius),
+                   (bx + side_x * end_radius, by + side_y * end_radius),
+                   (bx - side_x * end_radius, by - side_y * end_radius),
+                   (ax - side_x * start_radius, ay - side_y * start_radius)]
+    top = max(0, math.ceil(min(ay - start_radius, by - end_radius)))
+    bottom = min(DOWN - 1, math.floor(max(ay + start_radius, by + end_radius)))
+    for y in range(top, bottom + 1):
+        found = []
+        for cx, cy, radius in ((ax, ay, start_radius), (bx, by, end_radius)):
+            if abs(y - cy) <= radius:
+                half = math.sqrt(radius * radius - (y - cy) ** 2)
+                found += [cx - half, cx + half]
+        for i in range(len(corners)):
+            (x1, y1), (x2, y2) = corners[i], corners[(i + 1) % len(corners)]
+            if y1 != y2 and min(y1, y2) <= y <= max(y1, y2):
+                found.append(x1 + (x2 - x1) * (y - y1) / (y2 - y1))
+        if not found:
+            continue
+        left, right = max(0, math.ceil(min(found))), min(ACROSS - 1, math.floor(max(found)))
+        if left <= right:
+            rows[y] |= ((1 << (right - left + 1)) - 1) << left
 
 
 def frame(number):
-    """One frame: for every row, a whole number whose bit x is 1 where column x is ink."""
+    """One frame: for every row, a whole number whose bit x is 1 where column x is ink.
+
+    The dancer is a jointed figure seen from the front. Every joint's angle is a sum of
+    smooth swings that fit a whole number of times into the loop, so the last frame runs
+    straight into the first."""
     turn = 2 * math.pi * (number % FRAMES) / FRAMES
+    beat = BEATS * turn             # once round for every beat
+    half = BEATS / 2 * turn         # once round for every two beats: left, right
     rows = [0] * DOWN
-    for radius, swing_x, swing_y, rounds_x, rounds_y, start_x, start_y in DISCS:
-        centre_x = round(ACROSS / 2 + swing_x * math.sin(rounds_x * turn + 2 * math.pi * start_x))
-        centre_y = round(DOWN / 2 + swing_y * math.sin(rounds_y * turn + 2 * math.pi * start_y))
-        for y in range(max(0, centre_y - radius), min(DOWN, centre_y + radius + 1)):
-            half = math.isqrt(radius * radius - (y - centre_y) ** 2)
-            left, right = max(0, centre_x - half), min(ACROSS - 1, centre_x + half)
-            if left <= right:
-                rows[y] |= ((1 << (right - left + 1)) - 1) << left
+
+    def along(point, angle, length, side):
+        """The point "length" away from "point". The angle is 0 for straight down and swings
+        outwards and up as it grows; side is -1 for the dancer's left-hand limbs, 1 for right."""
+        return (point[0] + side * length * math.sin(angle), point[1] + length * math.cos(angle))
+
+    # The hips bounce down on every beat and sway from side to side; the body leans with the sway.
+    hips = (160 + 14 * math.sin(half), 292 + 9 * math.cos(beat))
+    lean = 0.13 * math.sin(half) + 0.04 * math.sin(beat)
+    chest = (hips[0] + 88 * math.sin(lean), hips[1] - 88 * math.cos(lean))
+    neck = (chest[0] + 16 * math.sin(lean), chest[1] - 16 * math.cos(lean))
+    nod = lean * 1.6 + 0.10 * math.sin(beat + 0.8)
+    head = (neck[0] + 30 * math.sin(nod), neck[1] - 30 * math.cos(nod))
+
+    add_limb(rows, hips, 25, chest, 29)             # the body
+    add_limb(rows, chest, 10, head, 10)             # the neck
+    add_limb(rows, head, 25, head, 25)              # the head
+
+    for side in (-1, 1):
+        # One arm is high while the other is lower, and both pump on the beat.
+        swing = math.sin(half) * side
+        shoulder = (chest[0] + side * 33 * math.cos(lean), chest[1] + side * 33 * math.sin(lean) - 4)
+        upper = 2.15 + 0.55 * swing + 0.22 * math.sin(beat)
+        elbow = along(shoulder, upper, 50, side)
+        fore = upper + 0.55 + 0.45 * math.sin(beat + 1.0) - 0.25 * swing
+        hand = along(elbow, fore, 46, side)
+        add_limb(rows, chest, 14, shoulder, 13)     # the shoulder
+        add_limb(rows, shoulder, 13, elbow, 10)     # the upper arm
+        add_limb(rows, elbow, 10, hand, 8)          # the forearm
+        add_limb(rows, hand, 11, hand, 11)          # the hand
+
+        # Step-touch: each leg in turn swings out and bends at the knee.
+        lift = max(0.0, swing)
+        hip = (hips[0] + side * 14, hips[1] + 6)
+        thigh = 0.16 + 0.30 * lift + 0.05 * math.cos(beat)
+        knee = along(hip, thigh, 70, side)
+        shin = thigh - 0.42 * lift - 0.10 * (1 + math.cos(beat)) / 2
+        ankle = along(knee, shin, 68, side)
+        toe = (ankle[0] + side * 22, ankle[1] + 3)
+        add_limb(rows, hip, 16, knee, 13)           # the thigh
+        add_limb(rows, knee, 13, ankle, 9)          # the shin
+        add_limb(rows, ankle, 9, toe, 7)            # the foot
     return rows
 
 

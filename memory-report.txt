@@ -36,7 +36,7 @@ Stacks: outside the main block, in two side blocks of 4,096 bytes (4.0 KiB) each
   stack, second core (0 until that core is used)            0 bytes      0.0 KiB
 
 Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
-  flash, ours: constants                              288,946 bytes    282.2 KiB
+  flash, ours: constants                              462,010 bytes    451.2 KiB
   flash, everyone's: text strings                       1,840 bytes      1.8 KiB
   flash, Pico SDK: code                                19,362 bytes     18.9 KiB
   flash, Pico SDK: constants                              501 bytes      0.5 KiB
@@ -50,6 +50,6 @@ Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
   flash, C library: code                                  208 bytes      0.2 KiB
   flash, C library: other                                   8 bytes      0.0 KiB
   flash, RAM-to-flash stepping stones: code               144 bytes      0.1 KiB
-flash used (with the copy of what loads into RAM)     573,548 bytes    560.1 KiB
+flash used (with the copy of what loads into RAM)     746,612 bytes    729.1 KiB
 
 All of our functions run from RAM.

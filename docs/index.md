@@ -17,6 +17,31 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: The film is a rave dancer
+
+Russell: "it would be good if our silhouette movie was of someone rave dancing - as that's the sort of
+thing we'll want to show for the real demo". So the stand-in film changed from drifting discs to a dancer:
+a jointed figure seen from the front, still made by sums in the PC tool. Hips bounce on the beat and sway,
+arms pump overhead one higher than the other, legs step-touch, four beats to a loop of 120 frames. Every
+limb is a fat round-ended line, and every joint's swing fits a whole number of times into the loop, so the
+last frame runs into the first.
+
+![The dancer, arms up, in black on orange](media/2027-01-01-dancer.webp)
+
+| Measured | Discs | Dancer |
+|---|---|---|
+| Runs in a frame | about 600 | about 950, at most 1,164 |
+| Bytes of dots in a frame | about 10,000 | about 4,700 |
+| Time to send a frame | up to 15.8 ms | 11.9 ms, at most 12.4 |
+| Frames a second | one a repaint | one a repaint (58.2, glass at 57.9) |
+| The film in flash | 288 KB | 461 KB |
+
+The dancer has far more outline than the discs, most of it creeping a dot or two a frame: nearly twice the
+runs for half the dots. It still keeps pace with the glass's painting. The film is stored as plain tables in
+the program: every run one 32-bit number (column, row, how many dots, ink or paper), and a table of where
+each frame's runs begin. Most runs are one to three dots, so a tighter format could halve it; not needed
+while 3.4 MB of flash is free. Russell: "yep dancer looks good".
+
 ## 2027-01-01: A silhouette film, and a fault run to ground
 
 **The film.** The fourth scene is a two-colour film, the Amiga-demo kind: black shapes on orange. It keeps
