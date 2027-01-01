@@ -50,7 +50,7 @@
 #define SCENE_ROOM(scene, name) __attribute__((section(".sceneroom_" #scene "." #name))) name
 
 // The scenes, in the order they are shown.
-#define SCENES 3
+#define SCENES 4
 
 // Cuts to scene number "which" (0 to SCENES - 1) and plays it for so many seconds.
 //
@@ -68,6 +68,10 @@ void scenes_run(unsigned which, uint32_t seconds);
 // once; the count of bad ones is in the status line).
 void scenes_first_picture(const picture_t *picture);
 
+// For a scene's frame, if it wants its sending counted in the status line: how many separate
+// pieces it sent this frame, how many bytes of dots, and how long the sending took.
+void scenes_sent(uint32_t pieces, uint32_t bytes, uint32_t took_us);
+
 // Each scene's two functions. Only scenes.c calls these, after loading the scene.
 void scene_ball_start(void);
 void scene_ball_frame(void);
@@ -75,5 +79,7 @@ void scene_scroll_start(void);
 void scene_scroll_frame(void);
 void scene_mono_start(void);
 void scene_mono_frame(void);
+void scene_silhouette_start(void);
+void scene_silhouette_frame(void);
 
 #endif

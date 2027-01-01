@@ -43,10 +43,13 @@ set(OUR_FILES
     src/demo_mixed.c
     src/demo_tricks.c
     src/demo_scenes.c
+    src/demo_quiet.c
     src/scenes.c
     src/scene_ball.c
     src/scene_scroll.c
     src/scene_mono.c
+    src/scene_silhouette.c
+    src/silhouette.c
     src/bits.c
     src/button.c
     src/draw.c
@@ -55,7 +58,17 @@ set(OUR_FILES
     src/screen.c
     )
 
-add_executable(pi_spi_ram ${OUR_FILES})
+# The silhouette scene's film is made by a Python program at build time (tools/make_silhouette.py),
+# as a C file of numbers in the build folder. It is big, so it is never committed.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/tools/make_silhouette.py
+            ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c
+    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tools/make_silhouette.py
+    VERBATIM)
+
+add_executable(pi_spi_ram ${OUR_FILES} ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c)
 target_include_directories(pi_spi_ram PRIVATE src)
 
 # Strict warnings, as errors, on our own files only (the SDK's files keep the SDK's settings).
@@ -100,7 +113,6 @@ if(OUR_CODE_IN_FLASH)
     message(WARNING "OUR_CODE_IN_FLASH is on: our code runs from flash. For measuring only.")
 endif()
 
-find_package(Python3 COMPONENTS Interpreter)
 if(OUR_CODE_IN_FLASH)
 elseif(Python3_Interpreter_FOUND)
     add_custom_command(TARGET pi_spi_ram POST_BUILD

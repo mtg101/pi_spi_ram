@@ -23,4 +23,8 @@ void demo_tricks(void);
 // (scenes.h).
 void demo_scenes(void);
 
+// A measuring tool: how long the chip must be left alone after answering a question before it
+// hears the next thing properly. The numbers come out in the status line.
+void demo_quiet(void);
+
 #endif

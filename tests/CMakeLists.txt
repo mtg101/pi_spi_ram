@@ -28,9 +28,24 @@ set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/pictures.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pitch.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/player.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/silhouette.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/text.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/voice.c
 )
+
+# The silhouette film is made by a Python program at build time (tools/make_silhouette.py).
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/../tools/make_silhouette.py
+            ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c
+    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/../tools/make_silhouette.py
+    VERBATIM)
+# Built once, as a little library every program links: many programs each making the same
+# file at the same moment trip over one another.
+add_library(silhouette_data STATIC ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c)
+target_include_directories(silhouette_data PRIVATE ../src)
+link_libraries(silhouette_data)
 
 # Unity, the test framework (someone else's code: see unity/LICENSE.txt).
 add_library(unity STATIC unity/unity.c)
@@ -79,6 +94,11 @@ target_include_directories(test_bits PRIVATE ../src)
 target_compile_options(test_bits PRIVATE ${STRICT})
 target_link_libraries(test_bits PRIVATE unity)
 
+add_executable(test_silhouette test_silhouette.c ${OUR_FILES})
+target_include_directories(test_silhouette PRIVATE ../src)
+target_compile_options(test_silhouette PRIVATE ${STRICT})
+target_link_libraries(test_silhouette PRIVATE unity)
+
 # mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
 add_executable(mod_play mod_play.c ${OUR_FILES})
 target_include_directories(mod_play PRIVATE ../src)
@@ -107,3 +127,4 @@ add_test(NAME test_voice COMMAND test_voice)
 add_test(NAME test_player COMMAND test_player)
 add_test(NAME test_pitch COMMAND test_pitch)
 add_test(NAME test_bits COMMAND test_bits)
+add_test(NAME test_silhouette COMMAND test_silhouette)

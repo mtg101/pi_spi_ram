@@ -17,6 +17,49 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: A silhouette film, and a fault run to ground
+
+**The film.** The fourth scene is a two-colour film, the Amiga-demo kind: black shapes on orange. It keeps
+no picture in RAM at all. A PC tool makes the film at build time (a stand-in for now: four discs drifting
+and merging, 120 frames) and packs each frame as only the runs of dots that differ from the frame before:
+"row 200, from column 57, 3 dots become ink". The scene reads a frame's runs from flash and sends them
+straight to the screen. They go top to bottom, and a row's runs are held back until the glass's painting
+has passed that row, so nothing tears.
+
+![The film's first frame: four black discs on orange](media/2027-01-01-silhouette.webp)
+
+| Measured on the board | |
+|---|---|
+| Frames a second | 55.0 to 56.6, with the glass repainting 56.27 times: one frame a repaint |
+| Runs sent in a frame | about 600, at most 750 |
+| Bytes of dots in a frame | 8,300 to 10,600 (a whole picture is 307,200) |
+| The scene's room in RAM | 1,280 bytes: one row of ink and one of paper |
+| The whole film in flash | 288,016 bytes |
+
+Russell: "basically looks good - silhouette works".
+
+**The fault.** Three odd things had been seen, each only once: the ball scene drawn over the scroll scene's
+card; a read-back check answering `0000`; and tonight the scroll scene's title scrolling away with the card,
+when it should be held still. Each is the chip not hearing one command. And each came straight after a
+question to the chip.
+
+This chip mis-hears whatever is said next for a while after one of its longer answers: found on 31 Dec, when
+a wait of 2 thousandths of a second cured it and the code was given 2.5. A measuring tool (`demo_quiet.c`)
+asked, waited, asked again, a hundred times at each wait:
+
+| Wait after the first question | Wrong second answers in 100 |
+|---|---|
+| 2.0 ms and under | 100, every round |
+| 2.5 ms | 100 in the first round after starting; 0 in every later round |
+| 3.0 ms and over | 0, every round |
+
+So the edge is sharp, it moves, and 2.5 was sitting on it. The bad starts were all ones where the glass
+repainted slowly (about 56.2 a second, not 57.9): the chip's own clock seems to run slower on some starts,
+and the quiet it needs stretches with it. The wait is now 5 thousandths of a second. Why the chip's clock
+differs from start to start still isn't known.
+
+Next: cues from the tune, which needs the music player on the Pico.
+
 ## 2027-01-01: A scene owns its picture
 
 Until now one 307,200-byte picture sat in RAM for everything to draw in. Now there isn't one. Each scene has

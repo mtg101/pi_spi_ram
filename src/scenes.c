@@ -22,6 +22,7 @@ extern uint8_t __scenes_start[], __scenes_end[], __rooms_start[];
 extern const uint8_t __load_start_scene_ball[], __load_stop_scene_ball[], __room_size_ball[];
 extern const uint8_t __load_start_scene_scroll[], __load_stop_scene_scroll[], __room_size_scroll[];
 extern const uint8_t __load_start_scene_mono[], __load_stop_scene_mono[], __room_size_mono[];
+extern const uint8_t __load_start_scene_silhouette[], __load_stop_scene_silhouette[], __room_size_silhouette[];
 
 // What an empty part of the stretch is filled with. To the Pico's processor the two bytes
 // DE DE are an instruction that means "stop: this is not code". So if anything ever jumped
@@ -40,6 +41,8 @@ static const struct {
     {"scroll", scene_scroll_start, scene_scroll_frame, __load_start_scene_scroll, __load_stop_scene_scroll,
      __room_size_scroll},
     {"mono", scene_mono_start, scene_mono_frame, __load_start_scene_mono, __load_stop_scene_mono, __room_size_mono},
+    {"silhouette", scene_silhouette_start, scene_silhouette_frame, __load_start_scene_silhouette,
+     __load_stop_scene_silhouette, __room_size_silhouette},
 };
 
 // A watch on a fault seen on 1 Jan 2027 and not yet explained: once, a scene's first picture
@@ -63,6 +66,18 @@ static bool __not_in_flash_func(arrived)(const picture_t *picture, int x, int y)
     bad_wanted[0] = wanted[0];
     bad_wanted[1] = wanted[1];
     return false;
+}
+
+// What the running scene says it sent since the last status line (scenes_sent).
+static uint32_t sent_pieces, sent_bytes, sent_us, sent_longest_us;
+
+void __not_in_flash_func(scenes_sent)(uint32_t pieces, uint32_t bytes, uint32_t took_us) {
+    sent_pieces += pieces;
+    sent_bytes += bytes;
+    sent_us += took_us;
+    if (took_us > sent_longest_us) {
+        sent_longest_us = took_us;
+    }
 }
 
 void __not_in_flash_func(scenes_first_picture)(const picture_t *picture) {
@@ -112,6 +127,7 @@ void __not_in_flash_func(scenes_run)(unsigned which, uint32_t seconds) {
     }
     uint32_t cut_us = time_us_32() - cut_start;
 
+    sent_pieces = sent_bytes = sent_us = sent_longest_us = 0;   // the first picture isn't a frame
     absolute_time_t time_up = make_timeout_time_ms(seconds * 1000);
     uint32_t frames = 0;
     while (absolute_time_diff_us(get_absolute_time(), time_up) > 0) {
@@ -122,14 +138,17 @@ void __not_in_flash_func(scenes_run)(unsigned which, uint32_t seconds) {
             continue;       // not time for a status line yet: straight on to the next frame
         }
         uint32_t fps_x100 = stage_fps_x100(frames);
-        char what[240];
+        char what[320];
         snprintf(what, sizeof what,
-                 "scene %s, cut %lu: %u bytes loaded in %lu us, room %u bytes, dark for %lu us, %lu bad cuts (last read %02X%02X, sent %02X%02X): %lu frames, fps %lu.%02lu",
+                 "scene %s, cut %lu: %u bytes loaded in %lu us, room %u bytes, dark for %lu us, %lu bad cuts (last read %02X%02X, sent %02X%02X): %lu frames, fps %lu.%02lu, a frame sent %lu pieces, %lu bytes in %lu us (longest %lu us)",
                  scenes[which].name, (unsigned long)cuts, (unsigned)size, (unsigned long)load_us, (unsigned)room_size,
                  (unsigned long)cut_us, (unsigned long)bad_cuts, bad_got[0], bad_got[1], bad_wanted[0],
                  bad_wanted[1], (unsigned long)frames, (unsigned long)(fps_x100 / 100),
-                 (unsigned long)(fps_x100 % 100));
+                 (unsigned long)(fps_x100 % 100), (unsigned long)(sent_pieces / frames),
+                 (unsigned long)(sent_bytes / frames), (unsigned long)(sent_us / frames),
+                 (unsigned long)sent_longest_us);
         stage_line(what);
         frames = 0;
+        sent_pieces = sent_bytes = sent_us = sent_longest_us = 0;
     }
 }

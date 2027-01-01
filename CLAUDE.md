@@ -23,7 +23,8 @@ planned wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.m
 
 How testing works, and how to run it: [tests.md](tests.md). The rules:
 
-- **A changed or new expected picture is accepted only on Russell's yes,** after he's looked at old and new.
+- **A changed or new expected picture is Claude's to accept** (Russell, 1 Jan 2027: "i'll leave it up to you"): look at
+  old and new first, accept only a change that was meant, and say in the message which pictures were accepted and why.
 - **Board tests run only when Russell asks,** having said the board is wired and plugged in.
 - **Run `python tools/run_tests.py` before saying anything's done** (everything but the board test; no window).
 - Code lives in `src/`: hardware-free files (built on the PC too, and tested there) apart from hardware files.

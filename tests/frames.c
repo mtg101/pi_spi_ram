@@ -13,6 +13,7 @@
 
 #include "draw.h"
 #include "pictures.h"
+#include "silhouette.h"
 
 // The real screen's size.
 #define ACROSS 480
@@ -100,6 +101,19 @@ int main(int argc, char **argv) {
         bits_row(&card, 0, y, DOWN, draw_colour(255, 220, 0), draw_colour(0, 0, 72), dots + y * DOWN);
     }
     failed |= save_picture(argv[1], "mono_card", &upright);
+
+    // The silhouette film: its first frame, and the frame a third of the way round.
+    memset(card_bits, 0, sizeof card_bits);
+    silhouette_play(&card, 0);
+    for (int shown = 0; shown < 2; shown++) {
+        for (int y = 0; y < ACROSS; y++) {
+            bits_row(&card, 0, y, DOWN, draw_colour(0, 0, 0), draw_colour(255, 140, 0), dots + y * DOWN);
+        }
+        failed |= save_picture(argv[1], shown == 0 ? "silhouette_first" : "silhouette_third", &upright);
+        for (int step = 1; step <= SILHOUETTE_FRAMES / 3; step++) {
+            silhouette_play(&card, step);
+        }
+    }
 
     return failed;
 }

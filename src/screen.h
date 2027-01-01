@@ -45,6 +45,15 @@ void screen_part_begin(rect_t part);
 void screen_part_dots(const uint16_t *dots, int count);
 void screen_part_end(void);
 
+// Sends a run of dots along one row, starting at (x, y): the quickest way to change a few dots.
+// The dots are in the wire's byte order. Every run costs 11 bytes on top of its dots (saying
+// where it goes).
+void screen_run(int x, int y, int count, const uint16_t *dots);
+
+// How long the glass's painting takes to move down one line, in thousand-millionths of a
+// second (about 35,000), as measured at the start.
+uint32_t screen_line_ns(void);
+
 // Undoes every trick a scene might have left on (scrolling, a strip held still, inverted
 // colours, a band, eight colours, red and blue swapped, another brightness curve), so the
 // chip shows its memory as a plain picture again. The picture itself and the backlight are
@@ -75,7 +84,7 @@ uint16_t screen_chip(void);
 // when_us, if given, is set to the moment of the answer on the Pico's clock (millionths of a
 // second since it started): the answer is only useful together with when it was true.
 //
-// This takes two and a half thousandths of a second, because the chip needs quiet after one
+// This takes five thousandths of a second, because the chip needs quiet after one
 // of its longer answers (screen.c says more).
 uint16_t screen_line(uint64_t *when_us);
 

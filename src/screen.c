@@ -45,9 +45,15 @@
 
 // After one of the longer answers (the chip's name, the line being painted) the chip mis-hears
 // whatever is said to it next for a while: found by experiment, 31 Dec 2026. A question asked
-// too soon gets the answer 0, and a picture sent too soon put the chip to sleep. A thousandth
-// of a second was too short a wait and two was enough; this is two and a half, in millionths.
-#define QUIET_US 2500
+// too soon gets the answer 0, and a picture sent too soon put the chip to sleep.
+//
+// Measured 1 Jan 2027 (demo_quiet.c, 100 tries at each wait): the edge is sharp and it moves.
+// Two thousandths of a second always failed. Two and a half, the wait used until then, passed
+// every time once the chip had been running a while, and failed every time in the first
+// seconds of one start. That start was one where the glass repainted slowly (56.3 a second,
+// not the usual 57.9): the chip's own clock seems to run slower on some starts, and everything
+// it times stretches with it. So the wait is now five thousandths, twice the edge, in millionths.
+#define QUIET_US 5000
 
 // The clock speed in use for sending, so it can be put back after a read.
 static uint32_t send_speed_hz;
@@ -287,6 +293,17 @@ void __not_in_flash_func(screen_part_end)(void) {
     gpio_put(PIN_CS, 1);
 }
 
+void __not_in_flash_func(screen_run)(int x, int y, int count, const uint16_t *dots) {
+    int last_x = x + count - 1;
+    const uint8_t columns[4] = {(uint8_t)(x >> 8), (uint8_t)(x & 0xFF), (uint8_t)(last_x >> 8), (uint8_t)(last_x & 0xFF)};
+    const uint8_t rows[4] = {(uint8_t)(y >> 8), (uint8_t)(y & 0xFF), (uint8_t)(y >> 8), (uint8_t)(y & 0xFF)};
+    gpio_put(PIN_CS, 0);
+    send_command(CMD_COLUMNS, columns, sizeof columns);
+    send_command(CMD_ROWS, rows, sizeof rows);
+    send_command(CMD_PICTURE_DATA, (const uint8_t *)dots, (size_t)count * 2);
+    gpio_put(PIN_CS, 1);
+}
+
 void __not_in_flash_func(screen_scroll_area)(int still_at_top, int still_at_bottom) {
     // 33h: three numbers, two bytes each, high byte first: lines held still at the top, lines
     // that scroll, lines held still at the bottom. They must add up to 480.
@@ -388,6 +405,10 @@ void __not_in_flash_func(screen_find_beat)(void) {
     if (repaints > 0) {
         repaint_ns = gap_ns / repaints;
     }
+}
+
+uint32_t __not_in_flash_func(screen_line_ns)(void) {
+    return (uint32_t)(repaint_ns / LINES_PER_REPAINT);
 }
 
 uint32_t __not_in_flash_func(screen_repaints_x100)(void) {

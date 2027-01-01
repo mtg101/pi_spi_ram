@@ -17,7 +17,7 @@ the Raspberry Pi Pico extension for VS Code puts them. It ends with a summary, o
 | Pico build | Builds the real program for the Pico | The compiler has any warning about our own files |
 | in RAM | Runs the memory report ([memory-report.txt](memory-report.txt)) | A function of ours landed in flash |
 | PC build | Builds the hardware-free files and their tests with the PC's compiler | Any warning, again |
-| unit tests | Runs `tests/test_draw.c`, `test_mod.c`, `test_button.c`, `test_voice.c`, `test_pitch.c`, `test_player.c` and `test_bits.c` | A sum gives the wrong answer |
+| unit tests | Runs `tests/test_draw.c`, `test_mod.c`, `test_button.c`, `test_voice.c`, `test_pitch.c`, `test_player.c`, `test_bits.c` and `test_silhouette.c` | A sum gives the wrong answer |
 | picture tests | Draws whole frames and compares them with `tests/expected/` | A single dot differs, or a picture is new |
 | cppcheck | Reads the code looking for likely mistakes | It finds one |
 | board test | Only with `--board`: flashes the Pico and reads what it prints | The lines are missing or wrong |
@@ -60,8 +60,9 @@ tests with gcc to cover the difference.
 `tests/expected/`, which is kept in git.
 
 When a picture is new or has changed, the test fails and the new PNG is saved in `build-tests/pictures/`, with a
-second PNG marking the differing dots in red. **Russell looks at old and new, and it's accepted only on his
-yes:**
+second PNG marking the differing dots in red. **Someone looks at old and new before it's accepted.** Since 1 Jan 2027 that is
+Claude's job (Russell: "i'll leave it up to you"): only a change that was meant is accepted, and the message
+says which pictures and why:
 
 ```
 python tools/picture_check.py --accept ramps    # or: --accept all

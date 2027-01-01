@@ -6,6 +6,9 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 ## Questions for Russell
 
+- **Where do the megademo's silhouette films come from?** The scene and its packing take any two-colour
+  film; the one showing is a stand-in made by sums (`tools/make_silhouette.py`: four discs drifting). Drawn
+  frames, traced video, 3D shapes turned by a PC tool: not chosen.
 - **Try for a round 30?** The glass repaints about 57.74 times a second (it varies: see Later), so in step is 28.9. The chip has a setting
   for its repaint rate (command B1h): nudged up to 60, in step would be 30.0, with even less time to spare
   (two repaints 33.3 ms, a picture 32.8 ms). Untested.
@@ -24,18 +27,14 @@ every repaint, 58 a second, with no tearing. The chip's own scrolling moves the 
 for three bytes a step, and can't tear. Mixed together, a ball bounces over an endless scrolling ground under
 a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 Dec).
 
-1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). Three scenes already
+1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). Four scenes already
    swap for ever, each loaded from flash into the same stretch of RAM and each with a picture of its own
-   kind (`demo_scenes`; devlog, 1 Jan). Next,
+   kind; the fourth is a silhouette film that keeps no picture at all (`demo_scenes`; devlog, 1 Jan). Next,
    in order:
-   1. **A silhouette scene:** a two-colour animation kept packed in flash, sending only the dots that
-      changed. To find out: how many frames a second, and how many bytes a frame. The one-bit picture code
-      is there (`src/bits.c`); turning a whole one-bit screen into colours takes about 70 ms as written (a dot
-      at a time), so make it work a byte at a time first.
-   2. **Cues from the tune** (needs the player on the Pico, step 3): which scene starts when. A list of
+   1. **Cues from the tune** (needs the player on the Pico, step 3): which scene starts when. A list of
       positions and rows, or effect 8 in the tune as a marker: Russell to choose.
-   3. **Packing pictures,** when a scene first needs one.
-   4. **Every other row:** the one screen trick not yet tried ([screens.md](screens.md), "Tricks for the
+   2. **Packing pictures,** when a scene first needs one.
+   3. **Every other row:** the one screen trick not yet tried ([screens.md](screens.md), "Tricks for the
       megademo"): send odd rows one frame and even the next, and measure whether it fits in a repaint.
 2. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
    signal wires, 3.3V, any free pins). A PCM5102A board: stereo out of a 3.5 mm socket, into Russell's powered
@@ -65,17 +64,18 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
 
 ## Later
 
-- **A scene's first picture that didn't arrive.** Seen once by Russell (1 Jan: the ball drew over the scroll
-  scene's card) and once by a read-back check (one start where 6 cuts in a row read back wrong; 19 other
-  starts had none). That start was also one with an odd repaint rate (56.22), so it may be the same
-  mystery as the next item. The loader reads three dots back after every cut and counts bad ones in the
-  status line, with the bytes. Caught again that evening, on another 56.22 start: one cut of 12 read back
-  `0000` where `180D` was sent. All zeros looks like the chip not answering, more than a picture not arriving
-  (a guess): if so the odd rate may itself be a wrong measurement, since it's worked out from the chip's answers.
-- **Why does the glass's repaint rate change from start to start?** Measured 57.74 to 57.91 a second on
-  31 Dec, then 59.5 and 56.25 on 1 Jan, with the same code. Likely the screen chip's own oscillator drifting
-  with heat or voltage (a guess). Russell, 1 Jan: leave it until more of the demo engine is in place. A test
-  for then: from cold, print the rate every few seconds for ten minutes, light on and then off.
+- **Why does the glass's repaint rate change from start to start?** Measured 57.74 to 57.91 a second on most
+  starts, but 56.2 to 56.3 on some and 59.5 once, with the same code. The chip's own clock seems to run at
+  a different speed on those starts: on a 56.3 start the quiet it needs after answering a question was longer
+  too (devlog, 1 Jan). Why it differs isn't known. Russell, 1 Jan: leave it until more of the demo engine is
+  in place. A test for then: from cold, print the rate every few seconds for ten minutes, light on and then
+  off.
+- **The one-bit scene's slow start.** Turning a whole one-bit screen into colours takes about 70 ms as
+  written (a dot at a time: `bits_row` in `src/bits.c`). Working a byte at a time would make it several
+  times quicker. Only the cut is slow (dark for 110 ms); its frames keep up.
+- **How much more could a silhouette frame send?** The film's frames (about 600 runs) fit in a repaint, but
+  the time measured is mostly waiting for the painting. To find the limit: time a frame's sending with no
+  waiting, and try merging nearby runs into fewer, bigger pieces (each run costs 11 bytes to say where it goes).
 
 - **Use both cores** (Russell, 31 Dec: "we'll certainly want to try using both the cores at some point just to
   learn how it works"). A first try could be small: the second core flashing the LED or drawing half the picture.
