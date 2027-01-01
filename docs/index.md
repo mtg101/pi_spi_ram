@@ -17,6 +17,33 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: Reading a tracker tune
+
+The music will be old-school tracker tunes, played by a player written here from nothing, a piece at a time,
+because how tracker players work is one of the things to learn. MOD first (the Amiga's own format), then S3M
+and XM.
+
+Piece one is the reader. A MOD file is two kinds of thing: up to 31 **samples** (short recorded sounds), and
+**patterns**, grids of 64 rows by 4 channels where each cell says "start this sample at this pitch" and gives
+one effect. The reader opens a tune and hands back its samples, the order its patterns play in, and any cell.
+It makes no sound yet.
+
+Four chiptunes by CityXen (CXN) are the first tunes to test with, used under their terms: free to use, with
+credit ([tunes](https://github.com/mtg101/pi_spi_ram/tree/main/tunes)). They show how little a chiptune
+needs: the biggest is 13,262 bytes, and most of their looping "samples" are 34 to 130 bytes, one wiggle of a
+wave played round and round. A few rows of Aardvark Anomaly as our reader sees them (note, sample, effect, for
+each channel):
+
+```
+03 | A-1 01 ... | ... .. C00 | ... .. ... | ... .. ... |
+12 | F-1 01 10A | ... .. ... | ... .. ... | ... .. ... |
+19 | A-1 01 ... | ... .. ... | ... .. ... | D#3 02 047 |
+```
+
+`C00` sets the volume to nothing (the note stops), `10A` slides the pitch up, `047` is an arpeggio: three
+notes swapped so fast they sound like a chord. Next: playing one sample at one pitch into a sound file on the
+PC.
+
 ## 2027-01-01: Is running from RAM worth it? And a plan for sound
 
 All our own code runs from the Pico's RAM, not from flash where programs normally live: a rule made on day one

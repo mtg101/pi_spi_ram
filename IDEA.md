@@ -145,6 +145,21 @@ RAM: one full-screen picture is 307,200 bytes. Measured with it in place (31 Dec
 | When too much changes for one repaint | One frame for every two repaints (28.87 a second), still without tearing. About 253 full-width lines fit in one repaint | Sums; the whole-screen case seen working |
 | Drawing time | Small changes leave most of each 17.3 ms free. Big ones need the sending done in the background (DMA) or the second core drawing | Not started |
 
+## Music (decided 1 Jan 2027; nothing built or tested yet)
+
+Russell: "demos work best with music". An old-school tracker tune plays alongside the pictures.
+
+| Question | Answer |
+|---|---|
+| Where the tunes live | In flash: about 3.9 MB is free (measured) and a tune is usually 50 to 300 KB. Read straight from there, not copied to RAM |
+| How sound leaves the Pico | Through a small I2S sound board. Two kinds are tried: [sound.md](sound.md) |
+| Tune formats | All three: MOD (the Amiga's own, 4 channels), S3M and XM (the later PC trackers'). MOD first |
+| The player | Written here, not borrowed (Russell: "i'd like to understand how tracker players were/are written"). Hardware-free, so tested on the PC |
+| The tunes | Russell has OpenMPT, which saves all three formats, so they can be his own. Which tunes isn't chosen. The repo is public: anything else needs a licence that allows it |
+
+Proposed, not agreed or tested: 22,050 samples a second to begin with; the sound handed to the board a
+buffer at a time by DMA, so it never waits for the screen; the second core filling the buffers.
+
 ## Gotchas
 
 - **SPI speed comes in steps.** At a 150 MHz system clock the choices near the top are 75 or 37.5 MHz. **The ST7796S datasheet only promises about 15 MHz** (checked 31 Dec 2026: [screens.md](screens.md)); 75 MHz works on this board all the same (measured: the speed budget above).

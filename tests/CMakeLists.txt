@@ -22,6 +22,7 @@ endforeach()
 # Our hardware-free files: add each new one here.
 set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/draw.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/mod.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pictures.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/text.c
 )
@@ -43,6 +44,16 @@ target_include_directories(test_draw PRIVATE ../src)
 target_compile_options(test_draw PRIVATE ${STRICT})
 target_link_libraries(test_draw PRIVATE unity)
 
+add_executable(test_mod test_mod.c ${OUR_FILES})
+target_include_directories(test_mod PRIVATE ../src)
+target_compile_options(test_mod PRIVATE ${STRICT})
+target_link_libraries(test_mod PRIVATE unity)
+
+# mod_show: prints what is inside a MOD tune, read with our own reader (a tool, not a test).
+add_executable(mod_show mod_show.c ${OUR_FILES})
+target_include_directories(mod_show PRIVATE ../src)
+target_compile_options(mod_show PRIVATE ${STRICT})
+
 # Picture tests: writes frames for tools/picture_check.py to compare.
 add_executable(frames frames.c ${OUR_FILES})
 target_include_directories(frames PRIVATE ../src)
@@ -50,3 +61,4 @@ target_compile_options(frames PRIVATE ${STRICT})
 
 enable_testing()
 add_test(NAME test_draw COMMAND test_draw)
+add_test(NAME test_mod COMMAND test_mod)

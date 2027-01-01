@@ -8,7 +8,7 @@ What it runs:
     1. Pico build      the real program, built for the Pico with warnings as errors
     2. in RAM          the memory report: fails if a function of ours landed in flash
     3. PC build        the hardware-free files and their tests, built with the PC's compiler
-    4. unit tests      tests/test_draw.c (Unity)
+    4. unit tests      tests/test_draw.c and tests/test_mod.c (Unity)
     5. picture tests   frames drawn on the PC, compared with tests/expected/
     6. cppcheck        looks for likely mistakes without running anything
     7. board test      only with --board: flash the Pico and check what it prints
@@ -112,7 +112,9 @@ def program(name):
 
 
 def unit_tests():
-    return run(program("test_draw"))
+    # Every test program runs, even after one fails, so all the failures show at once.
+    results = [run(program(name)) for name in ("test_draw", "test_mod")]
+    return all(results)
 
 
 def picture_tests():
@@ -142,7 +144,7 @@ def cppcheck():
         "-I", "src",
         "-I", "tests/unity",
         "src",
-        "tests/test_draw.c",
+        "tests/test_draw.c", "tests/test_mod.c", "tests/mod_show.c",
         "tests/frames.c",
     )
 
