@@ -6,7 +6,7 @@ planned wiring and sums are in [IDEA.md](IDEA.md); what the listings say about t
 
 ## Questions for Russell
 
-- **Try for a round 30?** The glass repaints 57.74 times a second, so in step is 28.9. The chip has a setting
+- **Try for a round 30?** The glass repaints about 57.74 times a second (it varies: see Later), so in step is 28.9. The chip has a setting
   for its repaint rate (command B1h): nudged up to 60, in step would be 30.0, with even less time to spare
   (two repaints 33.3 ms, a picture 32.8 ms). Untested.
 - **What's printed on the Pico's breadboard where the photo didn't show?** [wiring.md](wiring.md)'s pictures
@@ -24,10 +24,7 @@ every repaint, 58 a second, with no tearing. The chip's own scrolling moves the 
 for three bytes a step, and can't tear. Mixed together, a ball bounces over an endless scrolling ground under
 a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 Dec).
 
-1. **Agree the frame design.** It's written as a proposal in [IDEA.md](IDEA.md) ("How a frame is built and
-   sent"); the ball and the mixed demo are built that way and work. Passes when Russell has said yes or
-   changed it.
-2. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). In order:
+1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). In order:
    1. **Two scenes loaded in turn.** The ball and the scroll test, each built to run from the same stretch of
       RAM, copied in from flash one after the other on a timer. Passes when they swap for ever with no
       hitch, and the build fails if one scene calls into another.
@@ -35,19 +32,19 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
       keep a smaller one (8 bits a dot, 1 bit a dot) or none.
    3. **A silhouette scene:** a two-colour animation kept packed in flash, sending only the dots that
       changed. To find out: how many frames a second, and how many bytes a frame.
-   4. **Cues from the tune** (needs the player on the Pico, step 4): which scene starts when. A list of
+   4. **Cues from the tune** (needs the player on the Pico, step 3): which scene starts when. A list of
       positions and rows, or effect 8 in the tune as a marker: Russell to choose.
    5. **Packing pictures,** when a scene first needs one.
    6. **Every other row:** the one screen trick not yet tried ([screens.md](screens.md), "Tricks for the
       megademo"): send odd rows one frame and even the next, and measure whether it fits in a repaint.
-3. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
+2. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
    signal wires, 3.3V, any free pins). A PCM5102A board: stereo out of a 3.5 mm socket, into Russell's powered
    speaker. A MAX98357A board: its own small amplifier driving a bare speaker, one channel, for a standalone
    demo. The boards and their pins are written up in [sound.md](sound.md) (from makers' pages and shop
    listings; nothing tested yet). Both kinds and the speakers are ordered, due Sunday 3 January. Next, when
    they arrive: check the purple PCM5102A boards' four solder pads, solder the pins on, then a test tone. Passes when
    each plays a steady test tone while the mixed demo runs, with no stutter.
-4. **Music: our own tracker player** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "Music"). Hardware-free code,
+3. **Music: our own tracker player** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "Music"). Hardware-free code,
    so it starts on the PC, before any board arrives:
    1. A MOD player that turns a tune into a sound file (.wav) on the PC, built up a piece at a time so each
       piece is understood. Done: reading the file, one sample at a pitch, stepping down the rows with all
@@ -67,6 +64,11 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
    4. Pictures in time with the music: the player says which row it is on.
 
 ## Later
+
+- **Why does the glass's repaint rate change from start to start?** Measured 57.74 to 57.91 a second on
+  31 Dec, then 59.5 and 56.25 on 1 Jan, with the same code. Likely the screen chip's own oscillator drifting
+  with heat or voltage (a guess). Russell, 1 Jan: leave it until more of the demo engine is in place. A test
+  for then: from cold, print the rate every few seconds for ten minutes, light on and then off.
 
 - **Use both cores** (Russell, 31 Dec: "we'll certainly want to try using both the cores at some point just to
   learn how it works"). A first try could be small: the second core flashing the LED or drawing half the picture.

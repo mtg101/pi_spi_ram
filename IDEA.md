@@ -130,12 +130,12 @@ RAM: one full-screen picture is 307,200 bytes. Measured with it in place (31 Dec
 - Movement is kept smooth by sending only what changed and by the chip's scrolling (see The idea, above); how they fit together is a step in [PLAN.md](PLAN.md).
 - Print the measured fps, draw time and send time through the debug probe (UART on GP0 and GP1, which the screen doesn't use).
 
-## How a frame is built and sent (proposed 31 Dec 2026: not yet agreed by Russell, partly untested)
+## How a frame is built and sent (proposed 31 Dec 2026; agreed by Russell 1 Jan 2027; partly untested)
 
-| Question | Proposal | Standing |
+| Question | Answer | Standing |
 |---|---|---|
-| The fps target | One new frame for every repaint of the glass: 57.74 a second | Target |
-| The Pico's picture | One whole picture in RAM (307,200 bytes), the Pico's copy of what the screen shows. Everything is drawn there first | In use |
+| The fps target | One new frame for every repaint of the glass. The glass's rate has measured 56.25, 57.8 and 59.5 a second on different starts (why isn't known: [PLAN.md](PLAN.md)), so the code measures it at each start and never assumes a number | Target |
+| The Pico's picture | The Pico's copy of what the screen shows; everything is drawn there first. So far one whole picture in RAM (307,200 bytes); in the megademo each scene chooses its own (below) | In use |
 | Byte order | Everything is drawn in the wire's byte order, so nothing is swapped while sending | Measured: 32.8 ms a whole picture, against 43.2 |
 | What's sent each frame | Only the rectangles that changed. For a moving thing: one rectangle holding where it was and where it is | Seen working: a ball at 58 a second, 3,960 bytes a frame |
 | Avoiding tears | A rectangle is sent when the painting isn't inside it. Less than half the screen wide (it goes down the screen faster than the painting): once the painting has passed its bottom. Wider: just after the painting passes its top | Both seen working |
