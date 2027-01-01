@@ -86,6 +86,10 @@
 #include "mod.h"
 #include "voice.h"
 
+// WHERE THE DETAIL IS. Below, each function has a line or two saying what it is for. What
+// each parameter means, what comes back and what must be true before calling are in the
+// comment above the function itself, in player.c.
+
 #define PLAYER_SPEED 6     // ticks in a row, until the tune says otherwise
 #define PLAYER_TEMPO 125   // the Amiga's own 50 ticks a second
 
@@ -93,68 +97,77 @@
 // 4 would be the Amiga's hard left and right; 2 would be everything in the middle (mono).
 #define PLAYER_OWN_SIDE 3
 
-// A mark the tune has reached (effect 8xy): its value, and when, counted in numbers sent out
-// for each side since the tune began. At 22,050 numbers a second, "when" 22,050 is one second in.
+// A mark the tune has reached (effect 8xy).
 typedef struct {
-    uint8_t value;
-    uint32_t when;
+    uint8_t value;   // the xy of 8xy, 0 to 255: what it means is in cues.h
+    uint32_t when;   // the moment, counted in numbers sent out for each side since the tune
+                     // began. At 22,050 numbers a second, "when" 22,050 is one second in.
 } player_mark_t;
 
 // How many marks can wait to be collected. One more than that, and the oldest is lost.
 #define PLAYER_MARKS 8
 
+// Everything the player remembers about the tune it is playing. Set up by player_start and
+// kept up to date by player_make_sound. Where a field is a list of MOD_CHANNELS, there is
+// one for each of the tune's four channels. A "period" is a pitch, the Amiga's way
+// (voice.h): 113 (the highest note) to 856 (the lowest), a little past either end for a
+// sample with fine tuning, or 0 for "no note yet".
 typedef struct {
-    const mod_t *mod;
+    const mod_t *mod;                // the tune being played, as mod_open opened it
     uint32_t rate;                   // numbers sent out each second, for each side
-    voice_t voices[MOD_CHANNELS];
+    voice_t voices[MOD_CHANNELS];    // each channel's voice: the sample playing, and where in it
     uint8_t sample[MOD_CHANNELS];    // each channel's sample, 1 to 31, or 0 for none yet
-    uint16_t period[MOD_CHANNELS];   // each channel's pitch
+    uint16_t period[MOD_CHANNELS];   // each channel's pitch, as a period
     uint8_t volume[MOD_CHANNELS];    // each channel's volume, 0 to 64
-    uint16_t target[MOD_CHANNELS];   // the note a glide is heading for
-    uint16_t waiting[MOD_CHANNELS];  // a late note (EDy) not yet struck, or 0
-    uint8_t glide_speed[MOD_CHANNELS];
+    uint16_t target[MOD_CHANNELS];   // the note a glide is heading for, as a period; 0 for none
+    uint16_t waiting[MOD_CHANNELS];  // a late note (EDy) not yet struck, as a period, or 0
+    uint8_t glide_speed[MOD_CHANNELS];   // how far a glide moves the period each tick (3xy)
+    // Vibrato (4xy) and tremolo (7xy). Speed: how many places round the wave the wobble
+    // moves each tick, 0 to 15 (once round is 64 places). Depth: how wide the wobble is, 0
+    // to 15. Place: where in the wave the wobble has got to, 0 to 63.
     uint8_t vibrato_speed[MOD_CHANNELS], vibrato_depth[MOD_CHANNELS], vibrato_place[MOD_CHANNELS];
     uint8_t tremolo_speed[MOD_CHANNELS], tremolo_depth[MOD_CHANNELS], tremolo_place[MOD_CHANNELS];
-    uint8_t offset[MOD_CHANNELS];    // the last sample offset given (9xy)
-    int8_t tuning[MOD_CHANNELS];     // each channel's fine tuning: its sample's, unless E5y changed it
+    uint8_t offset[MOD_CHANNELS];    // the last sample offset given (9xy), in steps of 256 bytes
+    int8_t tuning[MOD_CHANNELS];     // each channel's fine tuning, -8 to 7 in eighths of a
+                                     // semitone: its sample's, unless E5y changed it
     uint8_t vibrato_shape[MOD_CHANNELS], tremolo_shape[MOD_CHANNELS];   // the waves' shapes (E4y, E7y)
     bool glissando[MOD_CHANNELS];    // glides step from note to note (E31)
     uint8_t loop_row[MOD_CHANNELS];  // where each channel's pattern loop starts (E60)
     uint8_t loop_count[MOD_CHANNELS];   // how many more times it is to go back
     int loop_to;                     // the row a pattern loop on this row goes back to, or -1
     int delay;                       // extra rows' worth of time this row lasts (EEy)
-    int row_ticks;                   // how many ticks this row lasts in all
+    int row_ticks;                   // how many ticks this row lasts in all: speed x (1 + delay)
     bool filter_on;                  // the treble filter (E00 on, E01 off)
     uint32_t filter_share;           // how much of each new number the filter lets through, x 65,536
-    int32_t filter_left[2], filter_right[2];   // the filter's memory, for each side
-    uint8_t effect[MOD_CHANNELS];    // this row's effect on each channel, and its value
-    uint8_t value[MOD_CHANNELS];
+    int32_t filter_left[2], filter_right[2];   // the filter's memory, for each side (player.c, soften)
+    uint8_t effect[MOD_CHANNELS];    // this row's effect on each channel, 0 to 15 (0 to F)...
+    uint8_t value[MOD_CHANNELS];     // ...and that effect's value, the xy, 0 to 255
     int jump_to;                     // the position a B effect on this row asks for, or -1
     int break_to;                    // the row a D effect on this row asks for, or -1
-    int position;                    // where in the song's order
+    int position;                    // where in the song's order, 0 to the song's length - 1
     int row;                         // the row playing now, 0 to 63
-    int tick;                        // which tick of that row, 0 to speed - 1
-    int speed;                       // ticks in a row
-    int tempo;
-    uint32_t tick_numbers;           // how many numbers one tick lasts
-    uint32_t left_in_tick;           // how many of them are still to send
+    int tick;                        // which tick of that row, counting from 0: up to speed - 1,
+                                     // or row_ticks - 1 on a row made longer by EEy. It is -1
+                                     // from player_start until the first sound is made.
+    int speed;                       // ticks in a row (Fxy, values 1 to 31)
+    int tempo;                       // how fast the ticks go (Fxy, 32 to 255): 125 is 50 a second
+    uint32_t tick_numbers;           // how many numbers, for each side, one tick lasts
+    uint32_t left_in_tick;           // how many of them are still to send in the tick playing now
     int rounds;                      // how many times the song has reached its end and begun again
     uint32_t made;                   // how many numbers have been sent out for each side, in all
     player_mark_t marks[PLAYER_MARKS];   // the marks waiting to be collected, oldest first
-    int marks_waiting;
+    int marks_waiting;               // how many of marks[] are in use, 0 to PLAYER_MARKS
 } player_t;
 
-// Gets ready to play a tune from its start. rate: numbers a second for each side.
+// Gets ready to play a tune from its start, at so many numbers a second for each side.
 void player_start(player_t *player, const mod_t *mod, uint32_t rate);
 
-// Plays on: writes count pairs of 16-bit numbers to out, left then right, left then
-// right... (so out must hold 2 x count). The tune goes round for ever: player->rounds
-// says how many times it has finished.
-void player_make_sound(player_t *player, int16_t *out, int count);
+// Plays on: writes the next pairs of 16-bit numbers (left, right, left, right...) to out.
+// The tune goes round for ever: player->rounds says how many times it has finished.
+void player_make_sound(player_t *player, int16_t *out, int pairs);
 
-// Collects the oldest mark (8xy) the tune has reached and nobody has collected yet. Returns
-// false if there is none. The player makes its sound a little before it is heard, so a mark
-// can be collected early: its "when" says the moment it belongs to.
+// Collects the oldest mark (8xy) the tune has reached and nobody has collected yet; true if
+// there was one. Marks can be collected a little before their sound is heard.
 bool player_take_mark(player_t *player, player_mark_t *mark);
 
 #endif

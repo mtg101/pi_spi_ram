@@ -20,6 +20,7 @@ the Raspberry Pi Pico extension for VS Code puts them. It ends with a summary, o
 | unit tests | Runs `tests/test_draw.c`, `test_mod.c`, `test_button.c`, `test_voice.c`, `test_pitch.c`, `test_player.c`, `test_bits.c`, `test_silhouette.c`, `test_tunes.c`, `test_packed.c`, `test_cues.c`, `test_sprites.c`, `test_scroller.c`, `test_plasma.c` and `test_stars.c` | A sum gives the wrong answer |
 | picture tests | Draws whole frames and compares them with `tests/expected/` | A single dot differs, or a picture is new |
 | cppcheck | Reads the code looking for likely mistakes | It finds one |
+| comments | Reads every file in `src/` for the commenting and naming rules in [code.md](code.md) (`tools/comment_check.py`) | A function or a variable has no comment, a comment leaves out a parameter or what is returned, or a name is on the list of vague ones |
 | board test | Only with `--board`: flashes the Pico and reads what it prints | The lines are missing or wrong |
 
 **Needs on the PC:** the Pico extension's tools, Visual Studio 2022 (the C compiler), Python with Pillow and
@@ -98,6 +99,8 @@ probe's wiring).
 - **The compiler's warnings as errors** on our own files (`-Wall -Wextra -Werror` for the Pico and on GitHub,
   `/W4 /WX` in Visual Studio). The SDK's and Unity's files keep their own settings.
 - **cppcheck,** on `src/` and the tests.
+- **The comment check,** on `src/`: it can't tell a good comment from a bad one, only a missing one. What a
+  good one says is in [code.md](code.md).
 - **CodeQL,** GitHub's own scan of the C, on GitHub.
 
 ## The memory report and the "in RAM" check

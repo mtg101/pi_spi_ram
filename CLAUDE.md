@@ -22,6 +22,9 @@ wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.md](scree
   as "blank the screen"): a function's name says what it does (one that only sets something up says so:
   `begin_...`, `set_...`), its comment says what it sends or changes and what must be true before calling, and
   a scene file's top comment says what it shows, its room, what it sends each frame, its setups, pokes and sums.
+  The full rules are in code.md ("The rules the code keeps to") and `tools/comment_check.py` checks the part a
+  program can (it runs in `tools/run_tests.py`). **When Russell misreads a name, add the word to the checker's
+  list of vague names** and rename what it then catches. Passing the checker is the least, not the aim.
 - **Before committing:** the docs are up to date (plan, devlog, README, IDEA, code.md).
 
 ## Tests

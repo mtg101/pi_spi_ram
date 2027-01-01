@@ -123,7 +123,7 @@ A scene's functions and variables use three markers ([src/scenes.h](src/scenes.h
 
 ```c
 static void    SCENE_CODE(stars, send_run)(const stars_run_t *run) { ... }   // a function
-static int     SCENE_DATA(stars, speed) = 0;                                  // a small variable
+static int     SCENE_DATA(stars, speed_number) = 0;                                   // a small variable
 static uint8_t SCENE_ROOM(stars, background)[320 * 480];                      // big working memory
 ```
 
@@ -338,6 +338,57 @@ each can be sent just behind the painting.
 - Units are in the name where it helps: `_us` millionths of a second, `_ns` thousand-millionths,
   `_hz` ticks a second, `_x100` a number times a hundred (so 5774 means 57.74).
 
+**Comments** (checked by `tools/comment_check.py`, which is part of `python tools/run_tests.py`)
+
+- **Every function has a comment directly above it, where its body is** (in the `.c` file), in one
+  fixed form, so that no part can be left out without it showing:
+
+  ```c
+  // screen_send_run: sends a few dots along one row.
+  //
+  // What it does: changes count dots of the chip's memory, starting at column x of row y. The
+  //   quickest way to change a few dots: 11 bytes on the wire saying where, then the dots.
+  // Parameters:
+  //   x       the first column: 0 to 319 (upright)
+  //   y       the row: 0 to 479 (upright)
+  //   count   how many dots: 1 or more, and the run must not go past the end of the row
+  //           (not checked)
+  //   dots    the dots to send, count of them, in the wire's byte order
+  // Returns: nothing (void).
+  // Runs from: RAM (__not_in_flash_func: ram.h says how).
+  // Before calling: not between screen_part_begin and screen_part_end.
+  void __not_in_flash_func(screen_send_run)(int x, int y, int count, const uint16_t *dots) {
+  ```
+
+  | Part | What it says |
+  |---|---|
+  | First line | The function's name, and what it is for in a few words |
+  | What it does | What happens, in plain words: what is sent, drawn, changed or worked out |
+  | Parameters | Each one by name: what it means, its units, **which values are allowed, and what happens with any other** ("not checked", "draws nothing", "taken as 1"). A function with none says "Parameters: none." |
+  | Returns | What comes back, its units and range; or "nothing (void)" |
+  | Runs from | Where the code is while it runs. "RAM (`__not_in_flash_func`: ram.h says how)", or for a scene's function "the scenes' stretch of RAM, only while this scene plays (`SCENE_CODE`: scenes.h says how)" |
+  | After those, only where there is something to say | "Before calling:" what must be true first. "Leaves:" what it changes that outlasts it. "Why:" or "Measured:" as needed |
+
+  Only what has been checked against the code goes in. Where what happens with a bad value isn't
+  known, the comment says "not checked" and stops there.
+
+- **A header says what each function is for, in a line or two,** and gives the overview: how the
+  file's functions fit together. The detail is not repeated there, so it can't drift apart.
+- **Every variable and `#define` outside a function has a comment:** above it, above the group it is
+  in, or at the end of its line. It says what the thing holds and in what units.
+- **A file starts with a comment** saying what the file is for and how it fits with the others.
+- **Inside a function, comments say why,** and explain the hardware and the sums in plain words: the
+  code is meant to be learned from.
+
+**Names that aren't allowed**
+
+A name used all through a file (anything outside a function) must say what it holds by itself. The
+checker refuses `down`, `across`, `row`, `count`, `data`, `size`, `time`, `state`, `value` and the like
+there, and anything under three letters; and a parameter that is a single letter other than `x` or `y`.
+The list is in `tools/comment_check.py`. **When a name is misread, it goes on the list.**
+
+Inside a function a short name is fine if what it holds is plain from the few lines around it.
+
 **Words worth knowing**
 
 | Word | Here it means |
@@ -362,7 +413,6 @@ each can be sent just behind the painting.
   insists).
 - A new hardware-free function gets unit tests; something new to draw gets a picture test
   ([tests.md](tests.md)).
-- Comments say *why*, and explain the hardware in plain words: the code is meant to be learned from.
 
 **Adding a scene.** Seven places, listed at the end of the comment in
 [link/section_extra_post_data.incl](link/section_extra_post_data.incl).
@@ -372,6 +422,6 @@ each can be sent just behind the painting.
 1. [src/main.c](src/main.c) and [src/stage.c](src/stage.c): start-up.
 2. [src/screen.h](src/screen.h), then the top of [src/screen.c](src/screen.c) down to `screen_send_run`.
 3. [src/scenes.h](src/scenes.h) and `scenes_cut` in [src/scenes.c](src/scenes.c): the loader.
-4. [src/scene_ball.c](src/scene_ball.c): the simplest scene, all the parts in 100 lines.
+4. [src/scene_ball.c](src/scene_ball.c): the simplest scene, with all the parts.
 5. [src/stars.h](src/stars.h) and [src/scene_stars.c](src/scene_stars.c): sums in one file, sending in the other.
 6. [src/demo_cues.c](src/demo_cues.c) and [src/cues.h](src/cues.h): the tune in charge.

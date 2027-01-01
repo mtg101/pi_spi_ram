@@ -31,6 +31,10 @@
 //
 // The file does not say how many patterns it holds: it is the highest number anywhere in
 // the 128 order entries, plus one.
+//
+// How it is used: mod_open once, to check the file and find where everything is; then
+// mod_note for each cell as the player reaches it. What each parameter means and what
+// comes back are in the comment above each function, in mod.c.
 
 #ifndef MOD_H
 #define MOD_H
@@ -48,10 +52,13 @@
 // One sample: a recorded sound and how to play it.
 typedef struct {
     char name[23];         // up to 22 letters (trackers let the composer write messages here)
-    const int8_t *sound;   // the recording itself, still where it sits in the file
-    uint32_t length;       // how many bytes of sound; 0 means this sample slot is empty
+    const int8_t *sound;   // the recording itself, still where it sits in the file: one byte
+                           // for each number, -128 to 127
+    uint32_t length;       // how many bytes of sound, up to 131,070; 0 means this sample slot
+                           // is empty
     uint32_t loop_start;   // a sample can loop, to hold a note for as long as wanted: having
-    uint32_t loop_length;  // played once, it goes round this part. Length 0: no loop
+    uint32_t loop_length;  // played once, it goes round this part. Both are in bytes, the
+                           // start counted from the sound's first byte. Length 0: no loop
     uint8_t volume;        // how loud unless a cell says otherwise, 0 to 64
     int8_t tuning;         // fine tuning, -8 to 7, in eighths of a semitone
 } mod_sample_t;
@@ -59,11 +66,12 @@ typedef struct {
 // A whole tune, opened. Nothing is copied: it points into the file's bytes, which must
 // stay where they are for as long as the tune is used (on the Pico they sit in flash).
 typedef struct {
-    char name[21];
-    int positions;          // how long the song is: how many entries of the order are played
-    const uint8_t *order;   // the pattern to play at each position
-    int patterns;           // how many patterns the file holds
-    const uint8_t *cells;   // the patterns, one after another
+    char name[21];          // the tune's name: up to 20 letters, and a zero on the end
+    int positions;          // how long the song is: how many entries of the order are played,
+                            // 1 to 128
+    const uint8_t *order;   // the pattern to play at each position: 128 bytes, in the file
+    int patterns;           // how many patterns the file holds, 1 to 128
+    const uint8_t *cells;   // the patterns, one after another, in the file: 1,024 bytes each
     mod_sample_t samples[MOD_SAMPLES];   // samples[0] is the one patterns call sample 1
 } mod_t;
 
@@ -76,13 +84,12 @@ typedef struct {
     uint8_t value;     // the effect's number, 0 to 255. Effect 0 with value 0: no effect
 } mod_note_t;
 
-// Opens a MOD held in memory: checks it and fills in *mod. False if it isn't a 4-channel
-// MOD or its patterns are cut short. A file whose last sample is cut short (some are) is
-// still opened, with that sample shortened to what is there.
+// Opens a MOD held in memory: checks it and fills in *mod. True if it could be opened; false
+// if it isn't a 4-channel MOD or is damaged (the full list of reasons is in mod.c).
 bool mod_open(mod_t *mod, const uint8_t *bytes, size_t size);
 
-// The cell at a pattern's row (0 to 63) and channel (0 to 3). Asked for one that isn't
-// there, it gives an empty cell.
+// Returns the cell at a pattern's row (0 to 63) and channel (0 to 3), or an empty cell if
+// there is no such cell.
 mod_note_t mod_note(const mod_t *mod, int pattern, int row, int channel);
 
 #endif

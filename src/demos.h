@@ -7,6 +7,9 @@
 // Words used below (cues.h has the whole story): a MARK is a note in the tracker tune that
 // makes no sound and carries a number. A mark is either a CUE, "cut to this scene", or a
 // POKE, a number handed to the scene that is playing.
+//
+// None of them returns, and only demo_scenes_one takes anything. Each is explained at the top
+// of its own file: demo_ball.c, demo_scroll.c and so on (demo_scenes_one is in demo_scenes.c).
 
 #ifndef DEMOS_H
 #define DEMOS_H
@@ -32,10 +35,10 @@ void demo_tricks(void);
 void demo_scenes(void);
 
 // One scene alone, for a good look at it: each of its setups in turn (the last first, then 0
-// upward), 20 seconds each, for ever. No tune, no pokes. which is one of the scene numbers in
+// upward), 20 seconds each, for ever. No tune, no pokes. scene is one of the scene numbers in
 // cues.h; setups is how many setups that scene has. Nothing calls it: it is there to be put
-// in main.c by hand, such as demo_one_scene(SCENE_STARS, 2).
-void demo_one_scene(unsigned which, int setups);
+// in main.c by hand, such as demo_scenes_one(SCENE_STARS, 2).
+void demo_scenes_one(unsigned scene, int setups);
 
 // The megademo's scenes cut to and poked by marks in a tune (effect 8: cues.h). No sound yet:
 // the player keeps time silently.

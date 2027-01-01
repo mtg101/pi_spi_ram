@@ -7,8 +7,9 @@
 // this is "overlays"; on an Amiga it was "insert disk 2".
 //
 // What stays in RAM all the time: this loader, the screen code, the drawing code, the music
-// player, and the hardware-free sums the scenes share (sine.c, plasma.c, stars.c and so on). A scene may call any of those. It may not call another scene: that scene
-// isn't there. The build fails if one tries.
+// player, and the hardware-free sums the scenes share (sine.c, plasma.c, stars.c and so on).
+// A scene may call any of those. It may not call another scene: that scene isn't there. The
+// build fails if one tries.
 //
 // A scene is two functions, and a third if it wants one:
 //
@@ -31,6 +32,10 @@
 // needs in its own room (SCENE_ROOM), in whatever form suits it. A full 16-bit picture is
 // 307,200 bytes; one bit a dot is 19,200; a scene that works its dots out as it sends them
 // needs none. The rooms all share one place in RAM, as long as the biggest.
+//
+// WHERE THE DETAIL IS. Below, each function has a line or two saying what it is for. What
+// each parameter means, what comes back and what must be true before calling are in the
+// comment above the function itself, in scenes.c.
 
 #ifndef SCENES_H
 #define SCENES_H
@@ -71,17 +76,12 @@
 // every room with zeros before the scene starts. All the scenes' rooms share one place in RAM.
 #define SCENE_ROOM(scene, name) __attribute__((section(".sceneroom_" #scene "." #name))) name
 
-// Cuts to scene number "which" (0 to SCENE_COUNT - 1, named in cues.h). setup is the number the
-// scene can ask for with scenes_setup_given: a cue's setup, or -1 for "none given".
-//
-// The cut, the same for every scene:
-//   1. the backlight goes off (if it was on), so nothing half-made is seen;
-//   2. every screen trick the last scene may have left on is undone (screen_undo_tricks);
-//   3. the stretch of RAM is wiped and this scene is copied into it from flash, and its room
-//      is filled with zeros;
-//   4. the scene's start draws its first picture and sends it;
-//   5. the backlight comes back on.
-void scenes_cut(unsigned which, int setup);
+// --- For whatever is running the megademo (demo_cues.c, demo_scenes.c) ---
+
+// Cuts to a scene, by its number in cues.h, with a setup (or -1 for none): the backlight
+// goes off, the chip's tricks are undone, the scene is copied from flash into the shared
+// stretch of RAM, its start shows its first picture, and the backlight comes back on.
+void scenes_cut(unsigned scene, int setup);
 
 // One frame of the scene that is playing (nothing, if none has been cut to yet), and the
 // status line when it is due.
@@ -92,25 +92,28 @@ void scenes_frame(void);
 void scenes_poke(uint8_t value);
 
 // Cuts to a scene with no setup and plays it for so many seconds, returning when they are up.
-void scenes_run(unsigned which, uint32_t seconds);
+void scenes_run(unsigned scene, uint32_t seconds);
 
-// For a scene, at any time while it plays: the setup it was started with. A cue always gives
-// one, 0 or more (cues.h); -1 means none was given (scenes_run, demo_scenes.c).
+// --- For a scene to call ---
+
+// At any time while a scene plays: returns the setup it was started with, or -1 if none was
+// given.
 int scenes_setup_given(void);
 
 // For a scene's start, when its picture is an ordinary 16-bit one: sends the whole picture,
 // then reads a few dots back from the screen to check it arrived (a watch on a fault seen
-// once; the count of bad ones is in the status line). Only the ball, scroll and interlace
-// scenes keep such a picture. The others send their own first picture a row at a time, and
-// those are not checked.
+// once; the count of bad ones is in the status line).
 void scenes_send_first_picture(const picture_t *picture);
 
 // For a scene's frame, if it wants its sending counted in the status line: how many separate
-// pieces it sent this frame, how many bytes of dots, and how long the sending took. (The
-// ball, scroll, mono and logos scenes don't call it: their status lines say 0 sent.)
+// pieces it sent, how many bytes of dots, and how long the sending took.
 void scenes_count_sent(uint32_t pieces, uint32_t bytes, uint32_t took_us);
 
-// Each scene's functions. Only scenes.c calls these, after loading the scene.
+// --- The scenes themselves ---
+
+// Each scene's functions: start, frame, and poke if it takes pokes (value is the poke's
+// number, 0 to 127). Each is explained in its own file, scene_ball.c and so on. Only
+// scenes.c calls these, after loading the scene.
 void scene_ball_start(void);
 void scene_ball_frame(void);
 void scene_ball_poke(uint8_t value);

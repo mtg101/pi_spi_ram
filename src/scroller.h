@@ -13,6 +13,10 @@
 //
 // Then any row of the screen can be made by asking each column "is row y inside your slice,
 // and is that dot of it ink?" (scroller_draw_row). Nothing keeps a picture of the whole message.
+//
+// WHERE THE DETAIL IS. Below, each function has a line or two saying what it is for. What
+// each parameter means and what comes back are in the comment above the function itself, in
+// scroller.c.
 
 #ifndef SCROLLER_H
 #define SCROLLER_H
@@ -22,39 +26,34 @@
 #include "text.h"
 
 // The biggest size there is room for: each dot of a letter becomes size x size dots, and a
-// column's 7 dots must fit in 64 bits.
+// column's 7 dots must fit in 64 bits (7 x 9 = 63).
 #define SCROLLER_MOST_SIZE 9
 
-// How many dots tall the letters are at a size, and how many columns the whole message is
-// before it comes round again.
+// Returns how many dots tall the letters are at a size; and how many columns the whole
+// message is before it comes round again.
 int scroller_letter_height(int size);
 int scroller_message_width(const char *message, int size);
 
-// Fills masks for "count" columns of the screen. Screen column x shows column scroll + x of
-// the message, which goes round for ever: after its last letter comes its first.
+// Fills in the mask of every column of the screen: which dots of the message are in it. The
+// message goes round for ever: after its last letter comes its first.
 void scroller_make_masks(const char *message, uint32_t scroll, int size, uint64_t *masks, int count);
 
-// Fills tops for "count" columns: each is "rest" plus the wave. amplitude is how many dots
-// the wave goes either way; turn is the wave's angle at column 0 (add to it every frame and
-// the wave travels); along is how much the angle grows from one column to the next (65,536
-// is a whole turn: 300 gives a wave about 218 columns long).
-void scroller_wave_tops(int rest, int amplitude, uint16_t turn, uint16_t along, int16_t *tops, int count);
+// Fills in the top of every column of the screen: a resting row plus a wave, each column on
+// its own, so the letters bend. Add to the wave's angle every frame and the wave travels;
+// leave it alone and it stands still like a track the message flows along.
+void scroller_wave_tops(int rest_row, int swing, uint16_t angle_now, uint16_t angle_per_column, int16_t *tops,
+                        int count);
 
-// Whole letters (not used by the scene now: Russell preferred letters that bend, which is
-// scroller_wave_tops with a wave that stands still). Fills tops so that each letter keeps its shape and rides the wave as
-// one piece. Every column of a letter gets the same top: the wave's height at the middle of
-// that letter, wherever on the screen the letter is just now. With turn left alone the wave
-// stands still on the screen like a track, and each letter goes over exactly the humps and
-// dips the letter in front went over. scroll and size must be those given to
-// scroller_make_masks, and message is needed for its length.
-void scroller_wave_tops_by_letter(const char *message, uint32_t scroll, int size, int rest, int amplitude, uint16_t turn,
-                           uint16_t along, int16_t *tops, int count);
+// The same, but every column of a letter gets the same top, so each letter keeps its shape
+// and rides the wave as one piece. (Not used by the scene now: Russell preferred letters that
+// bend, which is scroller_wave_tops with a wave that stands still.)
+void scroller_wave_tops_by_letter(const char *message, uint32_t scroll, int size, int rest_row, int swing,
+                                  uint16_t angle_now, uint16_t angle_per_column, int16_t *tops, int count);
 
-// Lays the message over "count" dots of screen row y, which starts at column 0. Where a
-// column's slice covers the row and that dot of it is ink, the dot takes the colour
-// inks[how far down the letter it is]: so inks needs one colour for each dot of height
-// (scroller_letter_height), and letters can be striped or shaded from top to bottom.
-void scroller_draw_row(const uint64_t *masks, const int16_t *tops, int tall, const uint16_t *inks, int y, int count,
-                  uint16_t *dots);
+// Lays the message over one row of the screen, using the masks and tops. Each dot of ink
+// takes a colour that depends on how far down the letter it is, so letters can be striped or
+// shaded from top to bottom.
+void scroller_draw_row(const uint64_t *masks, const int16_t *tops, int letter_height, const uint16_t *inks, int y,
+                       int count, uint16_t *dots);
 
 #endif

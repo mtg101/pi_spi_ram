@@ -49,7 +49,7 @@ the board is `pico2_w`.
 - **Build:** the extension's Compile button, or the "Compile Project" task. The result is in `build/`. Needs Python with Pillow (`pip install pillow`): the build packs the pictures in [pictures/](pictures/README.md).
 - **Test:** `python tools/run_tests.py` ([tests.md](tests.md)).
 - **Which demo runs** is one line in [src/main.c](src/main.c): the tune-driven one (`demo_cues`), the scenes
-  taking turns by the clock (`demo_scenes`), one scene alone (`demo_one_scene`), or one of the measuring tools
+  taking turns by the clock (`demo_scenes`), one scene alone (`demo_scenes_one`), or one of the measuring tools
   ([src/demos.h](src/demos.h)).
 - **Put it on the board:** the "Flash" task (through a debug probe), or hold BOOTSEL while plugging in the Pico and
   copy `build/pi_spi_ram.uf2` onto the drive that appears.

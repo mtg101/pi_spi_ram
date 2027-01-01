@@ -144,8 +144,28 @@ or is a bigger job than a rename:
 - **A mark's printed row can be wrong** after a long cut: `demo_cues` prints where the player is now, not
   where the mark was.
 - **`demo_tricks` gives the ramps card 216 rows; it wants 320,** so the grey band never shows.
-- **The music files' names** (`mod_note` holds a whole cell, `player` fields like `waiting` and `made`)
-  and the bare command numbers in `demo_tricks.c`: not yet gone through.
+- **Names other files use, still unclear** (the comment pass of 1 Jan left public names alone): `mod_note`
+  holds a whole cell of a pattern, not a note; `pitch_note` and `pitch_of_note` are easy to mix up;
+  `player_t`'s `made`, `waiting`, `target`, `offset`, `delay`; `plasma_t`'s `across` and `down` are lists of
+  wave heights, not sizes; `star_t.z` is a distance in 3D and a layer in 2D; `STARS_FOCAL`; `cues_find`;
+  `bits_get`; a poke's `value`; and `width`/`height` in `picture_t`, `bits_t` and `packed_t` where the rest
+  of the code says across and down. The checker doesn't look inside structs yet.
+- **Small faults the comment pass found, now written beside the code but not mended:** a picture 1 dot wide
+  or 1 row tall makes three of the test cards divide by zero; `vibrato` on a channel that has never played a
+  note can wrap round (harmless: nothing is sounding); the player treats wobble shape 3 as a square though
+  the header lists only 2; `scenes_run` with a bad scene number still waits its time out.
+- **A fault in the player, found by the same pass, not mended:** a cell with a note, effect 9 (start the
+  sample part-way in) and a sample that has no sound reads through an empty pointer (`play_row` in
+  `src/player.c`: striking an empty sample leaves the voice with none, and effect 9 then asks for its
+  length). Our tunes don't do it. The mending is one check, with a unit test.
+- **More small faults, written beside the code but not mended:** `stage_fps_x100` divides by zero if no time
+  has passed; `screen_start` and `screen_set_speed` remember the speed asked for, not the one the Pico
+  really gives; a sprite sheet narrower than it is tall gives 0 frames and the sprites scene divides by it;
+  the scroller scene doesn't hold its letter size to `SCROLLER_MOST_SIZE` (10 or more would write past a
+  list of 64); a scene's start carries on if its picture fails to unpack; `bits_rect` does its edge sums in
+  an int where `draw_rect` uses 64 bits.
+- **Does a still picture's old tail linger?** `scene_logos.c` says the last rows show the old picture for
+  one repaint; whether they do depends on the measured sending time (41.6 ms is 2.4 repaints). Work it out.
 
 ## Later
 

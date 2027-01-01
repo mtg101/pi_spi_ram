@@ -21,7 +21,8 @@
 #include "stage.h"
 #include "text.h"
 
-// The strip held still at the top, and the part below it that scrolls.
+// How many rows the strip held still at the top is, and how many the part below it that
+// scrolls (432).
 #define LABEL_DOWN 48
 #define CARD_DOWN (STAGE_DOWN - LABEL_DOWN)
 
@@ -33,9 +34,25 @@
 static int SCENE_DATA(scroll, top_line) = LABEL_DOWN;
 
 // This scene's picture: a whole 16-bit one, though it is only needed once, to send the card.
+// dots is the memory, in the wire's byte order; picture is the same memory with its width and
+// height, which is what the drawing functions take (draw.h).
 static uint16_t SCENE_ROOM(scroll, dots)[STAGE_ACROSS * STAGE_DOWN];
 static const picture_t picture = {dots, STAGE_ACROSS, STAGE_DOWN};
 
+// scene_scroll_start: the scene's start: sends the card and switches the chip's scrolling on.
+//
+// What it does: draws the label strip and the card in the room's picture, sends the whole
+//   picture to the screen, and tells the chip which lines are to scroll: the top 48 rows (the
+//   label) are held still and the 432 below them scroll. The setup is not used
+//   (scenes_setup_given is not asked): every setup gives the same scene.
+// Parameters: none.
+// Returns: nothing (void).
+// Runs from: the scenes' stretch of RAM, only while this scene plays (SCENE_CODE: scenes.h
+//   says how).
+// Before calling: only the loader calls this (scenes.c, through its table of scenes), once,
+//   just after copying this scene into RAM.
+// Leaves: the chip's scrolling switched on. The loader undoes that at the next cut
+//   (screen_undo_tricks).
 void SCENE_CODE(scroll, scene_scroll_start)(void) {
     // The card is drawn into the part of the picture below the label strip: a picture in its
     // own right, 320 across and 432 down, that starts 48 rows into the whole one.
@@ -50,7 +67,24 @@ void SCENE_CODE(scroll, scene_scroll_start)(void) {
     screen_scroll_area(LABEL_DOWN, 0);
 }
 
+// scene_scroll_frame: one frame: the card rolls up two lines.
+//
+// What it does: moves the card up two lines by sending the chip one short command, "show
+//   your memory from this line". No dots are sent. Takes one repaint of the glass (the wait
+//   for the painting sees to that).
+// Parameters: none.
+// Returns: nothing (void).
+// Runs from: the scenes' stretch of RAM, only while this scene plays (SCENE_CODE: scenes.h
+//   says how).
+// Before calling: only the loader calls this (scenes.c, through its table of scenes), over
+//   and over, after scene_scroll_start.
+// Leaves: top_line moved on two lines (round to 48 after 478), and the chip showing its
+//   memory from that line.
 void SCENE_CODE(scroll, scene_scroll_frame)(void) {
+    // A count that goes round the card's lines. Taking LABEL_DOWN away makes it 0 to 431,
+    // "how far the card has rolled"; 2 is added; the remainder after dividing by the card's
+    // 432 lines brings it round; and LABEL_DOWN goes back on, since the chip wants the line
+    // of its whole memory.
     top_line = LABEL_DOWN + (top_line - LABEL_DOWN + LINES_A_FRAME) % CARD_DOWN;
     // Sent near the bottom of a repaint; the chip takes it up at the top of the next.
     // Line 481 is in the short rest after the picture's last line (screen.h), so the change

@@ -21,19 +21,23 @@
 
 #include <stdint.h>
 
-#define PITCH_NOTES 36
+// Notes are numbered here from 0 (C-1, the lowest) to 35 (B-3, the highest), a semitone
+// at a time. What each function's parameters mean and what comes back are in the comment
+// above the function itself, in pitch.c.
+
+#define PITCH_NOTES 36      // how many notes there are: three octaves of twelve
 #define PITCH_LOWEST 856    // C-1's period: slides stop here on the way down...
 #define PITCH_HIGHEST 113   // ...and at B-3's on the way up
 
-// The period of a note, 0 (C-1) to 35 (B-3), for a sample with this tuning (-8 to 7).
-// A note past either end gives the end's.
+// Returns the period of a note, 0 (C-1) to 35 (B-3), for a sample with this tuning (-8 to 7).
 uint16_t pitch_of_note(int note, int tuning);
 
-// Which note a period is, for a sample with this tuning: the first note, counting up from
-// the lowest, whose period is no bigger. A period higher than any note gives 35.
+// Returns which note a period is, 0 to 35, for a sample with this tuning: the other way
+// round from pitch_of_note.
 int pitch_note(uint16_t period, int tuning);
 
-// A cell's period (always one of the plain 36) as this sample should play it.
+// Returns a cell's period (always one of the plain 36) as a sample with this tuning should
+// play it.
 uint16_t pitch_tuned(uint16_t period, int tuning);
 
 #endif

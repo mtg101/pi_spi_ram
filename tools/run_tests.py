@@ -11,7 +11,8 @@ What it runs:
     4. unit tests      tests/test_draw.c, test_mod.c, test_button.c, test_voice.c, test_pitch.c, test_player.c, test_bits.c, test_silhouette.c, test_tunes.c, test_packed.c, test_cues.c, test_sprites.c, test_scroller.c, test_plasma.c and test_stars.c (Unity)
     5. picture tests   frames drawn on the PC, compared with tests/expected/
     6. cppcheck        looks for likely mistakes without running anything
-    7. board test      only with --board: flash the Pico and check what it prints
+    7. comments        every function and variable has its comment, and no vague names (tools/comment_check.py)
+    8. board test      only with --board: flash the Pico and check what it prints
 
 Nothing here opens a window. The tools are found on the PATH, or where the Raspberry Pi
 Pico extension for VS Code installs them (~/.pico-sdk). tests.md says more.
@@ -149,6 +150,10 @@ def cppcheck():
     )
 
 
+def comments():
+    return run(sys.executable, "tools/comment_check.py")
+
+
 def board_test():
     return run(sys.executable, "tools/board_test.py")
 
@@ -166,6 +171,7 @@ def main():
         ("unit tests", unit_tests, "PC build"),
         ("picture tests", picture_tests, "PC build"),
         ("cppcheck", cppcheck, None),
+        ("comments", comments, None),
     ]
     if args.board:
         steps.append(("board test", board_test, "Pico build"))

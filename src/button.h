@@ -27,7 +27,7 @@ typedef struct {
 } button_t;
 
 // Call at a steady pace with what the pin says right now. True once for each press, at the
-// moment the press is believed; letting go gives nothing.
+// moment the press is believed; letting go gives nothing. (The detail is in button.c.)
 bool button_pressed(button_t *button, bool down_now);
 
 #endif

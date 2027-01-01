@@ -12,10 +12,8 @@
 
 #include <stdint.h>
 
-// The height of the wave at an angle. A whole turn is 65,536 steps of angle (so the angle
-// can be a 16-bit number that simply goes round), and the height runs from -32,767 to
-// 32,767. Looked up in a table of a quarter wave, with the gaps between entries filled in.
-// For a cosine, ask for the angle a quarter turn on: sine_at(angle + 16384).
+// Returns the height of the wave, -32,767 to 32,767, at an angle counted in 65,536ths of a
+// whole turn. For a cosine, ask for the angle a quarter turn on: sine_at(angle + 16384).
 int sine_at(uint16_t angle);
 
 #endif

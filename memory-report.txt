@@ -20,8 +20,8 @@ RAM free                                              179,456 bytes    175.2 KiB
 
 Our own big things in RAM (1,024 bytes (1.0 KiB) or more), counted in the lines above
   big: player_make_sound                                3,180 bytes      3.1 KiB
-  big: piece                                            1,764 bytes      1.7 KiB
-  big: mod                                              1,404 bytes      1.4 KiB
+  big: sound_piece                                      1,764 bytes      1.7 KiB
+  big: opened_tune                                      1,404 bytes      1.4 KiB
 
 Scenes: one at a time in RAM. Code and variables are copied from flash; a room is filled with zeros
   scene: ball: code and variables                         484 bytes      0.5 KiB

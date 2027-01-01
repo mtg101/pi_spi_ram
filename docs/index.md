@@ -52,6 +52,30 @@ bytes more RAM.
 
 What the read-through found and left alone is in the plan, under "Code tidying left".
 
+**Later the same day: a checker, so it stays that way.** The rename pass wasn't enough: Russell opened
+`screen_send` and found a variable called `down`, which turned out to be the picture's height, and most
+functions still had no comment where their code was. Asking him to keep complaining isn't a method, so
+there is now a rule and a program that checks it:
+
+- **The rule** (in code.md): every function has a comment above its body, in one fixed form with the
+  same labels every time: the name and what it is for, "What it does", "Parameters" (each one, with the
+  values it may take and what happens with any other), "Returns" and "Runs from" (RAM, or the scenes'
+  stretch of RAM, and which marker says so). The first try was comments in ordinary sentences; Russell
+  read `void __not_in_flash_func(screen_dim)(uint8_t level)` and wanted every part of that line
+  answered, in the same place each time, so the labels came in. Every variable outside a function has
+  a comment too, and a name used all through a file can't be a word like `down`, `row`, `count` or `size`.
+- **The checker** (`tools/comment_check.py`, now the seventh part of the tests, so it runs on GitHub
+  too): it found 264 things to put right. It can't tell a good comment from a bad one, only a missing
+  one, but it does check the labels, that every parameter is named under "Parameters", and that "Runs
+  from" names the marker the function really has. When a name gets misread, the word goes on its list.
+- **The pass:** all 63 files brought up to it, 206 functions. The program that comes out is the same size to the byte. `down` and `across` are `picture_height`
+  and `picture_width`; the screen's `SCREEN_WIDTH` and `SCREEN_HEIGHT` (480 and 320, which are the wrong
+  way round once the screen is upright) are `SCREEN_LONG_SIDE` and `SCREEN_SHORT_SIDE`. Headers now say
+  what each function is for in a line, and the detail is written once, beside the code.
+
+Every sine in the sprites and plasma now has its sum beside it ("multiplied by 330, so the wave is
+65,536 / 330 = 199 dots long"). Writing the comments turned up a few small faults, listed in the plan.
+
 ## 2027-01-01: Starfields, flying at you and sliding past
 
 The cheapest effect there is for a screen fed down a slow wire: only the stars change, a few hundred

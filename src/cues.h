@@ -13,6 +13,9 @@
 //                A scene with no use for pokes ignores them.
 //
 // The tracker says when. The table says what.
+//
+// A mark's "value" below is the two hex digits after the 8: 00 to FF, so 0 to 255. Each
+// function's parameters are explained above the function itself, in cues.c.
 
 #ifndef CUES_H
 #define CUES_H
@@ -20,8 +23,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// The scenes, by number. SCENE_COUNT, the last, is how many there are. A new scene goes at
-// the end (demo_scenes.c has a list of seconds in this order).
+// The scenes, by number, from 0. SCENE_COUNT, the last, is how many there are. A new scene
+// goes at the end (demo_scenes.c has a list of seconds in this order). scenes.c has the table
+// that says what each number's scene is.
 enum {
     SCENE_BALL,
     SCENE_SCROLL,
@@ -38,22 +42,28 @@ enum {
 
 // One line of the table: the scene to cut to, and the setup it is given.
 typedef struct {
-    uint8_t scene;
-    uint8_t setup;
+    uint8_t scene;   // which scene: one of the SCENE_ numbers above
+    uint8_t setup;   // the number handed to that scene as it starts, 0 to 255; what it means
+                     // is up to the scene (its file's top comment says)
 } cue_t;
 
-// The table. Cue number n (mark 8n, n in hex) is cues[n].
+// The most cues there can be: a mark's value below this (00 to 7F in hex) is a cue, and one
+// from this up (80 to FF) is a poke.
 #define CUES_MOST 128
+
+// The table, and how many lines it has so far (at most CUES_MOST). Cue number n (mark 8n, n
+// in hex) is cues[n].
 extern const cue_t cues[];
 extern const int cues_count;
 
 // True if a mark's value is a poke (80 to FF in hex), false if it is a cue.
 bool cues_is_poke(uint8_t value);
 
-// The number a poke carries: 0 to 127.
+// Returns the number a poke carries: 0 to 127.
 uint8_t cues_poke_number(uint8_t value);
 
-// The table's line for a mark's value, or NULL if the value is a poke or past the table's end.
+// Returns the table's line for a mark's value, or NULL if the value is a poke or past the
+// table's end.
 const cue_t *cues_find(uint8_t value);
 
 #endif

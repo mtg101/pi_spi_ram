@@ -38,9 +38,15 @@
 #define VOICE_CLOCK 3546895
 
 // The place in a sample is kept as a whole number of bytes and a fraction in 65,536ths:
-// "16.16 fixed point". Whole-number sums only, which is what a small processor is quick at.
+// "fixed point". So a place of 65,536 means byte 1 exactly, 98,304 means byte one and a
+// half, and dividing a place by 65,536 (dropping the remainder) gives the byte it is in.
+// Whole-number sums only, which is what a small processor is quick at.
+//
+// The fraction takes 16 bits. The whole part needs 17, because a sample can be as long as
+// 131,070 bytes: together more than a 32-bit number holds, so a place is kept in 64 bits.
 #define VOICE_ONE 65536
 
+// One voice: what it is playing and how. Start it as all zeros (silent), then voice_start.
 typedef struct {
     const mod_sample_t *sample;   // what is playing; NULL when silent
     uint64_t place;               // where in the sample, in 65,536ths of a byte
@@ -49,26 +55,23 @@ typedef struct {
     bool looping;                 // false on the first time through: see voice_start
 } voice_t;
 
-// How far through a sample to move for each number sent out, in 65,536ths of a byte, for a
-// note of this period at this output rate. 0 if either is 0.
+// How it is used: voice_start when a note is struck, voice_pitch whenever its pitch changes,
+// set voice->volume directly, and voice_mix over and over to make the sound. What each
+// parameter means and what comes back are in the comment above each function, in voice.c.
+
+// Returns how far through a sample to move for each number sent out, in 65,536ths of a
+// byte, for a note of this period at this output rate.
 uint32_t voice_step(uint16_t period, uint32_t rate);
 
 // Starts a sample from its beginning, at the sample's own volume. The pitch is left as it
-// was: set it with voice_pitch. A NULL or empty sample silences the voice.
-//
-// A looping sample is played the Amiga's way: right through to its end the first time, and
-// only then round and round its loop.
+// was. A NULL or empty sample silences the voice.
 void voice_start(voice_t *voice, const mod_sample_t *sample);
 
 // Sets the pitch, without starting the sample again (which is how a slide works).
 void voice_pitch(voice_t *voice, uint16_t period, uint32_t rate);
 
 // Plays on for count numbers, ADDING each to what is already in out (so four voices can be
-// mixed into the same place). Each number is the sample's byte, -128 to 127, times the
-// volume, 0 to 64: at most 8,128 either way, so four voices together just fit in 16 bits.
-// That is not luck: it is why volumes stop at 64.
-//
-// A sample that ends and has no loop silences the voice, and the rest of out is left alone.
+// mixed into the same place).
 void voice_mix(voice_t *voice, int32_t *out, int count);
 
 #endif
