@@ -15,4 +15,8 @@ void demo_scroll(void);
 // at the top: the chip's scrolling and sending-what-changed, together.
 void demo_mixed(void);
 
+// The megademo's box of tricks, tried one after another with a label saying which: things
+// that change the whole screen for a few bytes sent, or none.
+void demo_tricks(void);
+
 #endif

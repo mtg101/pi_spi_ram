@@ -17,6 +17,33 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: It's a megademo, and a box of screen tricks
+
+Decided: the thing to make is a megademo, "like a 5 disk amiga demo" (Russell). Several scenes in time with
+a tracker tune, each scene's code copied from flash into the same stretch of RAM when its cue comes: this
+machine's "insert disk 2". The flash has room for nearly four and a half Amiga floppies. Each scene chooses
+how to keep its picture: not every one needs the full 307 KB. Two-colour silhouette animations, packed small
+and sending only the edges that moved, look like the cheapest and fastest thing this screen can do.
+
+Then the tricks: ways to change the whole screen for a few bytes down the wire, or none. Nine were tried one
+after another on a still card of colour bars and ramps, and all nine work:
+
+| Trick | Cost |
+|---|---|
+| Strobe, by switching the backlight pin | Nothing sent |
+| Fade, by pulsing the backlight pin a thousand times a second | Nothing sent |
+| Invert every colour | 1 byte |
+| Show only a band of rows (a curtain opening) | 5 bytes |
+| Drop to 8 colours | 1 byte |
+| Swap red and blue | 2 bytes |
+| The chip's four brightness curves | 2 bytes |
+| Jump the scroll position (shake, or swap the two halves) | 3 bytes |
+| Read the picture back out of the chip's memory | Slow, but it works |
+
+The last isn't an effect but a find: the chip gives back the very dots it was sent, so a scene could keep no
+picture of its own and ask the chip what's on the screen. The strobe is kept slow, two flashes a second:
+fast full-screen flashing is unpleasant, and dangerous for some people.
+
 ## 2027-01-01: The first tune
 
 Our own player plays a whole tune, on the PC for now, into a sound file. Two more pieces made it.

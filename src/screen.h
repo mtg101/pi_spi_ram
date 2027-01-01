@@ -30,6 +30,18 @@ uint32_t screen_start(uint32_t speed_hz, bool upright);
 void screen_light(bool lit);
 bool screen_lit(void);
 
+// Dims the backlight: 0 is dark, 255 full. The Pico pulses the light too fast to see, so
+// nothing goes down the wire to the screen. screen_light puts it back to plain on or off.
+void screen_dim(uint8_t level);
+
+// Sends the chip any command, with its data bytes (if any). For trying things out: the
+// commands in everyday use have functions of their own.
+void screen_command(uint8_t command, const uint8_t *data, size_t count);
+
+// Reads dots back out of the chip's own memory, starting at (x, y) and going along the row:
+// the raw bytes as they arrive (what they mean is being found out: demo_tricks.c).
+void screen_read_dots(int x, int y, uint8_t *answer, size_t count);
+
 // Changes the clock speed. The answer is the speed the Pico really uses. The Pico makes its
 // SPI clock by dividing its own 150 MHz clock by an even number, so the only speeds on offer
 // near the top are 75, 37.5, 25 and 18.75 MHz.

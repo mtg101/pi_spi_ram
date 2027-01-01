@@ -13,6 +13,7 @@
 #include "screen.h"
 
 #include "pico/stdlib.h"
+#include "hardware/pwm.h"
 #include "hardware/spi.h"
 
 #include "draw.h"
@@ -142,6 +143,40 @@ uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz, bool upright) {
 
 void __not_in_flash_func(screen_light)(bool lit) {
     gpio_put(PIN_LIGHT, lit);
+    gpio_set_function(PIN_LIGHT, GPIO_FUNC_SIO);   // back in plain on-or-off hands, after any dimming
+}
+
+void __not_in_flash_func(screen_dim)(uint8_t level) {
+    // "PWM", pulse width modulation: the Pico's timer hardware switches the pin on and off a
+    // thousand times a second by itself, on for level/255 of each thousandth. Far too fast to
+    // see as flicker: the eye sees the average, a dimmer light.
+    //
+    // The timer counts 0 to 999 and starts again; the pin is high while the count is below
+    // the level set. Counting at 1 MHz (the Pico's 150 MHz clock divided by 150) makes each
+    // round a thousandth of a second.
+    unsigned slice = pwm_gpio_to_slice_num(PIN_LIGHT);
+    pwm_set_clkdiv(slice, 150.0f);
+    pwm_set_wrap(slice, 999);
+    pwm_set_gpio_level(PIN_LIGHT, (uint16_t)(level * 1000u / 255u));
+    pwm_set_enabled(slice, true);
+    gpio_set_function(PIN_LIGHT, GPIO_FUNC_PWM);
+}
+
+void __not_in_flash_func(screen_command)(uint8_t command, const uint8_t *data, size_t count) {
+    message(command, data, count);
+}
+
+void __not_in_flash_func(screen_read_dots)(int x, int y, uint8_t *answer, size_t count) {
+    // Say where to read from, the same way as saying where to write: columns from x, rows
+    // from y. Then 2Eh, "read memory", and the chip clocks the dots out.
+    const uint8_t columns[4] = {(uint8_t)(x >> 8), (uint8_t)(x & 0xFF), (uint8_t)((across - 1) >> 8), (uint8_t)((across - 1) & 0xFF)};
+    const uint8_t rows[4] = {(uint8_t)(y >> 8), (uint8_t)(y & 0xFF), (uint8_t)((down - 1) >> 8), (uint8_t)((down - 1) & 0xFF)};
+    gpio_put(PIN_CS, 0);
+    send_command(CMD_COLUMNS, columns, sizeof columns);
+    send_command(CMD_ROWS, rows, sizeof rows);
+    gpio_put(PIN_CS, 1);
+    screen_read(0x2E, answer, count);
+    sleep_us(QUIET_US);
 }
 
 bool __not_in_flash_func(screen_lit)(void) {

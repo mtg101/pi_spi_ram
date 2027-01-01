@@ -38,10 +38,8 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
    4. **Cues from the tune** (needs the player on the Pico, step 4): which scene starts when. A list of
       positions and rows, or effect 8 in the tune as a marker: Russell to choose.
    5. **Packing pictures,** when a scene first needs one.
-   6. **Screen tricks: try each on the board,** one small test program, and write up in
-      [screens.md](screens.md) which work on this screen. The list is there ("Tricks to try for the
-      megademo"): backlight strobe and dimming, invert, show only a band, 8-colour mode, swap red and blue,
-      brightness curves, scroll jumps, reading the picture back, and sending every other row.
+   6. **Every other row:** the one screen trick not yet tried ([screens.md](screens.md), "Tricks for the
+      megademo"): send odd rows one frame and even the next, and measure whether it fits in a repaint.
 3. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
    signal wires, 3.3V, any free pins). A PCM5102A board: stereo out of a 3.5 mm socket, into Russell's powered
    speaker. A MAX98357A board: its own small amplifier driving a bare speaker, one channel, for a standalone

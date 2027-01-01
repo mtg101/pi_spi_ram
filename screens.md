@@ -182,23 +182,27 @@ about 1V, drifting, as the chip lets go of it when not answering.
 - Without either, the Pico can still keep the chip's repaint rate and its own sending in a known relation, and
   small changed pieces tear far less than a whole-screen redraw.
 
-### Tricks to try for the megademo (none tested on this screen yet)
+### Tricks for the megademo (tested 1 Jan 2027)
 
-Ways to change the whole picture for a few bytes down the wire, or none. Listed 1 Jan 2027 from the chip's
-command list as remembered, not yet checked against the datasheet or tried on the board: each gets tested and
-marked here ([PLAN.md](PLAN.md)). Russell: "i like all those ideas".
+Ways to change the whole picture for a few bytes down the wire, or none. All nine were run one after another
+on the board by `demo_tricks` ([src/demo_tricks.c](src/demo_tricks.c)), a still card of colour bars and
+ramps with a label naming each. Russell, watching: "that all looks good". Reading back was checked over the
+serial line.
 
-| Trick | What you'd see | Cost | How sure |
+| Trick | What it does | Cost | Tested |
 |---|---|---|---|
-| **Backlight strobe** | The whole screen flashing dark and lit, by switching the LED pin (GP21) | Nothing on the wire | The switch is tested (the button); strobing isn't. **Kept** (Russell: "that is a nice hack to strobe - let's keep it") |
-| **Backlight dimming** | Smooth fades in and out of the whole screen, by pulsing the LED pin very fast | Nothing on the wire | Very likely |
-| **Invert** (21h on, 20h off) | Every colour flips to its opposite at once: a negative flash | 1 byte | Very likely |
-| **Show only a band** (30h sets the rows, 12h switches it on, 13h off) | Only some rows are shown, the rest go blank; growing the band is a curtain opening | 5 bytes | Likely. Rows only, like scrolling |
-| **8-colour mode** (39h on, 38h off) | The picture drops to 8 harsh colours, instantly | 1 byte | Likely |
-| **Swap red and blue** (a bit in 36h) | Every colour changes tint at once | 2 bytes | Likely |
-| **Brightness curves** (26h, E0h, E1h) | Whole-screen tints, washes and contrast changes: the nearest thing here to the Amiga's colour tricks | About 15 bytes | Worth trying; may be subtle |
-| **Scroll jumps** (37h) | Screen shake up and down, or the top and bottom halves swapping places | 3 bytes | Very likely: scrolling already works this way |
-| **Read the picture back** (2Eh) | Not an effect: the chip's own memory holds the whole picture, so a scene could keep none in RAM and ask the chip what's there | Slow: reading runs at about 4 MHz | Uncertain: reading answers works, reading dots isn't tried |
+| **Backlight strobe** | The whole screen dark and lit, by switching the LED pin (GP21). Tried at twice a second | Nothing on the wire | Works |
+| **Backlight dimming** | Fades the whole screen, the Pico pulsing the LED pin a thousand times a second (`screen_dim`) | Nothing on the wire | Works |
+| **Invert** (21h on, 20h off) | Every colour flips to its opposite | 1 byte | Works |
+| **Show only a band** (30h sets the first and last row, 12h switches it on, 13h off) | Only those rows are shown; growing the band is a curtain opening. Rows only, like scrolling | 5 bytes, then 1 | Works |
+| **8-colour mode** (39h on, 38h off) | The picture drops to 8 harsh colours | 1 byte | Works |
+| **Swap red and blue** (36h with 40h, where normal is 48h) | Every colour changes tint | 2 bytes | Works |
+| **Brightness curves** (26h with 1, 2, 4 or 8) | The chip's four built-in curves: the whole picture lighter, darker or more contrasty. The chip's own curve tables (E0h, E1h) aren't tried | 2 bytes | Works |
+| **Scroll jumps** (37h) | Screen shake up and down, and the two halves swapping places, with the label strip held still | 3 bytes | Works |
+| **Read the picture back** (2Eh, after saying where with 2Ah and 2Bh) | The chip's memory gives the dots back: one spare byte, then two bytes a dot, the same 16 bits that were sent. Sent FFFF FFFF FFE0 FFE0 FFE0, read FFFF FFFF FFE0 FFE0 FFE0. Slow (about 4 MHz) | | Works (measured) |
+
+Not noted in this first look, for when a scene uses one: what colour the blanked rows are in band mode, how
+different the four curves look, and how the dimming looks at its darkest.
 
 - **A harder one: every other row.** Send the odd rows one frame and the even rows the next, as old
   televisions did. Half the bytes would just fit in one repaint (16.4 ms by sums), for full-screen motion at 58

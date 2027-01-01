@@ -41,6 +41,7 @@ set(OUR_FILES
     src/demo_ball.c
     src/demo_scroll.c
     src/demo_mixed.c
+    src/demo_tricks.c
     src/button.c
     src/draw.c
     src/pictures.c
@@ -65,10 +66,12 @@ pico_enable_stdio_usb(pi_spi_ram 1)
 
 # pico_cyw43_arch_none: the wireless chip, only because the onboard LED hangs off it
 # hardware_spi: the Pico's SPI unit, which sends the bytes to the screen
+# hardware_pwm: the Pico's pulse timers, which dim the screen's backlight
 target_link_libraries(pi_spi_ram
     pico_stdlib
     pico_cyw43_arch_none
     hardware_spi
+    hardware_pwm
     )
 
 # create map/bin/hex/uf2 files
