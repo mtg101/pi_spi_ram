@@ -247,12 +247,12 @@ static void test_text_draws_the_letter_i_dot_for_dot(void) {
 static void test_text_at_size_two_doubles_every_dot_and_small_letters_are_capitals(void) {
     static uint16_t once[12 * 7];
     static uint16_t twice[24 * 14];
-    const picture_t small = {once, 12, 7};
-    const picture_t big = {twice, 24, 14};
+    const picture_t size_one = {once, 12, 7};
+    const picture_t size_two = {twice, 24, 14};
     memset(once, 0, sizeof once);
     memset(twice, 0, sizeof twice);
-    text_draw(&small, 0, 0, "R2", 1, 0x1234);
-    text_draw(&big, 0, 0, "r2", 2, 0x1234);
+    text_draw(&size_one, 0, 0, "R2", 1, 0x1234);
+    text_draw(&size_two, 0, 0, "r2", 2, 0x1234);
     for (int y = 0; y < 14; y++) {
         for (int x = 0; x < 24; x++) {
             TEST_ASSERT_EQUAL_HEX16(once[(y / 2) * 12 + x / 2], twice[y * 24 + x]);
