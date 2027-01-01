@@ -23,6 +23,13 @@
 //
 // No tearing: a row is never sent until the glass's painting has passed it, and a frame is
 // only started if it can finish before the painting comes round to its last row again.
+//
+// What it shows: a striped card wobbling like jelly while it also rolls slowly upward.
+// Its room: the card as a whole picture of 16-bit dots, and the wobble as a list of 256 swings.
+// Each frame: 240 whole rows, the even ones or the odd ones, 153,600 bytes.
+// Setup and pokes: not used.
+// The sums: screen row y shows card row y + swing + frame, where the swing is a sine wave
+//   256 rows long that travels 3 rows a frame, and "+ frame" is the slow roll.
 
 #include <math.h>
 
@@ -39,7 +46,7 @@
 
 // Which frame this is, and how long the last frame's sending took (0 until one is measured).
 static uint32_t SCENE_DATA(interlace, frame) = 0;
-static uint32_t SCENE_DATA(interlace, expect_us) = 0;
+static uint32_t SCENE_DATA(interlace, last_send_us) = 0;
 
 // This scene's picture, a whole 16-bit one, and the table of the swing.
 static uint16_t SCENE_ROOM(interlace, dots)[STAGE_ACROSS * STAGE_DOWN];
@@ -59,44 +66,47 @@ void SCENE_CODE(interlace, scene_interlace_start)(void) {
     for (int i = 0; i < WAVE; i++) {
         wave[i] = (int8_t)lroundf(SWING * sinf(2.0f * 3.14159265f * (float)i / WAVE));
     }
-    scenes_first_picture(&picture);
+    scenes_send_first_picture(&picture);
     // Every row sent from here on is full width: said once.
-    screen_all_columns();
+    screen_rows_begin();
 }
 
 void SCENE_CODE(interlace, scene_interlace_frame)(void) {
-    uint32_t line_ns = screen_line_ns();
-    uint32_t repaint_us = (uint32_t)((uint64_t)line_ns * 484 / 1000);
-    if (expect_us == 0) {
-        expect_us = repaint_us;
+    uint32_t line_ns = screen_ns_per_line();
+    uint32_t repaint_us = (uint32_t)((uint64_t)line_ns * SCREEN_LINES_PER_REPAINT / 1000);
+    if (last_send_us == 0) {
+        last_send_us = repaint_us;
     }
-    int first = (int)(frame & 1);   // even rows one frame, odd rows the next
+    int first_row = (int)(frame & 1);   // even rows one frame, odd rows the next
 
     // When did the painting last go past our first row, and how far behind it are we?
-    uint64_t passed_us = screen_last_at_line(first);
+    uint64_t passed_us = screen_when_last_at_line(first_row);
     uint64_t behind_us = time_us_64() - passed_us;
     // By the last row we will have fallen further behind, by as much as our sending takes longer
     // than the painting takes to cover the same rows. If that would let the painting catch us up
     // from behind (a whole repaint later), wait for it to pass the top again.
     uint32_t painting_us = (uint32_t)((uint64_t)line_ns * (STAGE_DOWN - 2) / 1000);
-    if (behind_us + expect_us > (uint64_t)painting_us + repaint_us - 8 * line_ns / 1000) {
+    if (behind_us + last_send_us > (uint64_t)painting_us + repaint_us - 8 * line_ns / 1000) {
         passed_us += repaint_us;
     }
 
     uint64_t start_us = 0;
-    for (int y = first; y < STAGE_DOWN; y += 2) {
+    for (int y = first_row; y < STAGE_DOWN; y += 2) {
         // Not before the painting has passed this row.
-        uint64_t clear_us = passed_us + (uint64_t)(y - first + 2) * line_ns / 1000;
+        uint64_t clear_us = passed_us + (uint64_t)(y - first_row + 2) * line_ns / 1000;
         while (time_us_64() < clear_us) {
         }
         if (start_us == 0) {
             start_us = time_us_64();
         }
-        int from = y + wave[(uint32_t)(y + (int)frame * 3) % WAVE] + (int)(frame % STAGE_DOWN);
-        from = ((from % STAGE_DOWN) + STAGE_DOWN) % STAGE_DOWN;
-        screen_row(y, dots + from * STAGE_ACROSS);
+        // The whole effect: which row of the card this row of the screen shows. The row's own
+        // number, plus the swing for this row at this moment, plus the slow roll. C's % can
+        // give an answer below zero, so the second line brings it into 0 to 479.
+        int card_row = y + wave[(uint32_t)(y + (int)frame * 3) % WAVE] + (int)(frame % STAGE_DOWN);
+        card_row = ((card_row % STAGE_DOWN) + STAGE_DOWN) % STAGE_DOWN;
+        screen_send_row(y, dots + card_row * STAGE_ACROSS);
     }
-    expect_us = (uint32_t)(time_us_64() - start_us);
-    scenes_sent(STAGE_DOWN / 2, STAGE_ACROSS * STAGE_DOWN, expect_us);
+    last_send_us = (uint32_t)(time_us_64() - start_us);
+    scenes_count_sent(STAGE_DOWN / 2, STAGE_ACROSS * STAGE_DOWN, last_send_us);
     frame++;
 }

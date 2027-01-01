@@ -39,7 +39,7 @@ void __not_in_flash_func(player_start)(player_t *player, const mod_t *mod, uint3
     player->filter_share = (uint32_t)(w * 65536 / (65536 + w));
 }
 
-// One quarter of a wave, drawn as 32 heights from 0 up to 255 and back: the shape a vibrato
+// Half a wave (the upward hump), drawn as 32 heights from 0 up to 255 and back: the shape a vibrato
 // or a tremolo wobbles by. (The Amiga's trackers carried this same table: working out a
 // sine was far too slow for a 7 MHz processor, and looking one up is still the quick way.)
 static const uint8_t wave[32] = {
@@ -450,7 +450,7 @@ static int32_t __not_in_flash_func(soften)(const player_t *player, int32_t *stat
     return player->filter_on ? state[1] / 256 : in;
 }
 
-void __not_in_flash_func(player_mix)(player_t *player, int16_t *out, int count) {
+void __not_in_flash_func(player_make_sound)(player_t *player, int16_t *out, int count) {
     while (count > 0) {
         if (player->left_in_tick == 0) {
             next_tick(player);
@@ -482,7 +482,7 @@ void __not_in_flash_func(player_mix)(player_t *player, int16_t *out, int count) 
     }
 }
 
-bool __not_in_flash_func(player_mark)(player_t *player, player_mark_t *mark) {
+bool __not_in_flash_func(player_take_mark)(player_t *player, player_mark_t *mark) {
     if (player->marks_waiting == 0) {
         return false;
     }

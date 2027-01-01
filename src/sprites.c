@@ -5,7 +5,7 @@
 #include "ram.h"
 #include "sine.h"
 
-void __not_in_flash_func(sprites_row)(const sprites_sheet_t *sheet, int frame, int at_x, int at_y, int row,
+void __not_in_flash_func(sprites_draw_row)(const sprites_sheet_t *sheet, int frame, int at_x, int at_y, int row,
                                       int from_x, int count, uint16_t *dots) {
     int v = row - at_y;     // which row of the sprite this is
     if (v < 0 || v >= sheet->size || frame < 0 || frame >= sheet->frames) {
@@ -28,7 +28,7 @@ static int __not_in_flash_func(cosine)(uint16_t angle) {
     return sine_at((uint16_t)(angle + 16384));
 }
 
-void __not_in_flash_func(sprites_place)(int path, int index, int count, uint32_t time, int across, int down,
+void __not_in_flash_func(sprites_path_position)(int path, int index, int count, uint32_t time, int across, int down,
                                         int size, int *x, int *y) {
     // How far the top left corner can go, and the middle of that.
     int room_x = across - size, room_y = down - size;

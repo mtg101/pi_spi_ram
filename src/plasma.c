@@ -12,10 +12,15 @@ static uint8_t __not_in_flash_func(wave)(uint32_t angle, int height) {
     return (uint8_t)(sine_at((uint16_t)angle) * height / 32767);
 }
 
-void __not_in_flash_func(plasma_tables)(plasma_t *plasma, uint32_t time) {
+void __not_in_flash_func(plasma_make_waves)(plasma_t *plasma, uint32_t time) {
     // Each wave has its own length (the number its place is multiplied by: bigger is shorter),
-    // its own speed and direction (what time is multiplied by), and its own height. None of
-    // the numbers divides neatly into another, so the pattern takes a very long time to repeat.
+    // its own speed and direction (what time is multiplied by), and its own height.
+    //
+    // How to read the numbers: an angle of 65,536 is one whole turn (sine.h). So a wave whose
+    // place is multiplied by 330 is 65,536 / 330 = 199 dots long, and one whose time is
+    // multiplied by 700 goes through a whole wave every 65,536 / 700 = 94 frames. None of the
+    // numbers divides neatly into another, so the whole pattern only repeats after 32,768
+    // frames, about nine and a half minutes.
     for (int i = 0; i < PLASMA_ACROSS + 2 * PLASMA_SWAY; i++) {
         plasma->across[i] = wave((uint32_t)i * 330u + time * 400u, 56);
     }
@@ -60,7 +65,7 @@ static uint8_t __not_in_flash_func(shade)(int i, int turns, int start, int low, 
     return (uint8_t)(low + (high - low) * (height + 32767) / 65534);
 }
 
-void __not_in_flash_func(plasma_colours)(int scheme, bool wire, uint16_t *colours) {
+void __not_in_flash_func(plasma_make_colours)(int scheme, bool wire, uint16_t *colours) {
     for (int i = 0; i < 256; i++) {
         uint8_t red, green, blue;
         if (scheme == 1) {          // neon: always some blue, red and green taking turns
@@ -82,7 +87,7 @@ void __not_in_flash_func(plasma_colours)(int scheme, bool wire, uint16_t *colour
     }
 }
 
-int __not_in_flash_func(plasma_chord)(int radius, int dy) {
+int __not_in_flash_func(plasma_half_width)(int radius, int dy) {
     if (dy < 0) {
         dy = -dy;
     }

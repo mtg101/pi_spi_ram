@@ -50,7 +50,7 @@ static const uint8_t shapes[][TEXT_DOWN] = {
     {0x00, 0x0C, 0x0C, 0x00, 0x0C, 0x0C, 0x00},   // :
 };
 
-uint8_t __not_in_flash_func(text_column)(char letter, int column) {
+uint8_t __not_in_flash_func(text_letter_column)(char letter, int column) {
     if (column < 0 || column >= TEXT_ACROSS) {
         return 0;
     }

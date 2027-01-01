@@ -64,7 +64,7 @@ void __not_in_flash_func(demo_scroll)(void) {
     const picture_t card = {stage_picture.dots + LABEL_DOWN * STAGE_ACROSS, STAGE_ACROSS, CARD_DOWN};
     pictures_scroll_card(&card, true);
     draw_rect(&stage_picture, 0, 0, STAGE_ACROSS, LABEL_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
-    screen_send_ready(&stage_picture);
+    screen_send_wire_picture(&stage_picture);
     screen_scroll_area(LABEL_DOWN, 0);
 
     // The chip's memory line shown at the top of the scrolling part: LABEL_DOWN is "not
@@ -75,7 +75,7 @@ void __not_in_flash_func(demo_scroll)(void) {
 
     while (true) {
         // Six seconds (twelve status lines) of each way.
-        unsigned way = (stage_count() / 12) % WAYS;
+        unsigned way = (stage_lines_printed() / 12) % WAYS;
         if (way != shown_way) {
             show_label(ways[way].label);
             shown_way = way;
@@ -95,14 +95,14 @@ void __not_in_flash_func(demo_scroll)(void) {
         }
         frames++;
 
-        if (!stage_line_due()) {
+        if (!stage_status_due()) {
             continue;
         }
         uint32_t fps_x100 = stage_fps_x100(frames);
         char what[120];
         snprintf(what, sizeof what, "scroll %s: %lu frames, fps %lu.%02lu", ways[way].name,
                  (unsigned long)frames, (unsigned long)(fps_x100 / 100), (unsigned long)(fps_x100 % 100));
-        stage_line(what);
+        stage_print_status(what);
         frames = 0;
     }
 }

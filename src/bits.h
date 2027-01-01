@@ -4,7 +4,7 @@
 // bits for every dot, so a whole screen is 307,200 bytes. A picture in just two colours needs
 // one bit a dot: 0 for "paper", 1 for "ink". A whole screen is then 19,200 bytes, a sixteenth.
 // The screen itself still wants 16 bits for every dot sent, so a row is turned into real
-// colours just before it goes down the wire (bits_row).
+// colours just before it goes down the wire (bits_row_to_colours).
 
 #ifndef BITS_H
 #define BITS_H
@@ -36,6 +36,6 @@ void bits_rect(const bits_t *picture, int x, int y, int across, int down, bits_c
 // Turns "count" dots of row y, from column x, into 16-bit colours: ink where the bit is 1,
 // paper where it is 0. The colours go out as given, so give them in the wire's byte order
 // (draw_wire_colour) when the dots are to be sent.
-void bits_row(const bits_t *picture, int x, int y, int count, uint16_t ink, uint16_t paper, uint16_t *dots);
+void bits_row_to_colours(const bits_t *picture, int x, int y, int count, uint16_t ink, uint16_t paper, uint16_t *dots);
 
 #endif

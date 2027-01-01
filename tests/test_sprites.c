@@ -33,38 +33,38 @@ void tearDown(void) {
 
 static void test_a_sprite_row_goes_over_the_dots_where_it_crosses_them(void) {
     // The sprite at (12, 5); the dots are row 5, columns 10 to 15.
-    sprites_row(&sheet, 0, 12, 5, 5, 10, 6, dots);
+    sprites_draw_row(&sheet, 0, 12, 5, 5, 10, 6, dots);
     const uint16_t wanted[8] = {9999, 9999, 9999, 101, 102, 9999, 9999, 9999};
     TEST_ASSERT_EQUAL_UINT16_ARRAY(wanted, memory, 8);
 }
 
 static void test_number_0_is_see_through(void) {
     // The sprite's second row is 0 3: the 0 leaves what was there.
-    sprites_row(&sheet, 0, 12, 5, 6, 10, 6, dots);
+    sprites_draw_row(&sheet, 0, 12, 5, 6, 10, 6, dots);
     const uint16_t wanted[8] = {9999, 9999, 9999, 9999, 103, 9999, 9999, 9999};
     TEST_ASSERT_EQUAL_UINT16_ARRAY(wanted, memory, 8);
 }
 
 static void test_each_frame_has_its_own_dots(void) {
-    sprites_row(&sheet, 1, 10, 0, 1, 10, 6, dots);
+    sprites_draw_row(&sheet, 1, 10, 0, 1, 10, 6, dots);
     const uint16_t wanted[8] = {9999, 105, 106, 9999, 9999, 9999, 9999, 9999};
     TEST_ASSERT_EQUAL_UINT16_ARRAY(wanted, memory, 8);
 }
 
 static void test_a_sprite_hanging_off_either_end_of_the_dots_is_cut_there(void) {
-    sprites_row(&sheet, 0, 9, 0, 0, 10, 6, dots);       // half off the left: only its 2 shows
-    sprites_row(&sheet, 0, 15, 0, 0, 10, 6, dots);      // half off the right: only its 1 shows
+    sprites_draw_row(&sheet, 0, 9, 0, 0, 10, 6, dots);       // half off the left: only its 2 shows
+    sprites_draw_row(&sheet, 0, 15, 0, 0, 10, 6, dots);      // half off the right: only its 1 shows
     const uint16_t wanted[8] = {9999, 102, 9999, 9999, 9999, 9999, 101, 9999};
     TEST_ASSERT_EQUAL_UINT16_ARRAY(wanted, memory, 8);
 }
 
 static void test_a_sprite_that_misses_the_row_or_a_frame_that_isnt_there_changes_nothing(void) {
-    sprites_row(&sheet, 0, 12, 5, 4, 10, 6, dots);      // the row above the sprite
-    sprites_row(&sheet, 0, 12, 5, 7, 10, 6, dots);      // the row below it
-    sprites_row(&sheet, 0, 30, 5, 5, 10, 6, dots);      // far off to the right
-    sprites_row(&sheet, 0, -30, 5, 5, 10, 6, dots);     // far off to the left
-    sprites_row(&sheet, 2, 12, 5, 5, 10, 6, dots);      // no such frame
-    sprites_row(&sheet, -1, 12, 5, 5, 10, 6, dots);
+    sprites_draw_row(&sheet, 0, 12, 5, 4, 10, 6, dots);      // the row above the sprite
+    sprites_draw_row(&sheet, 0, 12, 5, 7, 10, 6, dots);      // the row below it
+    sprites_draw_row(&sheet, 0, 30, 5, 5, 10, 6, dots);      // far off to the right
+    sprites_draw_row(&sheet, 0, -30, 5, 5, 10, 6, dots);     // far off to the left
+    sprites_draw_row(&sheet, 2, 12, 5, 5, 10, 6, dots);      // no such frame
+    sprites_draw_row(&sheet, -1, 12, 5, 5, 10, 6, dots);
     for (int i = 0; i < 8; i++) {
         TEST_ASSERT_EQUAL_UINT16(9999, memory[i]);
     }
@@ -75,7 +75,7 @@ static void test_the_leader_and_the_ring_keep_every_sprite_wholly_on_the_stage(v
         for (uint32_t time = 0; time < 3000; time++) {
             for (int index = 0; index < 12; index++) {
                 int x, y;
-                sprites_place(path, index, 12, time, 320, 480, 32, &x, &y);
+                sprites_path_position(path, index, 12, time, 320, 480, 32, &x, &y);
                 TEST_ASSERT_TRUE(x >= 0 && x <= 320 - 32);
                 TEST_ASSERT_TRUE(y >= 0 && y <= 480 - 32);
             }
@@ -88,7 +88,7 @@ static void test_the_snake_walks_off_one_edge_and_on_at_the_other_and_stays_betw
     for (uint32_t time = 0; time < 3000; time++) {
         for (int index = 0; index < 10; index++) {
             int x, y;
-            sprites_place(SPRITES_SNAKE, index, 10, time, 320, 480, 32, &x, &y);
+            sprites_path_position(SPRITES_SNAKE, index, 10, time, 320, 480, 32, &x, &y);
             TEST_ASSERT_TRUE(x >= -32 && x < 320);
             TEST_ASSERT_TRUE(y >= 0 && y <= 480 - 32);
             off_left |= x < 0;
@@ -103,8 +103,8 @@ static void test_each_follower_is_where_the_leader_was_a_few_frames_ago(void) {
     for (uint32_t time = 100; time < 400; time += 37) {
         for (int index = 1; index < 12; index++) {
             int x, y, leader_x, leader_y;
-            sprites_place(SPRITES_LEADER, index, 12, time, 320, 480, 32, &x, &y);
-            sprites_place(SPRITES_LEADER, 0, 12, time - (uint32_t)index * SPRITES_LEADER_GAP, 320, 480, 32,
+            sprites_path_position(SPRITES_LEADER, index, 12, time, 320, 480, 32, &x, &y);
+            sprites_path_position(SPRITES_LEADER, 0, 12, time - (uint32_t)index * SPRITES_LEADER_GAP, 320, 480, 32,
                           &leader_x, &leader_y);
             TEST_ASSERT_EQUAL_INT(leader_x, x);
             TEST_ASSERT_EQUAL_INT(leader_y, y);
@@ -115,11 +115,11 @@ static void test_each_follower_is_where_the_leader_was_a_few_frames_ago(void) {
 static void test_no_sprite_moves_more_than_a_few_dots_in_a_frame(void) {
     // A slow sprite means a small rectangle to send. (The snake's step from one edge to the
     // other is left out: that is a jump on purpose.)
-    for (int path = 0; path < SPRITES_PATHS; path++) {
+    for (int path = 0; path < SPRITES_PATH_COUNT; path++) {
         for (uint32_t time = 0; time < 2000; time++) {
             int x0, y0, x1, y1;
-            sprites_place(path, 3, 12, time, 320, 480, 32, &x0, &y0);
-            sprites_place(path, 3, 12, time + 1, 320, 480, 32, &x1, &y1);
+            sprites_path_position(path, 3, 12, time, 320, 480, 32, &x0, &y0);
+            sprites_path_position(path, 3, 12, time + 1, 320, 480, 32, &x1, &y1);
             if (path == SPRITES_SNAKE && x1 < x0) {
                 continue;
             }

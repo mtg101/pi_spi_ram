@@ -22,7 +22,7 @@
 // A star is the same three numbers either way: in the 2D field x and y are its place on the
 // screen and z is its layer, 1 (far) to 3 (near).
 //
-// Each frame the scene asks where every star shows now (a "spot"), and stars_runs turns "where
+// Each frame the scene asks where every star shows now (a "spot"), and stars_list_changes turns "where
 // they were" and "where they are" into a list of short runs of dots to send: rub out, then
 // draw, in order down the screen so they can be sent just behind the glass's painting.
 
@@ -72,27 +72,29 @@ uint32_t stars_random(uint32_t *state);
 // again far away any that pass STARS_NEAR or leave an across x down screen); and says where
 // one shows.
 void stars_scatter_3d(star_t *stars, int count, uint32_t *state);
-void stars_fly(star_t *stars, int count, int speed, int across, int down, uint32_t *state);
-void stars_spot_3d(const star_t *star, int across, int down, stars_spot_t *spot);
+void stars_move_3d(star_t *stars, int count, int speed, int across, int down, uint32_t *state);
+void stars_project_3d(const star_t *star, int across, int down, stars_spot_t *spot);
 
 // The 2D field: scatters stars over the screen in three layers; slides them sideways, layer
-// 1 by "speed" dots, layer 2 by twice that and layer 3 by four times (a speed below zero
-// slides them the other way); and says where one shows.
+// 1 by "speed" dots to the LEFT, layer 2 by twice that and layer 3 by four times (a speed
+// below zero slides them to the right); and says where one shows.
 void stars_scatter_2d(star_t *stars, int count, int across, int down, uint32_t *state);
-void stars_drift(star_t *stars, int count, int speed, int across);
-void stars_spot_2d(const star_t *star, stars_spot_t *spot);
+void stars_move_2d(star_t *stars, int count, int speed, int across);
+void stars_project_2d(const star_t *star, stars_spot_t *spot);
 
 // Makes the list of runs that turns the screen from "was" into "now" (count spots each): for
-// every star that moved, its old square rubbed out and its new one drawn, cut off at the
+// every star whose place, size or brightness changed, its old square rubbed out and its new one drawn, cut off at the
 // screen's edges. The list comes back in order down the screen, and within a row every
 // rubbing-out comes before any drawing, so one star's rubbing out can't leave a hole in
 // another. runs and spare each need room for 4 x count runs (a star is at most 2 rows, twice);
-// rows needs down + 1 numbers. Returns how many runs there are.
-int stars_runs(const stars_spot_t *was, const stars_spot_t *now, int count, int across, int down,
+// rows needs down + 1 numbers. spare and rows are only workspace for the sorting (a "counting
+// sort"): what is left in them means nothing. Returns how many runs there are.
+int stars_list_changes(const stars_spot_t *was, const stars_spot_t *now, int count, int across, int down,
                stars_run_t *runs, stars_run_t *spare, uint16_t *rows);
 
 // The stars' colours: a table of STARS_SHADES + 1, from black (0, never used to draw) up to
-// a slightly blue white. wire true: bytes changed over, ready to send.
-void stars_colours(bool wire, uint16_t *colours);
+// plain white through bluish greys. wire true: bytes changed over, ready to send
+// (draw_wire_colour), which is what a scene wants; false: ordinary colours, for the PC's tests.
+void stars_make_colours(bool wire, uint16_t *colours);
 
 #endif

@@ -61,7 +61,7 @@
 //
 //   8xy  a MARK for the megademo (decided by Russell, 1 Jan 2027). It does nothing to the
 //        sound: ProTracker on the Amiga ignored it. The player notes the value and the
-//        moment, for whoever is showing pictures to collect (player_mark). So the pictures
+//        moment, for whoever is showing pictures to collect (player_take_mark). So the pictures
 //        are worked from inside the tracker: what the values mean is in cues.h. (Later PC
 //        players, OpenMPT among them, took 8xy for panning, left and right: a tune with
 //        marks in it will pan about when played there.)
@@ -150,11 +150,11 @@ void player_start(player_t *player, const mod_t *mod, uint32_t rate);
 // Plays on: writes count pairs of 16-bit numbers to out, left then right, left then
 // right... (so out must hold 2 x count). The tune goes round for ever: player->rounds
 // says how many times it has finished.
-void player_mix(player_t *player, int16_t *out, int count);
+void player_make_sound(player_t *player, int16_t *out, int count);
 
 // Collects the oldest mark (8xy) the tune has reached and nobody has collected yet. Returns
 // false if there is none. The player makes its sound a little before it is heard, so a mark
 // can be collected early: its "when" says the moment it belongs to.
-bool player_mark(player_t *player, player_mark_t *mark);
+bool player_take_mark(player_t *player, player_mark_t *mark);
 
 #endif

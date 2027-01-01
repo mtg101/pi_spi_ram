@@ -5,7 +5,8 @@
 #include "ram.h"
 
 // A quarter of a wave: the sine of 0, 1/256 of a turn, 2/256... up to a quarter turn, each
-// times 32,767. The other three quarters are this one backwards and upside down.
+// times 32,767: 64 steps and both ends, so 65 numbers. The second quarter of a wave is this
+// one backwards, the third is this one upside down, and the fourth is both.
 static const int16_t quarter[65] = {
     0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179,
     7962, 8739, 9512, 10278, 11039, 11793, 12539, 13279, 14010, 14732,

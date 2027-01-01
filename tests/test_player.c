@@ -82,7 +82,7 @@ void tearDown(void) {
 static void test_a_note_starts_on_its_row_and_a_row_is_six_ticks_of_441_numbers(void) {
     cell(0, 1, 0, 1, 428, 0, 0);
     begin();
-    player_mix(&player, out, 2 * ROW);
+    player_make_sound(&player, out, 2 * ROW);
     TEST_ASSERT_EQUAL_INT16(0, left_at(0));
     TEST_ASSERT_EQUAL_INT16(0, left_at(ROW - 1));   // row 0 is silent to its last number
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(ROW));    // row 1 starts exactly here
@@ -97,7 +97,7 @@ static void test_channels_1_and_4_are_mostly_left_and_2_and_3_mostly_right(void)
     cell(0, 3, 2, 0, 0, 0xC, 64);    // ...until here
     cell(0, 4, 3, 2, 428, 0, 0);     // channel 4 (left), soft
     begin();
-    player_mix(&player, out, 5 * ROW);
+    player_make_sound(&player, out, 5 * ROW);
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(0));
     TEST_ASSERT_EQUAL_INT16(LOUD_FAR, right_at(0));   // a quarter of it reaches the far side
     TEST_ASSERT_EQUAL_INT16(LOUD + SOFT_FAR, left_at(ROW));
@@ -114,7 +114,7 @@ static void test_effect_c_sets_the_volume_and_stops_at_64(void) {
     cell(0, 1, 0, 0, 0, 0xC, 0);
     cell(0, 2, 0, 0, 0, 0xC, 200);
     begin();
-    player_mix(&player, out, 3 * ROW);
+    player_make_sound(&player, out, 3 * ROW);
     TEST_ASSERT_EQUAL_INT16(NEAR(100, 16), left_at(0));
     TEST_ASSERT_EQUAL_INT16(0, left_at(ROW));
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(2 * ROW));
@@ -126,7 +126,7 @@ static void test_a_sample_number_alone_brings_back_its_volume_and_a_note_alone_k
     cell(0, 2, 0, 0, 0, 0xC, 5);
     cell(0, 3, 0, 0, 214, 0, 0);   // a note with no sample named: the same sample, volume kept
     begin();
-    player_mix(&player, out, 4 * ROW);
+    player_make_sound(&player, out, 4 * ROW);
     TEST_ASSERT_EQUAL_INT16(NEAR(50, 5), left_at(0));
     TEST_ASSERT_EQUAL_INT16(SOFT, left_at(ROW));
     TEST_ASSERT_EQUAL_INT16(NEAR(50, 5), left_at(3 * ROW));
@@ -136,7 +136,7 @@ static void test_a_sample_number_alone_brings_back_its_volume_and_a_note_alone_k
 static void test_a_note_before_any_sample_is_named_is_silence(void) {
     cell(0, 0, 0, 0, 428, 0, 0);
     begin();
-    player_mix(&player, out, ROW);
+    player_make_sound(&player, out, ROW);
     TEST_ASSERT_EQUAL_INT16(0, left_at(0));
     TEST_ASSERT_EQUAL_INT16(0, left_at(ROW - 1));
 }
@@ -148,7 +148,7 @@ static void test_effect_f_sets_the_speed_below_32_and_the_tempo_from_32_up(void)
     cell(0, 2, 1, 0, 0, 0xF, 0);     // F00: left alone
     cell(0, 3, 0, 0, 0, 0xC, 64);
     begin();
-    player_mix(&player, out, 3 * TICK + 6 * 220 + 1);
+    player_make_sound(&player, out, 3 * TICK + 6 * 220 + 1);
     TEST_ASSERT_EQUAL_INT16(0, left_at(3 * TICK - 1));
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(3 * TICK));               // row 1, after 3 long ticks
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(3 * TICK + 3 * 220 - 1));
@@ -164,7 +164,7 @@ static void test_the_song_follows_its_order_and_goes_round_again_at_the_end(void
     cell(0, 0, 0, 0, 0, 0xF, 1);
     cell(0, 1, 0, 0, 0, 0xC, 0);     // ...which pattern 0, second time round, stops
     begin();
-    player_mix(&player, out, 64 * TICK + 1);
+    player_make_sound(&player, out, 64 * TICK + 1);
     TEST_ASSERT_EQUAL_INT16(0, left_at(64 * TICK - 1));
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(64 * TICK));   // pattern 1, row 0
     TEST_ASSERT_EQUAL_INT(1, player.position);
@@ -172,7 +172,7 @@ static void test_the_song_follows_its_order_and_goes_round_again_at_the_end(void
 
     // One number of pattern 1 has been played. Pattern 0 comes round 64 ticks after pattern 1
     // began: one number short of 64 ticks from here.
-    player_mix(&player, out, 65 * TICK);
+    player_make_sound(&player, out, 65 * TICK);
     TEST_ASSERT_EQUAL_INT(0, player.position);
     TEST_ASSERT_EQUAL_INT(1, player.rounds);
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(64 * TICK - 1));   // still sounding on pattern 0, row 0
@@ -186,7 +186,7 @@ static void test_playing_in_odd_pieces_gives_the_same_as_playing_in_one_go(void)
     cell(0, 1, 1, 2, 300, 0xF, 4);
     cell(0, 2, 3, 1, 214, 0xC, 20);
     begin();
-    player_mix(&player, whole, 3 * ROW);
+    player_make_sound(&player, whole, 3 * ROW);
 
     begin();
     int done = 0;
@@ -196,7 +196,7 @@ static void test_playing_in_odd_pieces_gives_the_same_as_playing_in_one_go(void)
         if (piece > 3 * ROW - done) {
             piece = 3 * ROW - done;
         }
-        player_mix(&player, out + 2 * done, piece);
+        player_make_sound(&player, out + 2 * done, piece);
         done += piece;
     }
     TEST_ASSERT_EQUAL_INT16_ARRAY(whole, out, 2 * 3 * ROW);
@@ -207,7 +207,7 @@ static void test_playing_in_odd_pieces_gives_the_same_as_playing_in_one_go(void)
 static int played;
 static void play_to(int row, int tick) {
     int target = row * ROW + tick * TICK + 1;
-    player_mix(&player, out, target - played);
+    player_make_sound(&player, out, target - played);
     played = target;
 }
 
@@ -272,7 +272,7 @@ static void test_effect_d_breaks_to_a_row_of_the_next_position(void) {
     cell(0, 2, 0, 0, 0, 0xD, 0x12);   // D12: row twelve, not row 0x12
     cell(1, 12, 0, 1, 428, 0, 0);
     begin();
-    player_mix(&player, out, 3 * ROW + 1);
+    player_make_sound(&player, out, 3 * ROW + 1);
     TEST_ASSERT_EQUAL_INT(1, player.position);
     TEST_ASSERT_EQUAL_INT(12, player.row);
     TEST_ASSERT_EQUAL_INT16(0, left_at(3 * ROW - 1));
@@ -286,7 +286,7 @@ static void test_a_break_from_the_last_position_goes_round_to_the_first(void) {
     cell(1, 0, 0, 0, 0, 0xD, 0x00);
     cell(0, 0, 0, 0, 0, 0xD, 0x99);   // a row that isn't there: row 0
     begin();
-    player_mix(&player, out, 2 * ROW + 1);
+    player_make_sound(&player, out, 2 * ROW + 1);
     TEST_ASSERT_EQUAL_INT(0, player.position);
     TEST_ASSERT_EQUAL_INT(0, player.row);
     TEST_ASSERT_EQUAL_INT(1, player.rounds);
@@ -298,13 +298,13 @@ static void test_effect_b_jumps_to_a_position_and_a_jump_back_counts_as_a_round(
     cell(1, 1, 3, 0, 0, 0xB, 1);      // from position 1, back to its own start...
     cell(1, 1, 0, 0, 0, 0xD, 0x05);   // ...at row 5 (a jump and a break on one row)
     begin();
-    player_mix(&player, out, 2 * ROW + 1);
+    player_make_sound(&player, out, 2 * ROW + 1);
     TEST_ASSERT_EQUAL_INT(1, player.position);
     TEST_ASSERT_EQUAL_INT(0, player.row);
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(2 * ROW));
     TEST_ASSERT_EQUAL_INT(0, player.rounds);
 
-    player_mix(&player, out, 2 * ROW);
+    player_make_sound(&player, out, 2 * ROW);
     TEST_ASSERT_EQUAL_INT(1, player.position);
     TEST_ASSERT_EQUAL_INT(5, player.row);
     TEST_ASSERT_EQUAL_INT(1, player.rounds);
@@ -313,7 +313,7 @@ static void test_effect_b_jumps_to_a_position_and_a_jump_back_counts_as_a_round(
 static void test_a_jump_past_the_end_of_the_song_goes_to_its_start(void) {
     cell(0, 0, 0, 0, 0, 0xB, 100);
     begin();
-    player_mix(&player, out, ROW + 1);
+    player_make_sound(&player, out, ROW + 1);
     TEST_ASSERT_EQUAL_INT(0, player.position);
     TEST_ASSERT_EQUAL_INT(1, player.rounds);
 }
@@ -344,7 +344,7 @@ static void test_effect_3_glides_to_a_note_without_striking_it_and_stops_there(v
 static void test_a_glide_with_nothing_playing_strikes_the_note_as_usual(void) {
     cell(0, 0, 0, 1, 428, 0x3, 10);
     begin();
-    player_mix(&player, out, 1);
+    player_make_sound(&player, out, 1);
     TEST_ASSERT_EQUAL_UINT16(428, player.period[0]);
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(0));
 }
@@ -443,7 +443,7 @@ static void test_effect_9_strikes_the_note_part_way_into_the_sample(void) {
     mod.samples[0].sound = sound;
     mod.samples[0].length = 600;
     mod.samples[0].loop_length = 0;
-    player_mix(&player, out, 3 * ROW + 1);
+    player_make_sound(&player, out, 3 * ROW + 1);
     TEST_ASSERT_EQUAL_INT16(NEAR(20, 64), left_at(0));
     TEST_ASSERT_EQUAL_INT16(NEAR(20, 64), left_at(ROW));
     TEST_ASSERT_EQUAL_INT16(NEAR(30, 64), left_at(2 * ROW));
@@ -479,7 +479,7 @@ static void test_ec_cuts_a_note_ed_strikes_it_late_and_e9_strikes_it_again(void)
     mod.samples[0].sound = sound;
     mod.samples[0].length = sizeof sound;
     mod.samples[0].loop_length = 0;
-    player_mix(&player, out, 3 * ROW);
+    player_make_sound(&player, out, 3 * ROW);
     TEST_ASSERT_EQUAL_INT16(LOUD, left_at(2 * TICK - 1));
     TEST_ASSERT_EQUAL_INT16(0, left_at(2 * TICK));
 
@@ -598,7 +598,7 @@ static void test_e0_switches_a_filter_that_smooths_sudden_changes_and_lets_stead
     cell(0, 3, 0, 0, 0, 0xC, 0);
     cell(0, 4, 0, 0, 0, 0xC, 64);       // and the same jump again, unfiltered
     begin();
-    player_mix(&player, out, 5 * ROW);
+    player_make_sound(&player, out, 5 * ROW);
     TEST_ASSERT_TRUE(player.filter_share > 0 && player.filter_share < 65536);
     TEST_ASSERT_TRUE(left_at(ROW) > 0);                    // the jump is smoothed:
     TEST_ASSERT_TRUE(left_at(ROW) < LOUD / 2);             // well short of the top at first,
@@ -613,40 +613,40 @@ static void test_effect_8_leaves_a_mark_with_its_value_and_its_moment(void) {
     cell(0, 3, 2, 0, 0, 0x8, 0x91);
     begin();
     player_mark_t mark;
-    TEST_ASSERT_FALSE(player_mark(&player, &mark));     // nothing played yet
+    TEST_ASSERT_FALSE(player_take_mark(&player, &mark));     // nothing played yet
 
-    player_mix(&player, out, 4 * ROW);
-    TEST_ASSERT_TRUE(player_mark(&player, &mark));
+    player_make_sound(&player, out, 4 * ROW);
+    TEST_ASSERT_TRUE(player_take_mark(&player, &mark));
     TEST_ASSERT_EQUAL_UINT8(0x05, mark.value);
     TEST_ASSERT_EQUAL_UINT32(0, mark.when);
-    TEST_ASSERT_TRUE(player_mark(&player, &mark));
+    TEST_ASSERT_TRUE(player_take_mark(&player, &mark));
     TEST_ASSERT_EQUAL_UINT8(0x91, mark.value);
     TEST_ASSERT_EQUAL_UINT32(3 * ROW, mark.when);
-    TEST_ASSERT_FALSE(player_mark(&player, &mark));     // each is collected once
+    TEST_ASSERT_FALSE(player_take_mark(&player, &mark));     // each is collected once
 }
 
 static void test_a_mark_is_noted_as_soon_as_its_row_begins_and_changes_no_sound(void) {
     cell(0, 0, 0, 1, 428, 0, 0);
     cell(0, 2, 0, 0, 0, 0x8, 0x7F);
     begin();
-    player_mix(&player, out, 4 * ROW);
+    player_make_sound(&player, out, 4 * ROW);
     static int16_t plain[2 * 4 * ROW];
     memcpy(plain, out, sizeof plain);
 
     // The same tune without the mark makes the same numbers.
     cell(0, 2, 0, 0, 0, 0, 0);
     begin();
-    player_mix(&player, out, 4 * ROW);
+    player_make_sound(&player, out, 4 * ROW);
     TEST_ASSERT_EQUAL_INT16_ARRAY(plain, out, 2 * 4 * ROW);
 
     // One number into row 2, and the mark is already there.
     cell(0, 2, 0, 0, 0, 0x8, 0x7F);
     begin();
     player_mark_t mark;
-    player_mix(&player, out, 2 * ROW);
-    TEST_ASSERT_FALSE(player_mark(&player, &mark));
-    player_mix(&player, out, 1);
-    TEST_ASSERT_TRUE(player_mark(&player, &mark));
+    player_make_sound(&player, out, 2 * ROW);
+    TEST_ASSERT_FALSE(player_take_mark(&player, &mark));
+    player_make_sound(&player, out, 1);
+    TEST_ASSERT_TRUE(player_take_mark(&player, &mark));
     TEST_ASSERT_EQUAL_UINT8(0x7F, mark.value);
     TEST_ASSERT_EQUAL_UINT32(2 * ROW, mark.when);
 }
@@ -659,14 +659,14 @@ static void test_marks_on_one_row_come_in_channel_order_and_the_oldest_is_lost_w
         }
     }
     begin();
-    player_mix(&player, out, 3 * ROW);
+    player_make_sound(&player, out, 3 * ROW);
     player_mark_t mark;
     for (int i = 4; i < 12; i++) {
-        TEST_ASSERT_TRUE(player_mark(&player, &mark));
+        TEST_ASSERT_TRUE(player_take_mark(&player, &mark));
         TEST_ASSERT_EQUAL_UINT8((i / 4) * 16 + i % 4, mark.value);
         TEST_ASSERT_EQUAL_UINT32((uint32_t)(i / 4) * ROW, mark.when);
     }
-    TEST_ASSERT_FALSE(player_mark(&player, &mark));
+    TEST_ASSERT_FALSE(player_take_mark(&player, &mark));
 }
 
 int main(void) {

@@ -93,7 +93,7 @@ static void test_a_dot_off_the_picture_reads_as_paper(void) {
 static void test_a_row_turns_into_the_two_colours(void) {
     bits_rect(&picture, 4, 3, 2, 1, BITS_INK);
     uint16_t dots[6] = {0};
-    bits_row(&picture, 3, 3, 5, 0xAAAA, 0x5555, dots);      // columns 3 to 7
+    bits_row_to_colours(&picture, 3, 3, 5, 0xAAAA, 0x5555, dots);      // columns 3 to 7
     const uint16_t expected[6] = {0x5555, 0xAAAA, 0xAAAA, 0x5555, 0x5555, 0};
     TEST_ASSERT_EQUAL_HEX16_ARRAY(expected, dots, 6);       // and the sixth was left alone
 }

@@ -60,7 +60,7 @@ static void __not_in_flash_func(send_world)(int x, int across, int first_row, in
         int ring_row = first_row % RING_DOWN;
         int piece = RING_DOWN - ring_row < how_many ? RING_DOWN - ring_row : how_many;
         rect_t part = {x, STRIP_DOWN + ring_row, across, piece};
-        screen_send_part(&stage_picture, draw_inside(&stage_picture, part));
+        screen_send_part(&stage_picture, draw_rect_inside(&stage_picture, part));
         first_row += piece;
         how_many -= piece;
     }
@@ -107,7 +107,7 @@ void __not_in_flash_func(demo_mixed)(void) {
     draw_ball(ball_x, top_row + ball_y, ball_colour);
     screen_scroll_area(STRIP_DOWN, 0);
     screen_scroll_to(STRIP_DOWN + top_row % RING_DOWN);
-    screen_send_ready(&stage_picture);
+    screen_send_wire_picture(&stage_picture);
 
     uint32_t frames = 0, draw_us = 0, send_us = 0, sent_bytes = 0;
 
@@ -156,7 +156,7 @@ void __not_in_flash_func(demo_mixed)(void) {
         // Then wait until the painting is a few lines below everything about to change, as
         // the screen stands in this repaint (the old scroll position still holds), and send.
         int below = STRIP_DOWN + (last_row - was_top) + 1 + 4;
-        screen_wait_for_line(below > 483 ? 483 : below);
+        screen_wait_for_line(below > SCREEN_LAST_LINE ? SCREEN_LAST_LINE : below);
         uint32_t waited = time_us_32();
         send_world(0, STAGE_ACROSS, top_row + RING_DOWN - SCROLL_STEP, SCROLL_STEP);
         send_world(left, right - left + 1, first_row, last_row - first_row + 1);
@@ -165,7 +165,7 @@ void __not_in_flash_func(demo_mixed)(void) {
         sent_bytes += 3 + (uint32_t)(SCROLL_STEP * STAGE_ACROSS * 2) + (uint32_t)((right - left + 1) * (last_row - first_row + 1) * 2);
         frames++;
 
-        if (!stage_line_due()) {
+        if (!stage_status_due()) {
             continue;
         }
         uint32_t fps_x100 = stage_fps_x100(frames);
@@ -173,7 +173,7 @@ void __not_in_flash_func(demo_mixed)(void) {
         snprintf(what, sizeof what, "mixed: %lu frames, each drawn in %lu us, %lu bytes sent in %lu us, fps %lu.%02lu",
                  (unsigned long)frames, (unsigned long)(draw_us / frames), (unsigned long)(sent_bytes / frames),
                  (unsigned long)(send_us / frames), (unsigned long)(fps_x100 / 100), (unsigned long)(fps_x100 % 100));
-        stage_line(what);
+        stage_print_status(what);
         snprintf(what, sizeof what, "%lu.%02lu FPS", (unsigned long)(fps_x100 / 100), (unsigned long)(fps_x100 % 100));
         show_strip(what);
         frames = 0;

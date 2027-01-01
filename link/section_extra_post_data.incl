@@ -24,8 +24,30 @@
  * the biggest. Nothing of a room is kept in flash (NOLOAD): the loader fills it with zeros.
  * So a scene with a small picture, or none, simply has a small room.
  *
- * A new scene needs three more lines here (a piece, a room, a room size), its room added to
- * the sum that finds the biggest, and a line in src/scenes.c.
+ * How to read the lines below:
+ *
+ *   .scene_ball { *(.scene_ball.*) . = ALIGN(4); }
+ *       A piece called .scene_ball, made of every bin ("section") whose name starts
+ *       .scene_ball. from every compiled file. (The dot at the end matters: without it,
+ *       .scene_scroll would swallow .scene_scroller's.) "." is the address reached so far;
+ *       ALIGN(4) rounds it up to a multiple of 4, as the processor wants (8 where a scene
+ *       holds 64-bit numbers).
+ *   > RAM AT> RAM_STORE
+ *       The heart of the trick. "> RAM": the piece is built to RUN at an address in RAM.
+ *       "AT> RAM_STORE": but its bytes are KEPT somewhere else, and RAM_STORE is the SDK's
+ *       name for flash.
+ *   .sceneroom_ball __rooms_start (NOLOAD) : { ... } > RAM
+ *       A room. Giving every room the same start address is what lays them one over
+ *       another. (NOCROSSREFS above covers only the code: rooms are outside the OVERLAY.)
+ *   __room_size_ball = SIZEOF(.sceneroom_ball);
+ *       A name the C code can see whose "address" is really a number: the room's size.
+ *   __rooms_end is only used by tools/mem_report.py.
+ *
+ * A new scene needs three more lines here (a piece, a room, a room size), and its room added
+ * to the nest of MAX(...) that finds the biggest. Then, in src/: its name in the list in
+ * cues.h, a cue in cues.c, its functions declared in scenes.h, two lines in scenes.c (the
+ * linker's names, and its line of the table), its seconds in demo_scenes.c; and its files in
+ * CMakeLists.txt.
  */
 
 SECTIONS

@@ -41,7 +41,7 @@ void __not_in_flash_func(demo_music)(void) {
         char what[240];
         if (!mod_open(&mod, tunes[which].bytes, tunes[which].size)) {
             snprintf(what, sizeof what, "music %s: not a MOD the player can read", tunes[which].name);
-            stage_line(what);
+            stage_print_status(what);
             sleep_ms(1000);
             continue;
         }
@@ -51,7 +51,7 @@ void __not_in_flash_func(demo_music)(void) {
         uint64_t all_us = 0;
         while (player.rounds == 0 && pieces < (uint32_t)(RATE / PIECE) * MOST_SECONDS) {
             uint32_t start = time_us_32();
-            player_mix(&player, piece, PIECE);
+            player_make_sound(&player, piece, PIECE);
             uint32_t took = time_us_32() - start;
             all_us += took;
             if (took > longest_us) {
@@ -70,7 +70,7 @@ void __not_in_flash_func(demo_music)(void) {
                  (unsigned long)(usual_us * 100 / PIECE_US), (unsigned long)(usual_us * 10000 / PIECE_US % 100),
                  (unsigned long)(longest_us * 100 / PIECE_US), (unsigned long)(longest_us * 10000 / PIECE_US % 100),
                  (unsigned long)sum);
-        stage_line(what);
+        stage_print_status(what);
         sleep_ms(500);
     }
 }

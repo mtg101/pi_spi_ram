@@ -4,6 +4,13 @@
 // after the glass's painting has passed below it. What's different is where it lives. Its
 // functions are marked SCENE_CODE(ball, ...) and its variables SCENE_DATA(ball, ...), so they
 // are kept in flash and copied into the scenes' stretch of RAM only while this scene plays.
+//
+// What it shows: a ball bouncing round the whole screen over a blue backdrop with pale lines.
+// Its room: a whole picture of 16-bit dots, 307,200 bytes, its copy of what the screen shows.
+// Each frame: the backdrop is mended where the ball was, the ball is drawn in its new place,
+//   and the one rectangle that holds both is sent (about 4,000 bytes).
+// Setup: not used. Poke: the ball's colour, one of four.
+// The sums: add the speed to the place; at an edge, turn the speed round.
 
 #include "draw.h"
 #include "pictures.h"
@@ -59,17 +66,17 @@ void SCENE_CODE(ball, scene_ball_start)(void) {
     const rect_t all = {0, 0, STAGE_ACROSS, STAGE_DOWN};
     pictures_backdrop(&picture, all, true);
     draw_disc(&picture, ball_x, ball_y, BALL_RADIUS, ball_colour());
-    scenes_first_picture(&picture);
+    scenes_send_first_picture(&picture);
 }
 
 void SCENE_CODE(ball, scene_ball_frame)(void) {
     // Move the ball, turning it round at the edges.
-    rect_t was = ball_rect(ball_x, ball_y);
+    rect_t old_place = ball_rect(ball_x, ball_y);
     ball_x += speed_x;
     ball_y += speed_y;
     if (ball_x < BALL_RADIUS || ball_x > STAGE_ACROSS - 1 - BALL_RADIUS) {
         speed_x = -speed_x;
-        ball_x += 2 * speed_x;
+        ball_x += 2 * speed_x;      // one step undoes the move that went too far, one goes back
     }
     if (ball_y < BALL_RADIUS || ball_y > STAGE_DOWN - 1 - BALL_RADIUS) {
         speed_y = -speed_y;
@@ -77,16 +84,19 @@ void SCENE_CODE(ball, scene_ball_frame)(void) {
     }
 
     // In the Pico's picture: mend the backdrop where the ball was, draw it where it is.
-    pictures_backdrop(&picture, was, true);
+    pictures_backdrop(&picture, old_place, true);
     draw_disc(&picture, ball_x, ball_y, BALL_RADIUS, ball_colour());
 
     // What changed on the screen: one rectangle holding both the old place and the new.
-    rect_t changed = draw_inside(&picture, draw_around(was, ball_rect(ball_x, ball_y)));
+    rect_t changed = draw_rect_inside(&picture, draw_rect_around(old_place, ball_rect(ball_x, ball_y)));
 
     // Wait until the painting is a few lines below the rectangle (or, for one at the very
     // bottom, in the short rest after the last line), then send it. It is narrow, so it is
     // all sent long before the painting comes round to it again.
+    // Send once the painting is 4 lines below the rectangle (a little slack: the Pico's idea
+    // of where the painting is can be a line or two out), or on the very last line if the
+    // rectangle reaches the bottom.
     int below = changed.y + changed.down + 4;
-    screen_wait_for_line(below > 483 ? 483 : below);
+    screen_wait_for_line(below > SCREEN_LAST_LINE ? SCREEN_LAST_LINE : below);
     screen_send_part(&picture, changed);
 }

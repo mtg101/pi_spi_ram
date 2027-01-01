@@ -1,7 +1,7 @@
 // mod.h: reading a MOD file, the Amiga's tracker tune format.
 //
 // Hardware-free: nothing here touches the Pico, so the same code is built on the PC and
-// tested there (tests/). This file only READS a tune: playing it comes next.
+// tested there (tests/). This file only READS a tune: player.h plays it.
 //
 // What is in a MOD file. Two kinds of thing:
 //
@@ -13,7 +13,7 @@
 //   Patterns: the sheet music, as grids. A pattern is 64 rows of 4 cells, one cell for
 //   each of the Amiga's 4 sound channels. A cell can say "start sample 3 at this pitch"
 //   and give one effect (slide the pitch, set the volume, change the speed...). The player
-//   steps down the rows, a few dozen a second.
+//   steps down the rows, about 8 a second at the usual speed.
 //
 //   The song itself is a list of pattern numbers, the "order": play pattern 0, then 1,
 //   then 1 again, then 2... A pattern used three times is stored once.

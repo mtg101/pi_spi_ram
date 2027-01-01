@@ -15,8 +15,8 @@
 //   rising     on x + y: the same along every line slanting one way;
 //   falling    on x - y: the same along every line slanting the other.
 //
-// So each wave is worked out once a frame as a short list of heights (plasma_tables: about
-// 2,500 sines in all), and a dot's number is three look-ups and three additions
+// So each wave is worked out once a frame as a short list of heights (plasma_make_waves: about
+// 2,900 sines in all), and a dot's number is three look-ups and three additions
 // (plasma_row). A fifth small wave, sway, slides the "across" wave a little left or right
 // from row to row, which bends the straight lines into curves.
 
@@ -42,7 +42,7 @@ typedef struct {
 } plasma_t;
 
 // Works out every wave for the moment "time" (a count of frames).
-void plasma_tables(plasma_t *plasma, uint32_t time);
+void plasma_make_waves(plasma_t *plasma, uint32_t time);
 
 // Makes "count" dots of row y, starting at column x: each dot's number, looked up in a table
 // of 256 colours. Nothing is made for a row or columns outside the biggest plasma.
@@ -53,13 +53,14 @@ uint8_t plasma_at(const plasma_t *plasma, int x, int y);
 
 // Fills a table of 256 colours that goes smoothly all the way round. scheme picks which:
 //   0  the rainbow;   1  neon: pinks, purples and cyans;   2  fire: black through red to yellow.
-// wire true: the colours' bytes are changed over, ready to send (draw_wire_colour).
+// wire true: the colours' bytes are changed over, ready to send (draw_wire_colour), which is
+// what a scene wants. false: ordinary colours, as the PC's picture tests want.
 #define PLASMA_SCHEMES 3
-void plasma_colours(int scheme, bool wire, uint16_t *colours);
+void plasma_make_colours(int scheme, bool wire, uint16_t *colours);
 
 // For a plasma seen through a round window: how far a circle of the given radius reaches to
 // each side of its middle on a row "dy" rows above or below the middle. Less than 0 when the
 // row misses the circle altogether.
-int plasma_chord(int radius, int dy);
+int plasma_half_width(int radius, int dy);
 
 #endif

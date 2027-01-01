@@ -1,7 +1,7 @@
 # pi_spi_ram: Claude Code
 
 Claude Code loads this file at the start of every session. What's here: [README.md](README.md). The idea, hardware,
-wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.md](screens.md). The wiring on a breadboard: [wiring.md](wiring.md) (its pictures are drawn by `tools/draw_wiring.py`: when the wiring changes, change its list and redraw). The sound boards to try: [sound.md](sound.md). The Pico 2 W itself (pins, the debug probe's wiring, official documents, what's tested): [pico2w.md](pico2w.md). What goes into the program at build time: `pictures/`, `sprites/` and `tunes/` (each has a README). What's left to do, and the list of effects to make: [PLAN.md](PLAN.md). Progress: the devlog,
+wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.md](screens.md). The wiring on a breadboard: [wiring.md](wiring.md) (its pictures are drawn by `tools/draw_wiring.py`: when the wiring changes, change its list and redraw). The sound boards to try: [sound.md](sound.md). The Pico 2 W itself (pins, the debug probe's wiring, official documents, what's tested): [pico2w.md](pico2w.md). What goes into the program at build time: `pictures/`, `sprites/` and `tunes/` (each has a README). How the code works, and the rules it keeps to (names, words, conventions): [code.md](code.md). What's left to do, and the list of effects to make: [PLAN.md](PLAN.md). Progress: the devlog,
 [docs/index.md](docs/index.md), published by GitHub Pages at https://mtg101.github.io/pi_spi_ram/.
 
 ## Working with Russell on hardware
@@ -17,7 +17,12 @@ wiring and sums: [IDEA.md](IDEA.md). The screens, pin by pin: [screens.md](scree
   and what was learned go in the devlog (a new entry at the top of `docs/index.md`, pictures as `.webp` in
   `docs/media/`). A question Russell answers comes out of the plan too; the answer goes in IDEA.md or the README.
 - **IDEA.md is the design:** when a planned thing there is tested (wiring, a speed), mark it measured and correct it.
-- **Before committing:** the docs are up to date (plan, devlog, README, IDEA).
+- **code.md is the map of the code:** when a part, a scene or a convention changes, it changes too.
+- **Names and comments are for a reader new to the code** (Russell, 1 Jan 2027, after misreading `whole_screen`
+  as "blank the screen"): a function's name says what it does (one that only sets something up says so:
+  `begin_...`, `set_...`), its comment says what it sends or changes and what must be true before calling, and
+  a scene file's top comment says what it shows, its room, what it sends each frame, its setups, pokes and sums.
+- **Before committing:** the docs are up to date (plan, devlog, README, IDEA, code.md).
 
 ## Tests
 
@@ -53,7 +58,7 @@ How testing works, and how to run it: [tests.md](tests.md). The rules:
   the wireless driver (kept for the onboard LED) stay in flash. The build fails if one of ours lands in flash.
   A megademo scene's functions are declared `SCENE_CODE(scene, name)` instead (`src/scenes.h`): kept in flash
   and copied into a shared stretch of RAM while that scene plays. The build fails if one scene calls another.
-  A new scene goes in: `link/section_extra_post_data.incl`, the list in `src/cues.h`, `src/scenes.c` and
+  A new scene goes in: `link/section_extra_post_data.incl`, the list in `src/cues.h`, `src/scenes.c` (two lines) and
   `src/scenes.h`, a cue in `src/cues.c`, the seconds in `src/demo_scenes.c`, and `CMakeLists.txt`.
 - **Memory is watched:** every build runs `tools/mem_report.py`, which rewrites `memory-report.txt` (kept in
   git) and prints what changed since the last commit. When RAM or flash use changes, say by how much and why in

@@ -17,9 +17,9 @@ static void test_the_bottom_half_of_the_values_are_cues_and_the_top_half_pokes(v
 }
 
 static void test_a_poke_carries_a_number_from_0_to_127(void) {
-    TEST_ASSERT_EQUAL_UINT8(0, cues_poke(0x80));
-    TEST_ASSERT_EQUAL_UINT8(1, cues_poke(0x81));
-    TEST_ASSERT_EQUAL_UINT8(127, cues_poke(0xFF));
+    TEST_ASSERT_EQUAL_UINT8(0, cues_poke_number(0x80));
+    TEST_ASSERT_EQUAL_UINT8(1, cues_poke_number(0x81));
+    TEST_ASSERT_EQUAL_UINT8(127, cues_poke_number(0xFF));
 }
 
 static void test_a_cue_is_found_by_its_number_in_the_table(void) {
@@ -40,7 +40,7 @@ static void test_the_table_fits_and_every_line_names_a_real_scene(void) {
     TEST_ASSERT_TRUE(cues_count >= 1);
     TEST_ASSERT_TRUE(cues_count <= CUES_MOST);
     for (int i = 0; i < cues_count; i++) {
-        TEST_ASSERT_TRUE_MESSAGE(cues[i].scene < SCENES, "a cue names a scene that isn't there");
+        TEST_ASSERT_TRUE_MESSAGE(cues[i].scene < SCENE_COUNT, "a cue names a scene that isn't there");
     }
 }
 

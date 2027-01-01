@@ -75,7 +75,7 @@ void __not_in_flash_func(pictures_which_way)(const picture_t *picture) {
 }
 
 void __not_in_flash_func(pictures_backdrop)(const picture_t *picture, rect_t rect, bool wire) {
-    rect = draw_inside(picture, rect);
+    rect = draw_rect_inside(picture, rect);
     for (int y = rect.y; y < rect.y + rect.down; y++) {
         int depth = y * 255 / (picture->height - 1);      // 0 at the top row, 255 at the bottom
         uint16_t colour = (y % 40 == 0) ? draw_colour(120, 140, 200)

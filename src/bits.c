@@ -34,7 +34,7 @@ void __not_in_flash_func(bits_rect)(const bits_t *picture, int x, int y, int acr
     }
 }
 
-void __not_in_flash_func(bits_row)(const bits_t *picture, int x, int y, int count, uint16_t ink, uint16_t paper,
+void __not_in_flash_func(bits_row_to_colours)(const bits_t *picture, int x, int y, int count, uint16_t ink, uint16_t paper,
                                    uint16_t *dots) {
     for (int i = 0; i < count; i++) {
         dots[i] = bits_get(picture, x + i, y) ? ink : paper;

@@ -176,7 +176,7 @@ def main():
     pictures = sorted(Path(arg) for arg in args[:split])
     sheets = sorted(Path(arg) for arg in args[split + 1:])
     out = ["// Made by tools/pack_pictures.py at every build. Don't edit by hand.", '#include "packed.h"', ""]
-    if not pack_table(out, pictures, "packed_pictures", "packed_count", False):
+    if not pack_table(out, pictures, "packed_pictures", "packed_pictures_count", False):
         return 1
     if not pack_table(out, sheets, "packed_sprites", "packed_sprites_count", True):
         return 1

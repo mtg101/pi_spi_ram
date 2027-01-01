@@ -54,12 +54,12 @@ void __not_in_flash_func(demo_cues)(void) {
         // Bring the player up to the clock: how many numbers should have been heard by now?
         uint32_t due = (uint32_t)((time_us_64() - began_us) * RATE / 1000000);
         while ((int32_t)(due - player.made) > 0) {
-            player_mix(&player, piece, PIECE);
+            player_make_sound(&player, piece, PIECE);
         }
 
         // Act on every mark reached.
         player_mark_t mark;
-        while (player_mark(&player, &mark)) {
+        while (player_take_mark(&player, &mark)) {
             // The moment the mark belongs to. (The player may have run up to a fiftieth of a
             // second ahead of the clock, so a mark can be a little early: shown as 0 late.)
             uint64_t belongs_us = began_us + (uint64_t)mark.when * 1000000 / RATE;
@@ -67,9 +67,9 @@ void __not_in_flash_func(demo_cues)(void) {
             uint32_t late_us = now_us > belongs_us ? (uint32_t)(now_us - belongs_us) : 0;
             const cue_t *cue = cues_find(mark.value);
             if (cues_is_poke(mark.value)) {
-                scenes_poke(cues_poke(mark.value));
+                scenes_poke(cues_poke_number(mark.value));
                 printf("cues: mark %02X, position %d row %d: poke %u, acted on %lu us late\n", mark.value,
-                       player.position, player.row, cues_poke(mark.value), (unsigned long)late_us);
+                       player.position, player.row, cues_poke_number(mark.value), (unsigned long)late_us);
             } else if (cue != NULL) {
                 scenes_cut(cue->scene, cue->setup);
                 printf("cues: mark %02X, position %d row %d: cut to scene %u with setup %u, acted on %lu us late\n",

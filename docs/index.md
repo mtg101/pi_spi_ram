@@ -17,6 +17,41 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: Making the code readable
+
+Ten scenes in, Russell sat down to read the code and tripped on the first function he opened:
+`whole_screen`, in the file that talks to the screen. He took it to mean "blank the whole screen". It
+sends no dots at all: it tells the chip that the dots sent next fill the whole screen. The name was a
+noun, and the comment described what came after it. Fair cop.
+
+So the code was read through, all 66 files, as someone who knows C but has never written for a small
+board. What changed:
+
+- **Names say what a thing does.** About 60 functions renamed: `whole_screen` is now
+  `begin_whole_screen_dots`, `screen_row` is `screen_send_row`, `screen_all_columns` (which sends nothing)
+  is `screen_rows_begin`, `stars_spot_3d` is `stars_project_3d`, and so on. Inside the scenes, `ground`,
+  `key`, `was` and `now` became `background`, `see_through`, `old_spots` and `new_spots`.
+- **The screen file says how the screen works,** at the top: the chip has the picture, we only change
+  its memory. Its five copies of "which columns, which rows" are one small function, and the chip's
+  commands have names in place of bare numbers.
+- **Traps are written down:** a colour has two byte orders and the compiler can't tell them apart; the
+  chip forgets "full-width rows" as soon as anything else is sent.
+- **Comments that had gone stale or were wrong** are fixed, about 40 of them. The worst was mine: "the
+  wire carries about 60,000 dots in one repaint, a fifth of the screen". It carries about 81,000, just
+  over half (a whole screen takes 32.8 ms, measured, and a repaint is 17.3).
+- **Every scene's file starts the same way:** what it shows, what's in its room, what it sends each
+  frame, its setups, its pokes, its sums.
+- **A map of the whole thing:** [code.md](https://github.com/mtg101/pi_spi_ram/blob/main/code.md). How
+  the parts fit, the linking that runs our code from RAM and lets scenes share it, the screen's SPI,
+  each scene and its sums, and the rules the code keeps to.
+
+How it was checked: renaming changes no behaviour, so the built program should come out the same, byte
+for byte, and it did, except for 2 bytes in the scroller scene, where the compiler made a different
+choice when nothing but names had changed. The one real change to code is in the screen file, and is 96
+bytes more RAM.
+
+What the read-through found and left alone is in the plan, under "Code tidying left".
+
 ## 2027-01-01: Starfields, flying at you and sliding past
 
 The cheapest effect there is for a screen fed down a slow wire: only the stars change, a few hundred
@@ -72,7 +107,7 @@ about 2,500 look-ups in the sine table in all. A dot is then three look-ups and 
 fifth small wave slides the "across" list left and right from row to row, which bends the straight
 lines into curves.
 
-Plasma changes every dot it covers, and the wire carries only about 60,000 dots in one repaint. So
+Plasma changes every dot it covers, and the wire carries only about 81,000 dots in one repaint, just over half the screen, before any time is spent working them out. So
 there are two setups:
 
 | Measured on the board | In the Nullwave ring (cue 0F) | The whole screen, interlaced (cue 10) |

@@ -62,7 +62,7 @@ static const struct {
 
 // Sends a command that has one data byte.
 static void __not_in_flash_func(command_1)(uint8_t command, uint8_t data) {
-    screen_command(command, &data, 1);
+    screen_send_command(command, &data, 1);
 }
 
 // Draws the label strip in the Pico's picture and sends it.
@@ -82,13 +82,13 @@ static void __not_in_flash_func(undo)(int trick, bool was_lit) {
         screen_light(was_lit);
         break;
     case INVERT:
-        screen_command(0x20, NULL, 0);
+        screen_send_command(0x20, NULL, 0);
         break;
     case BAND:
-        screen_command(0x13, NULL, 0);   // "normal mode": the whole picture again
+        screen_send_command(0x13, NULL, 0);   // "normal mode": the whole picture again
         break;
     case EIGHT:
-        screen_command(0x38, NULL, 0);
+        screen_send_command(0x38, NULL, 0);
         break;
     case RED_BLUE:
         command_1(0x36, 0x48);           // the setting screen_start gave it
@@ -117,7 +117,7 @@ void __not_in_flash_func(demo_tricks)(void) {
         stage_picture.dots[i] = draw_wire_colour(stage_picture.dots[i]);
     }
     draw_rect(&stage_picture, 0, 0, STAGE_ACROSS, LABEL_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
-    screen_send_ready(&stage_picture);
+    screen_send_wire_picture(&stage_picture);
     screen_scroll_area(LABEL_DOWN, 0);   // for trick I: the label stays put, the card scrolls
 
     int trick = -1;
@@ -129,19 +129,19 @@ void __not_in_flash_func(demo_tricks)(void) {
     char what[200];
 
     while (true) {
-        int now_trick = (int)((stage_count() / LINES_EACH) % TRICKS);
+        int now_trick = (int)((stage_lines_printed() / LINES_EACH) % TRICKS);
         if (now_trick != trick) {
             if (trick >= 0) {
                 undo(trick, was_lit);
             }
             trick = now_trick;
-            was_lit = screen_lit();
+            was_lit = screen_light_is_on();
             show_label(tricks[trick].label);
             began_ms = to_ms_since_boot(get_absolute_time());
 
             // The tricks that are one command, sent once.
             if (trick == EIGHT) {
-                screen_command(0x39, NULL, 0);
+                screen_send_command(0x39, NULL, 0);
             } else if (trick == RED_BLUE) {
                 command_1(0x36, 0x40);   // 48h without its "blue first" bit
             } else if (trick == READ) {
@@ -168,7 +168,7 @@ void __not_in_flash_func(demo_tricks)(void) {
             }
             break;
         case INVERT:
-            screen_command((ms / 1000) % 2 == 0 ? 0x21 : 0x20, NULL, 0);
+            screen_send_command((ms / 1000) % 2 == 0 ? 0x21 : 0x20, NULL, 0);
             break;
         case BAND: {
             // A band around the middle of the card, its half-height growing from 8 rows to
@@ -177,8 +177,8 @@ void __not_in_flash_func(demo_tricks)(void) {
             int half = 8 + (int)(ms % TRICK_MS) * (CARD_DOWN / 2 - 8) / TRICK_MS;
             int first = middle - half, last = middle + half - 1;
             const uint8_t rows[4] = {(uint8_t)(first >> 8), (uint8_t)(first & 0xFF), (uint8_t)(last >> 8), (uint8_t)(last & 0xFF)};
-            screen_command(0x30, rows, sizeof rows);
-            screen_command(0x12, NULL, 0);
+            screen_send_command(0x30, rows, sizeof rows);
+            screen_send_command(0x12, NULL, 0);
             break;
         }
         case CURVE:
@@ -199,7 +199,7 @@ void __not_in_flash_func(demo_tricks)(void) {
         }
         frames++;
 
-        if (!stage_line_due()) {
+        if (!stage_status_due()) {
             continue;
         }
         if (trick == READ) {
@@ -211,7 +211,7 @@ void __not_in_flash_func(demo_tricks)(void) {
         } else {
             snprintf(what, sizeof what, "tricks %s: %lu frames", tricks[trick].name, (unsigned long)frames);
         }
-        stage_line(what);
+        stage_print_status(what);
         frames = 0;
     }
 }

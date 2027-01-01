@@ -82,7 +82,7 @@ int main(int argc, char **argv) {
     uint32_t pairs = 0, sum = TUNES_SUM_START;
     while (player.rounds == 0 && pairs < (uint32_t)RATE * MOST_SECONDS) {
         int16_t piece[2 * PIECE];
-        player_mix(&player, piece, PIECE);
+        player_make_sound(&player, piece, PIECE);
         sum = tunes_sum(sum, piece, 2 * PIECE);
         for (int i = 0; i < 2 * PIECE; i++) {
             put(wav, (uint16_t)piece[i], 2);

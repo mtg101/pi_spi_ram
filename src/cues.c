@@ -40,7 +40,7 @@ bool __not_in_flash_func(cues_is_poke)(uint8_t value) {
     return value >= CUES_MOST;
 }
 
-uint8_t __not_in_flash_func(cues_poke)(uint8_t value) {
+uint8_t __not_in_flash_func(cues_poke_number)(uint8_t value) {
     return (uint8_t)(value & (CUES_MOST - 1));
 }
 

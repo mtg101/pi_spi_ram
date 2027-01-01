@@ -98,7 +98,7 @@ static void test_a_row_of_numbers_becomes_their_colours(void) {
     }
     const uint8_t numbers[5] = {0, 1, 255, 7, 1};
     uint16_t dots[6] = {0, 0, 0, 0, 0, 0x1234};
-    packed_row(numbers, colours, 5, dots);
+    packed_colour_row(numbers, colours, 5, dots);
     const uint16_t wanted[6] = {0, 257, 65535, 1799, 257, 0x1234};
     TEST_ASSERT_EQUAL_UINT16_ARRAY(wanted, dots, 6);
 }
@@ -110,14 +110,14 @@ static void test_a_row_laid_over_leaves_the_dots_where_the_number_is_the_key(voi
     }
     const uint8_t numbers[5] = {7, 3, 7, 0, 9};
     uint16_t dots[6] = {1, 2, 3, 4, 5, 6};
-    packed_row_over(numbers, colours, 7, 5, dots);
+    packed_colour_row_over(numbers, colours, 7, 5, dots);
     const uint16_t wanted[6] = {1, 1003, 3, 1000, 1009, 6};
     TEST_ASSERT_EQUAL_UINT16_ARRAY(wanted, dots, 6);
 }
 
 static void test_every_picture_in_the_build_unpacks_to_a_whole_screen(void) {
-    TEST_ASSERT_TRUE(packed_count >= 1);
-    for (int i = 0; i < packed_count; i++) {
+    TEST_ASSERT_TRUE(packed_pictures_count >= 1);
+    for (int i = 0; i < packed_pictures_count; i++) {
         const packed_t *picture = &packed_pictures[i];
         TEST_ASSERT_EQUAL_INT_MESSAGE(320, picture->width, picture->name);
         TEST_ASSERT_EQUAL_INT_MESSAGE(480, picture->height, picture->name);

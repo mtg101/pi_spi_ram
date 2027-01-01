@@ -24,7 +24,7 @@
 // The chip's name as its four answer bytes carry it: one spare byte, then the name a bit late.
 static uint16_t __not_in_flash_func(name_now)(void) {
     uint8_t answer[4];
-    screen_read(0xD3, answer, sizeof answer);
+    screen_ask(0xD3, answer, sizeof answer);
     uint32_t bits = ((uint32_t)answer[1] << 16) | ((uint32_t)answer[2] << 8) | answer[3];
     return (uint16_t)(bits >> 7);
 }
@@ -55,6 +55,6 @@ void __not_in_flash_func(demo_quiet)(void) {
         for (int i = 0; i < WAITS; i++) {
             at += snprintf(what + at, sizeof what - (size_t)at, " %lu", (unsigned long)wrong[i]);
         }
-        stage_line(what);
+        stage_print_status(what);
     }
 }

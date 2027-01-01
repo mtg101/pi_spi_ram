@@ -18,6 +18,8 @@
 //   __rooms_start: where every scene's room begins.
 //   __room_size_...: not a place at all. The "address" of this name is the size of the
 //                    scene's room in bytes (the only way the linker can hand over a number).
+// They are declared as arrays with no size because, in C, an array's bare name is its
+// address: exactly what is wanted.
 extern uint8_t __scenes_start[], __scenes_end[], __rooms_start[];
 extern const uint8_t __load_start_scene_ball[], __load_stop_scene_ball[], __room_size_ball[];
 extern const uint8_t __load_start_scene_scroll[], __load_stop_scene_scroll[], __room_size_scroll[];
@@ -40,10 +42,10 @@ static const struct {
     void (*start)(void);
     void (*frame)(void);
     void (*poke)(uint8_t value);    // NULL if the scene takes no pokes
-    const uint8_t *kept;        // the scene in flash: its first byte,
-    const uint8_t *kept_end;    // and one past its last
+    const uint8_t *in_flash;        // the scene in flash: its first byte,
+    const uint8_t *in_flash_end;    // and one past its last
     const uint8_t *room_size;   // how big its room is (see __room_size_ above)
-} scenes[SCENES] = {
+} scenes[SCENE_COUNT] = {
     // In the order of the numbers in cues.h.
     [SCENE_BALL] = {"ball", scene_ball_start, scene_ball_frame, scene_ball_poke, __load_start_scene_ball,
                     __load_stop_scene_ball, __room_size_ball},
@@ -75,14 +77,16 @@ static size_t loaded_bytes, room_bytes;
 static uint32_t load_us, cut_us, frames, pokes;
 
 // A watch on a fault seen on 1 Jan 2027 and not yet explained: once, a scene's first picture
-// did not arrive (the last scene's stayed on the screen). So after every cut a few dots are
-// read back out of the chip's memory and compared with what was sent.
-#define CHECKS 3
+// did not arrive (the last scene's stayed on the screen). So after a cut to a scene that
+// keeps a whole 16-bit picture (scenes_send_first_picture: ball, scroll, interlace), a few
+// dots are read back out of the chip's memory and compared with what was sent. The other
+// scenes' first pictures are not checked.
+#define DOTS_CHECKED 3
 static uint32_t cuts, bad_cuts;
 static uint8_t bad_got[2], bad_wanted[2];
 
 // True if the dot at (x, y) in the chip's memory is the one in the picture.
-static bool __not_in_flash_func(arrived)(const picture_t *picture, int x, int y) {
+static bool __not_in_flash_func(dot_arrived)(const picture_t *picture, int x, int y) {
     // The chip answers with one spare byte, then the dot's two bytes as they were sent.
     uint8_t answer[3];
     screen_read_dots(x, y, answer, sizeof answer);
@@ -97,10 +101,10 @@ static bool __not_in_flash_func(arrived)(const picture_t *picture, int x, int y)
     return false;
 }
 
-// What the running scene says it sent since the last status line (scenes_sent).
+// What the running scene says it sent since the last status line (scenes_count_sent).
 static uint32_t sent_pieces, sent_bytes, sent_us, sent_longest_us;
 
-void __not_in_flash_func(scenes_sent)(uint32_t pieces, uint32_t bytes, uint32_t took_us) {
+void __not_in_flash_func(scenes_count_sent)(uint32_t pieces, uint32_t bytes, uint32_t took_us) {
     sent_pieces += pieces;
     sent_bytes += bytes;
     sent_us += took_us;
@@ -109,47 +113,48 @@ void __not_in_flash_func(scenes_sent)(uint32_t pieces, uint32_t bytes, uint32_t 
     }
 }
 
-void __not_in_flash_func(scenes_first_picture)(const picture_t *picture) {
-    screen_send_ready(picture);
-    for (int i = 0; i < CHECKS; i++) {
-        if (!arrived(picture, 8, 40 + i * 200)) {
+void __not_in_flash_func(scenes_send_first_picture)(const picture_t *picture) {
+    screen_send_wire_picture(picture);
+    for (int i = 0; i < DOTS_CHECKED; i++) {
+        // Three dots near the left edge, on rows 40, 240 and 440.
+        if (!dot_arrived(picture, 8, 40 + i * 200)) {
             bad_cuts++;
             break;
         }
     }
 }
 
-int __not_in_flash_func(scenes_setup)(void) {
+int __not_in_flash_func(scenes_setup_given)(void) {
     return setup_given;
 }
 
 void __not_in_flash_func(scenes_cut)(unsigned which, int setup) {
-    if (which >= SCENES) {
+    if (which >= SCENE_COUNT) {
         return;
     }
     // Lengths, worked out from the addresses as plain numbers.
-    size_t room = (size_t)((uintptr_t)__scenes_end - (uintptr_t)__scenes_start);
-    size_t size = (size_t)((uintptr_t)scenes[which].kept_end - (uintptr_t)scenes[which].kept);
-    if (size > room) {
+    size_t stretch_bytes = (size_t)((uintptr_t)__scenes_end - (uintptr_t)__scenes_start);
+    size_t scene_bytes = (size_t)((uintptr_t)scenes[which].in_flash_end - (uintptr_t)scenes[which].in_flash);
+    if (scene_bytes > stretch_bytes) {
         return;     // can't happen: the linker makes the stretch as long as the longest scene
     }
 
     // 1 and 2: dark, and the chip back to showing a plain picture.
     uint32_t cut_start = time_us_32();
-    bool was_lit = screen_lit();
+    bool was_lit = screen_light_is_on();
     screen_light(false);
-    screen_ordinary();
+    screen_undo_tricks();
 
     // 3: the load itself. Wipe the stretch, then copy the scene in from flash. No scene is
     // running at this moment (the last one's frame has returned), so nothing is pulled out
     // from under anyone. The button's timer can still interrupt, but its code isn't in a scene.
     playing = -1;
     uint32_t load_start = time_us_32();
-    memset(__scenes_start, NOT_CODE, room);
-    memcpy(__scenes_start, scenes[which].kept, size);
+    memset(__scenes_start, NOT_CODE, stretch_bytes);
+    memcpy(__scenes_start, scenes[which].in_flash, scene_bytes);
     load_us = time_us_32() - load_start;
-    loaded_bytes = size;
-    room_bytes = (size_t)(uintptr_t)scenes[which].room_size;
+    loaded_bytes = scene_bytes;
+    room_bytes = (size_t)(uintptr_t)scenes[which].room_size;    // the address IS the size (see the top)
     memset(__rooms_start, 0, room_bytes);
 
     // 4: the scene's first picture, drawn and sent by the scene.
@@ -158,7 +163,8 @@ void __not_in_flash_func(scenes_cut)(unsigned which, int setup) {
     playing = (int)which;
     cuts++;
 
-    // 5: light again, unless the button had it off (or was pressed in the dark just now).
+    // 5: light again, if it was lit before the cut. (If the button had it off, it stays off.
+    // A press of the button during the cut itself is lost.)
     if (was_lit) {
         screen_light(true);
     }
@@ -182,19 +188,19 @@ void __not_in_flash_func(scenes_frame)(void) {
     scenes[playing].frame();
     frames++;
 
-    if (!stage_line_due()) {
+    if (!stage_status_due()) {
         return;     // not time for a status line yet
     }
     uint32_t fps_x100 = stage_fps_x100(frames);
-    char what[360];
-    snprintf(what, sizeof what,
+    char status[360];
+    snprintf(status, sizeof status,
              "scene %s, cut %lu: setup %d, %u bytes loaded in %lu us, room %u bytes, dark for %lu us, %lu bad cuts (last read %02X%02X, sent %02X%02X): %lu frames, fps %lu.%02lu, %lu pokes, a frame sent %lu pieces, %lu bytes in %lu us (longest %lu us)",
              scenes[playing].name, (unsigned long)cuts, setup_given, (unsigned)loaded_bytes, (unsigned long)load_us,
              (unsigned)room_bytes, (unsigned long)cut_us, (unsigned long)bad_cuts, bad_got[0], bad_got[1],
              bad_wanted[0], bad_wanted[1], (unsigned long)frames, (unsigned long)(fps_x100 / 100),
              (unsigned long)(fps_x100 % 100), (unsigned long)pokes, (unsigned long)(sent_pieces / frames),
              (unsigned long)(sent_bytes / frames), (unsigned long)(sent_us / frames), (unsigned long)sent_longest_us);
-    stage_line(what);
+    stage_print_status(status);
     frames = pokes = 0;
     sent_pieces = sent_bytes = sent_us = sent_longest_us = 0;
 }

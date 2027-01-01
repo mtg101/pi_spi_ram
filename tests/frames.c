@@ -103,33 +103,33 @@ int main(int argc, char **argv) {
     const bits_t card = {card_bits, DOWN, ACROSS};
     pictures_mono_card(&card);
     for (int y = 0; y < ACROSS; y++) {
-        bits_row(&card, 0, y, DOWN, draw_colour(255, 220, 0), draw_colour(0, 0, 72), dots + y * DOWN);
+        bits_row_to_colours(&card, 0, y, DOWN, draw_colour(255, 220, 0), draw_colour(0, 0, 72), dots + y * DOWN);
     }
     failed |= save_picture(argv[1], "mono_card", &upright);
 
     // The silhouette film: its first frame, and the frame a third of the way round.
     memset(card_bits, 0, sizeof card_bits);
-    silhouette_play(&card, 0);
+    silhouette_apply_step(&card, 0);
     for (int shown = 0; shown < 2; shown++) {
         for (int y = 0; y < ACROSS; y++) {
-            bits_row(&card, 0, y, DOWN, draw_colour(0, 0, 0), draw_colour(255, 140, 0), dots + y * DOWN);
+            bits_row_to_colours(&card, 0, y, DOWN, draw_colour(0, 0, 0), draw_colour(255, 140, 0), dots + y * DOWN);
         }
         failed |= save_picture(argv[1], shown == 0 ? "silhouette_first" : "silhouette_third", &upright);
         for (int step = 1; step <= SILHOUETTE_FRAMES / 3; step++) {
-            silhouette_play(&card, step);
+            silhouette_apply_step(&card, step);
         }
     }
 
     // The packed still pictures: each unpacked, and turned into colours a row at a time.
     static uint8_t numbers[DOWN * ACROSS];
-    for (int i = 0; i < packed_count; i++) {
+    for (int i = 0; i < packed_pictures_count; i++) {
         const packed_t *logo = &packed_pictures[i];
         if (packed_unpack(logo->packed, logo->packed_size, numbers, sizeof numbers) != sizeof numbers) {
             fprintf(stderr, "frames: picture %s did not unpack to a whole screen\n", logo->name);
             return 1;
         }
         for (int y = 0; y < ACROSS; y++) {
-            packed_row(numbers + y * DOWN, logo->colours, DOWN, dots + y * DOWN);
+            packed_colour_row(numbers + y * DOWN, logo->colours, DOWN, dots + y * DOWN);
         }
         char name[64];
         snprintf(name, sizeof name, "logo_%s", logo->name);
@@ -139,7 +139,7 @@ int main(int argc, char **argv) {
     // Sprites over a still picture, made a row at a time the way the sprites scene sends them:
     // gems following a leader over the city, and orbs in a ring over the sunset.
     static uint8_t sheet_numbers[16 * 32 * 32];
-    for (int shown = 0; shown < 2 && packed_count >= 4 && packed_sprites_count >= 2; shown++) {
+    for (int shown = 0; shown < 2 && packed_pictures_count >= 4 && packed_sprites_count >= 2; shown++) {
         const packed_t *ground = &packed_pictures[shown == 0 ? 3 : 2];
         const packed_t *packed_sheet = &packed_sprites[shown];
         if (packed_unpack(ground->packed, ground->packed_size, numbers, sizeof numbers) != sizeof numbers ||
@@ -151,12 +151,12 @@ int main(int argc, char **argv) {
                                        packed_sheet->width / packed_sheet->height};
         const uint32_t time = 150;
         for (int y = 0; y < ACROSS; y++) {
-            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+            packed_colour_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
             for (int i = 0; i < 12; i++) {
                 int at_x, at_y;
-                sprites_place(shown == 0 ? SPRITES_LEADER : SPRITES_RING, i, 12, time, DOWN, ACROSS, sheet.size,
+                sprites_path_position(shown == 0 ? SPRITES_LEADER : SPRITES_RING, i, 12, time, DOWN, ACROSS, sheet.size,
                               &at_x, &at_y);
-                sprites_row(&sheet, (int)((time / 4 + (uint32_t)i) % (uint32_t)sheet.frames), at_x, at_y, y, 0, DOWN,
+                sprites_draw_row(&sheet, (int)((time / 4 + (uint32_t)i) % (uint32_t)sheet.frames), at_x, at_y, y, 0, DOWN,
                             dots + y * DOWN);
             }
         }
@@ -164,7 +164,7 @@ int main(int argc, char **argv) {
     }
 
     // The sine scroller over the sunset, as the scroller scene's first setup makes it.
-    if (packed_count >= 3) {
+    if (packed_pictures_count >= 3) {
         const packed_t *ground = &packed_pictures[2];
         if (packed_unpack(ground->packed, ground->packed_size, numbers, sizeof numbers) != sizeof numbers) {
             fprintf(stderr, "frames: the scroller's picture did not unpack\n");
@@ -173,28 +173,28 @@ int main(int argc, char **argv) {
         static uint64_t masks[DOWN];
         static int16_t tops[DOWN];
         uint16_t inks[64] = {0};
-        const int size = 6, tall = scroller_tall(size);
+        const int size = 6, tall = scroller_letter_height(size);
         for (int down = 0; down < tall; down++) {
             inks[down] = draw_colour((uint8_t)(120 + 135 * down / tall), (uint8_t)(255 - 195 * down / tall), 255);
         }
-        scroller_columns("PI SPI RAM: A MEGADEMO", 40, size, masks, DOWN);
-        scroller_tops(376, 30, 9000, 200, tops, DOWN);
+        scroller_make_masks("PI SPI RAM: A MEGADEMO", 40, size, masks, DOWN);
+        scroller_wave_tops(376, 30, 9000, 200, tops, DOWN);
         for (int y = 0; y < ACROSS; y++) {
-            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
-            scroller_row(masks, tops, tall, inks, y, DOWN, dots + y * DOWN);
+            packed_colour_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+            scroller_draw_row(masks, tops, tall, inks, y, DOWN, dots + y * DOWN);
         }
         failed |= save_picture(argv[1], "scroller_wave", &upright);
 
         // The same message following the leader over the city: bending along a track that stands still.
-        ground = &packed_pictures[packed_count >= 4 ? 3 : 2];
+        ground = &packed_pictures[packed_pictures_count >= 4 ? 3 : 2];
         if (packed_unpack(ground->packed, ground->packed_size, numbers, sizeof numbers) != sizeof numbers) {
             fprintf(stderr, "frames: the scroller's picture did not unpack\n");
             return 1;
         }
-        scroller_tops(296, 34, 0, 300, tops, DOWN);
+        scroller_wave_tops(296, 34, 0, 300, tops, DOWN);
         for (int y = 0; y < ACROSS; y++) {
-            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
-            scroller_row(masks, tops, tall, inks, y, DOWN, dots + y * DOWN);
+            packed_colour_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+            scroller_draw_row(masks, tops, tall, inks, y, DOWN, dots + y * DOWN);
         }
         failed |= save_picture(argv[1], "scroller_leader", &upright);
     }
@@ -202,26 +202,26 @@ int main(int argc, char **argv) {
     // Plasma over the whole screen, and through the round window in the Nullwave logo.
     static plasma_t waves;
     uint16_t plasma_table[256];
-    plasma_tables(&waves, 100);
-    plasma_colours(1, false, plasma_table);
+    plasma_make_waves(&waves, 100);
+    plasma_make_colours(1, false, plasma_table);
     for (int y = 0; y < ACROSS; y++) {
         plasma_row(&waves, 0, y, DOWN, plasma_table, dots + y * DOWN);
     }
     failed |= save_picture(argv[1], "plasma_whole", &upright);
-    if (packed_count >= 1) {
+    if (packed_pictures_count >= 1) {
         const packed_t *ground = &packed_pictures[0];
         if (packed_unpack(ground->packed, ground->packed_size, numbers, sizeof numbers) != sizeof numbers) {
             fprintf(stderr, "frames: the plasma's picture did not unpack\n");
             return 1;
         }
-        plasma_colours(0, false, plasma_table);
+        plasma_make_colours(0, false, plasma_table);
         for (int y = 0; y < ACROSS; y++) {
-            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
-            int reach = plasma_chord(92, y - 190);
+            packed_colour_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+            int reach = plasma_half_width(92, y - 190);
             if (reach >= 0) {
                 uint16_t *part = dots + y * DOWN + 160 - reach;
                 plasma_row(&waves, 160 - reach, y, 2 * reach + 1, plasma_table, part);
-                packed_row_over(numbers + y * DOWN + 160 - reach, ground->colours, numbers[0], 2 * reach + 1, part);
+                packed_colour_row_over(numbers + y * DOWN + 160 - reach, ground->colours, numbers[0], 2 * reach + 1, part);
             }
         }
         failed |= save_picture(argv[1], "plasma_window", &upright);
@@ -231,17 +231,17 @@ int main(int argc, char **argv) {
         static star_t field[240];
         uint16_t star_table[STARS_SHADES + 1] = {0};
         uint32_t state = 2027;
-        stars_colours(false, star_table);
+        stars_make_colours(false, star_table);
         stars_scatter_3d(field, 240, &state);
         for (int frame = 0; frame < 100; frame++) {
-            stars_fly(field, 240, 8, DOWN, ACROSS, &state);
+            stars_move_3d(field, 240, 8, DOWN, ACROSS, &state);
         }
         for (int y = 0; y < ACROSS; y++) {
-            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+            packed_colour_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
         }
         for (int i = 0; i < 240; i++) {
             stars_spot_t spot = {0, 0, 0, 0};
-            stars_spot_3d(&field[i], DOWN, ACROSS, &spot);
+            stars_project_3d(&field[i], DOWN, ACROSS, &spot);
             for (int at = 0; at < spot.size * spot.size; at++) {
                 int place = (spot.y + at / spot.size) * DOWN + spot.x + at % spot.size;
                 if (numbers[place] == numbers[0]) {
@@ -254,14 +254,14 @@ int main(int argc, char **argv) {
         // And the three layers that slide sideways, over black, after 50 frames.
         stars_scatter_2d(field, 240, DOWN, ACROSS, &state);
         for (int frame = 0; frame < 50; frame++) {
-            stars_drift(field, 240, 1, DOWN);
+            stars_move_2d(field, 240, 1, DOWN);
         }
         for (int place = 0; place < DOWN * ACROSS; place++) {
             dots[place] = 0;
         }
         for (int i = 0; i < 240; i++) {
             stars_spot_t spot = {0, 0, 0, 0};
-            stars_spot_2d(&field[i], &spot);
+            stars_project_2d(&field[i], &spot);
             for (int at = 0; at < spot.size * spot.size; at++) {
                 dots[(spot.y + at / spot.size) * DOWN + spot.x + at % spot.size] = star_table[spot.shade];
             }

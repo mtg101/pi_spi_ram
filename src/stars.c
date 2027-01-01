@@ -29,7 +29,7 @@ void __not_in_flash_func(stars_scatter_3d)(star_t *stars, int count, uint32_t *s
     }
 }
 
-void __not_in_flash_func(stars_spot_3d)(const star_t *star, int across, int down, stars_spot_t *spot) {
+void __not_in_flash_func(stars_project_3d)(const star_t *star, int across, int down, stars_spot_t *spot) {
     spot->size = 0;
     spot->shade = 0;
     spot->x = spot->y = 0;
@@ -51,13 +51,13 @@ void __not_in_flash_func(stars_spot_3d)(const star_t *star, int across, int down
     spot->shade = (uint8_t)(shade > STARS_SHADES ? STARS_SHADES : shade);
 }
 
-void __not_in_flash_func(stars_fly)(star_t *stars, int count, int speed, int across, int down, uint32_t *state) {
+void __not_in_flash_func(stars_move_3d)(star_t *stars, int count, int speed, int across, int down, uint32_t *state) {
     for (int i = 0; i < count; i++) {
         int z = stars[i].z - speed;
         stars_spot_t spot = {0, 0, 0, 0};
         if (z > STARS_NEAR) {
             stars[i].z = (int16_t)z;
-            stars_spot_3d(&stars[i], across, down, &spot);
+            stars_project_3d(&stars[i], across, down, &spot);
         }
         if (spot.size == 0) {
             // Too close, or off the edge: a new star, far away.
@@ -77,7 +77,7 @@ void __not_in_flash_func(stars_scatter_2d)(star_t *stars, int count, int across,
     }
 }
 
-void __not_in_flash_func(stars_drift)(star_t *stars, int count, int speed, int across) {
+void __not_in_flash_func(stars_move_2d)(star_t *stars, int count, int speed, int across) {
     int track = across - 1;     // the columns a star's left edge can be in
     for (int i = 0; i < count; i++) {
         int step = speed * (stars[i].z >= 3 ? 4 : stars[i].z == 2 ? 2 : 1);
@@ -86,7 +86,7 @@ void __not_in_flash_func(stars_drift)(star_t *stars, int count, int speed, int a
     }
 }
 
-void __not_in_flash_func(stars_spot_2d)(const star_t *star, stars_spot_t *spot) {
+void __not_in_flash_func(stars_project_2d)(const star_t *star, stars_spot_t *spot) {
     spot->x = star->x;
     spot->y = star->y;
     spot->size = star->z >= 3 ? 2 : 1;
@@ -116,7 +116,7 @@ static int __not_in_flash_func(add_spot)(const stars_spot_t *spot, uint8_t shade
     return n;
 }
 
-int __not_in_flash_func(stars_runs)(const stars_spot_t *was, const stars_spot_t *now, int count, int across,
+int __not_in_flash_func(stars_list_changes)(const stars_spot_t *was, const stars_spot_t *now, int count, int across,
                                     int down, stars_run_t *runs, stars_run_t *spare, uint16_t *rows) {
     for (int y = 0; y <= down; y++) {
         rows[y] = 0;
@@ -128,7 +128,7 @@ int __not_in_flash_func(stars_runs)(const stars_spot_t *was, const stars_spot_t 
             bool same = was[i].size == now[i].size && was[i].shade == now[i].shade &&
                         (was[i].size == 0 || (was[i].x == now[i].x && was[i].y == now[i].y));
             if (same) {
-                continue;   // it hasn't moved: nothing to send
+                continue;   // it looks exactly as it did: nothing to send
             }
             if (pass == 0) {
                 n = add_spot(&was[i], 0, across, down, spare, n, rows);
@@ -152,7 +152,7 @@ int __not_in_flash_func(stars_runs)(const stars_spot_t *was, const stars_spot_t 
     return n;
 }
 
-void __not_in_flash_func(stars_colours)(bool wire, uint16_t *colours) {
+void __not_in_flash_func(stars_make_colours)(bool wire, uint16_t *colours) {
     for (int shade = 0; shade <= STARS_SHADES; shade++) {
         // From a dim grey to white, with a little extra blue while dim.
         int level = shade == 0 ? 0 : 76 + 179 * shade / STARS_SHADES;

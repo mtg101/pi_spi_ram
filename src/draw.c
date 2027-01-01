@@ -34,7 +34,7 @@ void __not_in_flash_func(draw_rect)(const picture_t *picture, int x, int y, int 
     }
 }
 
-void __not_in_flash_func(draw_bytes)(const uint16_t *dots, int count, uint8_t *bytes) {
+void __not_in_flash_func(draw_dots_to_bytes)(const uint16_t *dots, int count, uint8_t *bytes) {
     for (int i = 0; i < count; i++) {
         bytes[2 * i] = (uint8_t)(dots[i] >> 8);
         bytes[2 * i + 1] = (uint8_t)(dots[i] & 0xFF);
@@ -66,7 +66,7 @@ void __not_in_flash_func(draw_disc)(const picture_t *picture, int centre_x, int 
     }
 }
 
-rect_t __not_in_flash_func(draw_around)(rect_t first, rect_t second) {
+rect_t __not_in_flash_func(draw_rect_around)(rect_t first, rect_t second) {
     if (first.across <= 0 || first.down <= 0) {
         return second;
     }
@@ -81,7 +81,7 @@ rect_t __not_in_flash_func(draw_around)(rect_t first, rect_t second) {
     return around;
 }
 
-rect_t __not_in_flash_func(draw_inside)(const picture_t *picture, rect_t rect) {
+rect_t __not_in_flash_func(draw_rect_inside)(const picture_t *picture, rect_t rect) {
     int left = rect.x < 0 ? 0 : rect.x;
     int top = rect.y < 0 ? 0 : rect.y;
     int right = rect.x + rect.across > picture->width ? picture->width : rect.x + rect.across;

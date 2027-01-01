@@ -4,7 +4,12 @@
 // built on the PC and tested there (tests/).
 //
 // A picture is a block of memory with one 16-bit colour for every dot, row after row from
-// the top, each row left to right.
+// the top, each row left to right. Everything that draws uses this; screen.c sends the
+// result. Not every function here draws: some make colours or do sums on rectangles.
+//
+// A colour can be in either of two byte orders, ordinary (draw_colour) or the wire's
+// (draw_wire_colour), and nothing here knows or cares which a picture holds: it is whatever
+// colours were drawn into it. screen.h says which order each sending function wants.
 
 #ifndef DRAW_H
 #define DRAW_H
@@ -32,7 +37,8 @@ void draw_fill(const picture_t *picture, uint16_t colour);
 void draw_rect(const picture_t *picture, int x, int y, int across, int down, uint16_t colour);
 
 // Fills a disc (a filled circle): its centre, and how many dots from the centre to the edge.
-// Any part off the edge of the picture is left out.
+// Any part off the edge of the picture is left out. A radius below 0 or above 10,000 draws
+// nothing (so that the sums fit in an int).
 void draw_disc(const picture_t *picture, int centre_x, int centre_y, int radius, uint16_t colour);
 
 // A rectangle: its top-left corner, then how many dots across and down.
@@ -44,10 +50,12 @@ typedef struct {
 } rect_t;
 
 // The smallest rectangle that holds both of two rectangles. One with no size doesn't count.
-rect_t draw_around(rect_t first, rect_t second);
+// A sum only: nothing is drawn.
+rect_t draw_rect_around(rect_t first, rect_t second);
 
 // The part of a rectangle that is inside the picture (no size at all if none of it is).
-rect_t draw_inside(const picture_t *picture, rect_t rect);
+// A sum only: nothing is drawn.
+rect_t draw_rect_inside(const picture_t *picture, rect_t rect);
 
 // A colour with its two bytes changed over: the order the screen wants them on the wire. A
 // picture drawn only with colours like this can be sent to the screen exactly as it sits in
@@ -57,6 +65,6 @@ uint16_t draw_wire_colour(uint16_t colour);
 
 // Turns dots into the bytes the screen wants on the wire: two for each dot, the high half of
 // the colour first. bytes needs room for twice as many bytes as there are dots.
-void draw_bytes(const uint16_t *dots, int count, uint8_t *bytes);
+void draw_dots_to_bytes(const uint16_t *dots, int count, uint8_t *bytes);
 
 #endif

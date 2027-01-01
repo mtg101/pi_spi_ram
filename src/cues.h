@@ -20,7 +20,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// The scenes, by number: the order of the table in scenes.c.
+// The scenes, by number. SCENE_COUNT, the last, is how many there are. A new scene goes at
+// the end (demo_scenes.c has a list of seconds in this order).
 enum {
     SCENE_BALL,
     SCENE_SCROLL,
@@ -32,7 +33,7 @@ enum {
     SCENE_SCROLLER,
     SCENE_PLASMA,
     SCENE_STARS,
-    SCENES
+    SCENE_COUNT
 };
 
 // One line of the table: the scene to cut to, and the setup it is given.
@@ -50,7 +51,7 @@ extern const int cues_count;
 bool cues_is_poke(uint8_t value);
 
 // The number a poke carries: 0 to 127.
-uint8_t cues_poke(uint8_t value);
+uint8_t cues_poke_number(uint8_t value);
 
 // The table's line for a mark's value, or NULL if the value is a poke or past the table's end.
 const cue_t *cues_find(uint8_t value);

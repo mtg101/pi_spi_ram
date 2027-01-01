@@ -11,7 +11,7 @@
 //
 // Nothing here keeps a picture of the whole screen. A scene works a row at a time: it makes
 // the background's dots for part of a row, then lays over them the part of each sprite that
-// crosses that row (sprites_row), and sends the row. Only the rectangles where a sprite was
+// crosses that row (sprites_draw_row), and sends the row. Only the rectangles where a sprite was
 // or is are sent each frame, so a dozen sprites cost a few thousand dots, not a whole screen.
 
 #ifndef SPRITES_H
@@ -32,7 +32,7 @@ typedef struct {
 // (at_x, at_y) on the screen and it shows frame number "frame". dots holds "count" dots of
 // screen row "row", starting at column from_x. Where the sprite crosses them and isn't
 // see-through, its colours go in. A sprite that doesn't touch the row changes nothing.
-void sprites_row(const sprites_sheet_t *sheet, int frame, int at_x, int at_y, int row, int from_x, int count,
+void sprites_draw_row(const sprites_sheet_t *sheet, int frame, int at_x, int at_y, int row, int from_x, int count,
                  uint16_t *dots);
 
 // The paths. Each says where sprite number "index" of "count" is at a moment "time" (a count
@@ -49,9 +49,9 @@ enum {
     SPRITES_LEADER,
     SPRITES_RING,
     SPRITES_SNAKE,
-    SPRITES_PATHS
+    SPRITES_PATH_COUNT
 };
-void sprites_place(int path, int index, int count, uint32_t time, int across, int down, int size, int *x, int *y);
+void sprites_path_position(int path, int index, int count, uint32_t time, int across, int down, int size, int *x, int *y);
 
 // How many frames each sprite follows the one in front by, on the follow-the-leader path.
 #define SPRITES_LEADER_GAP 7

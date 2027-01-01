@@ -40,7 +40,7 @@ static repeating_timer_t button_timer;
 static bool __not_in_flash_func(look_at_button)(repeating_timer_t *timer) {
     (void)timer;
     if (button_pressed(&light_button, !gpio_get(PIN_BUTTON))) {
-        screen_light(!screen_lit());
+        screen_light(!screen_light_is_on());
     }
     return true;   // keep the timer going
 }
@@ -53,7 +53,7 @@ void __not_in_flash_func(stage_start)(void) {
     led_ok = (cyw43_arch_init() == 0);
 
     screen_hz = screen_start(SCREEN_SPEED_HZ, true);
-    screen_find_beat();
+    screen_measure_repaint();
 
     gpio_init(PIN_BUTTON);
     gpio_set_dir(PIN_BUTTON, GPIO_IN);
@@ -64,11 +64,11 @@ void __not_in_flash_func(stage_start)(void) {
     next_line = delayed_by_ms(get_absolute_time(), 500);
 }
 
-bool __not_in_flash_func(stage_line_due)(void) {
+bool __not_in_flash_func(stage_status_due)(void) {
     return absolute_time_diff_us(get_absolute_time(), next_line) <= 0;
 }
 
-uint32_t __not_in_flash_func(stage_count)(void) {
+uint32_t __not_in_flash_func(stage_lines_printed)(void) {
     return count;
 }
 
@@ -77,7 +77,7 @@ uint32_t __not_in_flash_func(stage_fps_x100)(uint32_t frames) {
     return (uint32_t)(frames * 100000000ull / window);
 }
 
-void __not_in_flash_func(stage_line)(const char *what) {
+void __not_in_flash_func(stage_print_status)(const char *what) {
     next_line = delayed_by_ms(next_line, 500);
 
     led_on = !led_on;
@@ -96,11 +96,11 @@ void __not_in_flash_func(stage_line)(const char *what) {
            what,
            (unsigned long)screen_hz,
            (unsigned long)(repaints_x100 / 100), (unsigned long)(repaints_x100 % 100),
-           screen_lit() ? "on" : "off");
+           screen_light_is_on() ? "on" : "off");
     count++;
 
     // Printing took a while, and the Pico's clock and the chip's drift apart slowly, so ask
     // again where the painting is.
-    screen_find_top();
+    screen_resync();
     window_us = time_us_64();
 }

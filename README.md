@@ -22,6 +22,8 @@ sound boards haven't arrived, so the player keeps time silently.
 - The screen's wiring, drawn as it looks on a breadboard: [wiring.md](wiring.md)
 - The sound boards to try (not here yet): [sound.md](sound.md)
 - The Pico 2 W: what it is, its pins, the debug probe's wiring and the official documents: [pico2w.md](pico2w.md)
+- How the code works: the parts, the linking tricks, the screen's SPI, the scenes and their sums, and the
+  rules the code keeps to: [code.md](code.md)
 - How it's tested, and the one command that runs every test: [tests.md](tests.md)
 - Where the memory goes, byte by byte, rewritten by every build: [memory-report.txt](memory-report.txt)
 - What goes into the program at build time: [pictures/](pictures/README.md), [sprites/](sprites/README.md) and [tunes/](tunes/README.md)
@@ -47,7 +49,7 @@ the board is `pico2_w`.
 - **Build:** the extension's Compile button, or the "Compile Project" task. The result is in `build/`. Needs Python with Pillow (`pip install pillow`): the build packs the pictures in [pictures/](pictures/README.md).
 - **Test:** `python tools/run_tests.py` ([tests.md](tests.md)).
 - **Which demo runs** is one line in [src/main.c](src/main.c): the tune-driven one (`demo_cues`), the scenes
-  taking turns by the clock (`demo_scenes`), one scene alone (`demo_look`), or one of the measuring tools
+  taking turns by the clock (`demo_scenes`), one scene alone (`demo_one_scene`), or one of the measuring tools
   ([src/demos.h](src/demos.h)).
 - **Put it on the board:** the "Flash" task (through a debug probe), or hold BOOTSEL while plugging in the Pico and
   copy `build/pi_spi_ram.uf2` onto the drive that appears.

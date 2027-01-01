@@ -20,13 +20,13 @@ void tearDown(void) {
 
 static void test_a_run_unpacks_into_its_four_parts(void) {
     // x 300, y 479, 17 dots, ink.
-    silhouette_run_t run = silhouette_run(300u | (479u << 9) | (17u << 18) | (1u << 27));
+    silhouette_run_t run = silhouette_unpack_run(300u | (479u << 9) | (17u << 18) | (1u << 27));
     TEST_ASSERT_EQUAL_INT(300, run.x);
     TEST_ASSERT_EQUAL_INT(479, run.y);
     TEST_ASSERT_EQUAL_INT(17, run.count);
     TEST_ASSERT_TRUE(run.ink);
     // A whole row of paper: 320 dots from column 0.
-    run = silhouette_run(320u << 18);
+    run = silhouette_unpack_run(320u << 18);
     TEST_ASSERT_EQUAL_INT(0, run.x);
     TEST_ASSERT_EQUAL_INT(0, run.y);
     TEST_ASSERT_EQUAL_INT(320, run.count);
@@ -44,7 +44,7 @@ static void test_every_run_of_the_film_is_on_the_screen_and_in_order(void) {
         TEST_ASSERT_TRUE(silhouette_starts[step] <= silhouette_starts[step + 1]);
         int last_y = -1, last_end = 0;
         for (uint32_t i = silhouette_starts[step]; i < silhouette_starts[step + 1]; i++) {
-            silhouette_run_t run = silhouette_run(silhouette_runs[i]);
+            silhouette_run_t run = silhouette_unpack_run(silhouette_runs[i]);
             TEST_ASSERT_TRUE(run.count >= 1);
             TEST_ASSERT_TRUE(run.x + run.count <= SILHOUETTE_ACROSS);
             TEST_ASSERT_TRUE(run.y < SILHOUETTE_DOWN);
@@ -57,7 +57,7 @@ static void test_every_run_of_the_film_is_on_the_screen_and_in_order(void) {
 }
 
 static void test_the_first_step_draws_something(void) {
-    silhouette_play(&picture, 0);
+    silhouette_apply_step(&picture, 0);
     int ink = 0;
     for (size_t i = 0; i < sizeof memory; i++) {
         ink += memory[i] != 0;
@@ -66,11 +66,11 @@ static void test_the_first_step_draws_something(void) {
 }
 
 static void test_playing_every_step_comes_back_to_the_first_frame(void) {
-    silhouette_play(&picture, 0);
+    silhouette_apply_step(&picture, 0);
     memcpy(first_frame, memory, sizeof memory);
     int step = 1;
     for (int played = 0; played < SILHOUETTE_FRAMES; played++) {
-        silhouette_play(&picture, step);
+        silhouette_apply_step(&picture, step);
         if (played == SILHOUETTE_FRAMES / 2) {
             // Half-way round it is a different picture.
             TEST_ASSERT_TRUE(memcmp(first_frame, memory, sizeof memory) != 0);

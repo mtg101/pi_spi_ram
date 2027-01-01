@@ -38,13 +38,13 @@ typedef struct {
 } silhouette_run_t;
 
 // Unpacks a run: x in bits 0 to 8, y in 9 to 17, the count in 18 to 26, ink in bit 27.
-silhouette_run_t silhouette_run(uint32_t packed);
+silhouette_run_t silhouette_unpack_run(uint32_t packed);
 
 // The step that follows this one: 1 after the last, so the film loops.
 int silhouette_next(int step);
 
 // Plays one step into a one-bit picture of the film's size. (The scene on the Pico keeps no
 // picture at all, and sends each run straight to the screen: this is for the tests.)
-void silhouette_play(const bits_t *picture, int step);
+void silhouette_apply_step(const bits_t *picture, int step);
 
 #endif

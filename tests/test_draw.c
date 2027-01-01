@@ -113,7 +113,7 @@ static void test_bytes_puts_the_high_half_of_each_dot_first(void) {
     uint8_t bytes[8];
     const uint8_t expected[8] = {0xF8, 0x00, 0x12, 0x34, 0x00, 0xFF, 0xAA, 0xAA};
     memset(bytes, 0xAA, sizeof bytes);      // the last two are guards: they must be left alone
-    draw_bytes(dots, 3, bytes);
+    draw_dots_to_bytes(dots, 3, bytes);
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected, bytes, 8);
 }
 
@@ -121,7 +121,7 @@ static void test_bytes_with_no_dots_writes_nothing(void) {
     const uint16_t dots[1] = {0xFFFF};
     uint8_t bytes[2] = {0xAA, 0xAA};
     const uint8_t expected[2] = {0xAA, 0xAA};
-    draw_bytes(dots, 0, bytes);
+    draw_dots_to_bytes(dots, 0, bytes);
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected, bytes, 2);
 }
 
@@ -136,7 +136,7 @@ static void test_wire_colour_dots_are_already_the_bytes_draw_bytes_would_make(vo
     const uint16_t plain[2] = {0xF800, 0x1234};
     const uint16_t ready[2] = {draw_wire_colour(0xF800), draw_wire_colour(0x1234)};
     uint8_t bytes[4];
-    draw_bytes(plain, 2, bytes);
+    draw_dots_to_bytes(plain, 2, bytes);
     TEST_ASSERT_EQUAL_MEMORY(bytes, ready, 4);      // true on a low-byte-first computer: the PC and the Pico both are
 }
 
@@ -190,7 +190,7 @@ static void test_disc_off_the_edge_or_with_a_silly_size_is_safe(void) {
 static void test_around_holds_both_rectangles(void) {
     const rect_t first = {10, 20, 30, 40};      // reaches to 40 across, 60 down
     const rect_t second = {35, 5, 20, 10};      // reaches to 55 across, 15 down
-    rect_t around = draw_around(first, second);
+    rect_t around = draw_rect_around(first, second);
     TEST_ASSERT_EQUAL_INT(10, around.x);
     TEST_ASSERT_EQUAL_INT(5, around.y);
     TEST_ASSERT_EQUAL_INT(45, around.across);
@@ -200,9 +200,9 @@ static void test_around_holds_both_rectangles(void) {
 static void test_around_ignores_a_rectangle_with_no_size(void) {
     const rect_t real = {10, 20, 30, 40};
     const rect_t nothing = {500, 500, 0, 0};
-    rect_t around = draw_around(real, nothing);
+    rect_t around = draw_rect_around(real, nothing);
     TEST_ASSERT_EQUAL_MEMORY(&real, &around, sizeof real);
-    around = draw_around(nothing, real);
+    around = draw_rect_around(nothing, real);
     TEST_ASSERT_EQUAL_MEMORY(&real, &around, sizeof real);
 }
 
@@ -210,13 +210,13 @@ static void test_inside_cuts_a_rectangle_to_the_picture(void) {
     static uint16_t small[10 * 10];
     const picture_t square = {small, 10, 10};
     const rect_t hanging = {-5, 7, 8, 8};
-    rect_t inside = draw_inside(&square, hanging);
+    rect_t inside = draw_rect_inside(&square, hanging);
     TEST_ASSERT_EQUAL_INT(0, inside.x);
     TEST_ASSERT_EQUAL_INT(7, inside.y);
     TEST_ASSERT_EQUAL_INT(3, inside.across);
     TEST_ASSERT_EQUAL_INT(3, inside.down);
     const rect_t outside = {20, 20, 5, 5};
-    inside = draw_inside(&square, outside);
+    inside = draw_rect_inside(&square, outside);
     TEST_ASSERT_EQUAL_INT(0, inside.across);
     TEST_ASSERT_EQUAL_INT(0, inside.down);
 }

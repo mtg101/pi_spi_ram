@@ -130,6 +130,23 @@ The parts between the effects:
 - **Made by sums at the start of a scene** to save flash: textures for the tunnel and plasma, skylines,
   star maps (another answer to "procedural").
 
+## Code tidying left
+
+Found by the read-through of 1 Jan 2027 (devlog) and not done, because each changes what the program does
+or is a bigger job than a rename:
+
+- **One shared "send this once the painting has passed row y".** The silhouette, interlace, sprites and
+  stars scenes each have their own copy of that wait, with slack of 2 lines in some and 4 in others.
+- **Plasma's round window waits once, then sends without checking each row.** Its top rows are a few dots
+  wide and may go faster than the painting (not seen on the board). The shared wait would rule it out.
+- **Setups as named fields.** The sprites and scroller scenes keep theirs as bare lists of 4 and 8 numbers.
+- **A press of the button during a cut is lost** (the loader puts the light back as it was before the cut).
+- **A mark's printed row can be wrong** after a long cut: `demo_cues` prints where the player is now, not
+  where the mark was.
+- **`demo_tricks` gives the ramps card 216 rows; it wants 320,** so the grey band never shows.
+- **The music files' names** (`mod_note` holds a whole cell, `player` fields like `waiting` and `made`)
+  and the bare command numbers in `demo_tricks.c`: not yet gone through.
+
 ## Later
 
 - **Why does the glass's repaint rate change from start to start?** Measured 57.74 to 57.91 a second on most
@@ -139,7 +156,7 @@ The parts between the effects:
   in place. A test for then: from cold, print the rate every few seconds for ten minutes, light on and then
   off.
 - **The one-bit scene's slow start.** Turning a whole one-bit screen into colours takes about 70 ms as
-  written (a dot at a time: `bits_row` in `src/bits.c`). Working a byte at a time would make it several
+  written (a dot at a time: `bits_row_to_colours` in `src/bits.c`). Working a byte at a time would make it several
   times quicker. Only the cut is slow (dark for 110 ms); its frames keep up.
 - **How much more could a silhouette frame send?** The dancer's frames (about 1,000 runs) fit in a repaint, but
   the time measured is mostly waiting for the painting. To find the limit: time a frame's sending with no

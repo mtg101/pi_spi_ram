@@ -14,7 +14,7 @@
 // worked out from the plain 36 instead: period x 2^(-tuning / 96), rounded. (96 because
 // there are 12 x 8 eighths of a semitone in an octave, and an octave is a halving.)
 // The Amiga's tables were rounded by hand in places, so now and then ours is one away from
-// theirs (C-3 at tuning 1: 212 here, 213 there): about a twentieth of a semitone.
+// theirs (C-3 at tuning 1: 212 here, 213 there): about a twelfth of a semitone.
 
 #ifndef PITCH_H
 #define PITCH_H

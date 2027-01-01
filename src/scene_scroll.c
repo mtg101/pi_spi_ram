@@ -7,6 +7,12 @@
 // Its functions are marked SCENE_CODE(scroll, ...) and its variable SCENE_DATA(scroll, ...):
 // kept in flash, and copied into the scenes' stretch of RAM only while this scene plays. It
 // leaves the scrolling on when its time is up: the loader undoes that for the next scene.
+//
+// What it shows: a striped card rolling up the screen under a label that stays put.
+// Its room: a whole picture of 16-bit dots, used once, to send the first picture.
+// Each frame: no dots at all. One command to the chip, moving the card on two lines.
+// Setup and pokes: not used.
+// The sums: a count that goes round and round the card's lines.
 
 #include "draw.h"
 #include "pictures.h"
@@ -20,11 +26,11 @@
 #define CARD_DOWN (STAGE_DOWN - LABEL_DOWN)
 
 // Lines moved each frame.
-#define STEP 2
+#define LINES_A_FRAME 2
 
 // The chip's memory line shown at the top of the scrolling part: LABEL_DOWN is "not scrolled
 // at all", and the lines up to 479 are the rest of the card.
-static int SCENE_DATA(scroll, position) = LABEL_DOWN;
+static int SCENE_DATA(scroll, top_line) = LABEL_DOWN;
 
 // This scene's picture: a whole 16-bit one, though it is only needed once, to send the card.
 static uint16_t SCENE_ROOM(scroll, dots)[STAGE_ACROSS * STAGE_DOWN];
@@ -38,15 +44,17 @@ void SCENE_CODE(scroll, scene_scroll_start)(void) {
     draw_rect(&picture, 0, 0, STAGE_ACROSS, LABEL_DOWN, draw_wire_colour(draw_colour(0, 0, 0)));
     text_draw(&picture, 10, 10, "SCENE: SCROLL", 4, draw_wire_colour(draw_colour(255, 255, 255)));
 
-    scenes_first_picture(&picture);
+    scenes_send_first_picture(&picture);
 
     // Hold the label's rows still; the rest will scroll.
     screen_scroll_area(LABEL_DOWN, 0);
 }
 
 void SCENE_CODE(scroll, scene_scroll_frame)(void) {
-    position = LABEL_DOWN + (position - LABEL_DOWN + STEP) % CARD_DOWN;
+    top_line = LABEL_DOWN + (top_line - LABEL_DOWN + LINES_A_FRAME) % CARD_DOWN;
     // Sent near the bottom of a repaint; the chip takes it up at the top of the next.
+    // Line 481 is in the short rest after the picture's last line (screen.h), so the change
+    // lands between two repaints.
     screen_wait_for_line(481);
-    screen_scroll_to(position);
+    screen_scroll_to(top_line);
 }

@@ -80,13 +80,13 @@ size_t __not_in_flash_func(packed_unpack)(const uint8_t *packed, size_t packed_s
     return (size_t)(to - out);
 }
 
-void __not_in_flash_func(packed_row)(const uint8_t *numbers, const uint16_t *colours, int count, uint16_t *dots) {
+void __not_in_flash_func(packed_colour_row)(const uint8_t *numbers, const uint16_t *colours, int count, uint16_t *dots) {
     for (int i = 0; i < count; i++) {
         dots[i] = colours[numbers[i]];
     }
 }
 
-void __not_in_flash_func(packed_row_over)(const uint8_t *numbers, const uint16_t *colours, uint8_t key, int count,
+void __not_in_flash_func(packed_colour_row_over)(const uint8_t *numbers, const uint16_t *colours, uint8_t key, int count,
                                           uint16_t *dots) {
     for (int i = 0; i < count; i++) {
         if (numbers[i] != key) {

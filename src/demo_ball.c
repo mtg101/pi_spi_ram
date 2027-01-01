@@ -37,7 +37,7 @@ void __not_in_flash_func(demo_ball)(void) {
     const rect_t all = {0, 0, STAGE_ACROSS, STAGE_DOWN};
     const uint16_t ball_colour = draw_wire_colour(draw_colour(255, 220, 0));
     pictures_backdrop(picture, all, true);
-    screen_send_ready(picture);
+    screen_send_wire_picture(picture);
 
     int ball_x = STAGE_ACROSS / 2, ball_y = STAGE_DOWN / 3;
     int speed_x = BALL_SPEED_X, speed_y = BALL_SPEED_Y;
@@ -64,14 +64,14 @@ void __not_in_flash_func(demo_ball)(void) {
         draw_disc(picture, ball_x, ball_y, BALL_RADIUS, ball_colour);
 
         // What changed on the screen: one rectangle holding both the old place and the new.
-        rect_t changed = draw_inside(picture, draw_around(was, ball_rect(ball_x, ball_y)));
+        rect_t changed = draw_rect_inside(picture, draw_rect_around(was, ball_rect(ball_x, ball_y)));
         uint32_t drawn = time_us_32();
 
         // Wait until the painting is a few lines below the rectangle (or, for one at the very
         // bottom, in the short rest after the last line), then send it. It is narrow, so it
         // is all sent long before the painting comes round to it again.
         int below = changed.y + changed.down + 4;
-        screen_wait_for_line(below > 483 ? 483 : below);
+        screen_wait_for_line(below > SCREEN_LAST_LINE ? SCREEN_LAST_LINE : below);
         uint32_t waited = time_us_32();
         screen_send_part(picture, changed);
         draw_us += drawn - start;
@@ -79,7 +79,7 @@ void __not_in_flash_func(demo_ball)(void) {
         sent_bytes += (uint32_t)(changed.across * changed.down * 2);
         frames++;
 
-        if (!stage_line_due()) {
+        if (!stage_status_due()) {
             continue;       // not time for a status line yet: straight on to the next position
         }
         uint32_t fps_x100 = stage_fps_x100(frames);
@@ -87,7 +87,7 @@ void __not_in_flash_func(demo_ball)(void) {
         snprintf(what, sizeof what, "ball: %lu frames, each drawn in %lu us, %lu bytes sent in %lu us, fps %lu.%02lu",
                  (unsigned long)frames, (unsigned long)(draw_us / frames), (unsigned long)(sent_bytes / frames),
                  (unsigned long)(send_us / frames), (unsigned long)(fps_x100 / 100), (unsigned long)(fps_x100 % 100));
-        stage_line(what);
+        stage_print_status(what);
         frames = 0;
         draw_us = 0;
         send_us = 0;

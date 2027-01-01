@@ -28,15 +28,15 @@ static int apart(uint8_t a, uint8_t b) {
 }
 
 static void test_the_same_moment_gives_the_same_waves_and_another_moment_others(void) {
-    plasma_tables(&plasma, 77);
-    plasma_tables(&other, 77);
+    plasma_make_waves(&plasma, 77);
+    plasma_make_waves(&other, 77);
     TEST_ASSERT_EQUAL_MEMORY(&plasma, &other, sizeof plasma);
-    plasma_tables(&other, 78);
+    plasma_make_waves(&other, 78);
     TEST_ASSERT_TRUE(memcmp(&plasma, &other, sizeof plasma) != 0);
 }
 
 static void test_a_row_is_each_dots_number_looked_up_in_the_colours(void) {
-    plasma_tables(&plasma, 123);
+    plasma_make_waves(&plasma, 123);
     uint16_t dots[40];
     for (int y = 0; y < PLASMA_DOWN; y += 37) {
         plasma_row(&plasma, 100, y, 40, colours, dots);
@@ -47,7 +47,7 @@ static void test_a_row_is_each_dots_number_looked_up_in_the_colours(void) {
 }
 
 static void test_a_row_asked_for_in_two_pieces_is_the_same_as_in_one(void) {
-    plasma_tables(&plasma, 9);
+    plasma_make_waves(&plasma, 9);
     uint16_t whole[PLASMA_ACROSS], pieces[PLASMA_ACROSS];
     plasma_row(&plasma, 0, 200, PLASMA_ACROSS, colours, whole);
     plasma_row(&plasma, 0, 200, 111, colours, pieces);
@@ -56,7 +56,7 @@ static void test_a_row_asked_for_in_two_pieces_is_the_same_as_in_one(void) {
 }
 
 static void test_nothing_is_made_outside_the_plasma(void) {
-    plasma_tables(&plasma, 5);
+    plasma_make_waves(&plasma, 5);
     uint16_t dots[4] = {1, 2, 3, 4};
     const uint16_t untouched[4] = {1, 2, 3, 4};
     plasma_row(&plasma, 0, -1, 4, colours, dots);
@@ -75,8 +75,8 @@ static void test_the_plasma_is_smooth_along_a_row_and_from_one_frame_to_the_next
     // No dot's number is far from its neighbour's, or from its own a frame later: colours
     // flow, they never jump. (Numbers go round: 255 is next to 0.)
     for (uint32_t time = 0; time < 600; time += 97) {
-        plasma_tables(&plasma, time);
-        plasma_tables(&other, time + 1);
+        plasma_make_waves(&plasma, time);
+        plasma_make_waves(&other, time + 1);
         for (int y = 0; y < PLASMA_DOWN; y += 13) {
             for (int x = 0; x + 1 < PLASMA_ACROSS; x += 3) {
                 TEST_ASSERT_TRUE(apart(plasma_at(&plasma, x, y), plasma_at(&plasma, x + 1, y)) <= 8);
@@ -88,7 +88,7 @@ static void test_the_plasma_is_smooth_along_a_row_and_from_one_frame_to_the_next
 
 static void test_the_plasma_uses_the_whole_round_of_numbers(void) {
     bool seen[256] = {false};
-    plasma_tables(&plasma, 300);
+    plasma_make_waves(&plasma, 300);
     for (int y = 0; y < PLASMA_DOWN; y++) {
         for (int x = 0; x < PLASMA_ACROSS; x++) {
             seen[plasma_at(&plasma, x, y)] = true;
@@ -109,7 +109,7 @@ static void parts(uint16_t colour, int *red, int *green, int *blue) {
 static void test_every_table_of_colours_goes_smoothly_all_the_way_round(void) {
     for (int scheme = 0; scheme < PLASMA_SCHEMES; scheme++) {
         uint16_t table[256];
-        plasma_colours(scheme, false, table);
+        plasma_make_colours(scheme, false, table);
         for (int i = 0; i < 256; i++) {
             int r0, g0, b0, r1, g1, b1;
             parts(table[i], &r0, &g0, &b0);
@@ -123,24 +123,24 @@ static void test_every_table_of_colours_goes_smoothly_all_the_way_round(void) {
 
 static void test_the_wire_colours_are_the_same_with_their_bytes_changed_over(void) {
     uint16_t plain[256], wire[256];
-    plasma_colours(1, false, plain);
-    plasma_colours(1, true, wire);
+    plasma_make_colours(1, false, plain);
+    plasma_make_colours(1, true, wire);
     for (int i = 0; i < 256; i++) {
         TEST_ASSERT_EQUAL_HEX16((uint16_t)((plain[i] << 8) | (plain[i] >> 8)), wire[i]);
     }
 }
 
 static void test_a_chord_is_how_far_a_circle_reaches_on_a_row(void) {
-    TEST_ASSERT_EQUAL_INT(10, plasma_chord(10, 0));     // through the middle: the radius
-    TEST_ASSERT_EQUAL_INT(0, plasma_chord(10, 10));     // the very top: one dot
-    TEST_ASSERT_EQUAL_INT(0, plasma_chord(10, -10));
-    TEST_ASSERT_EQUAL_INT(8, plasma_chord(10, 6));      // 6, 8, 10: a right-angled triangle
-    TEST_ASSERT_EQUAL_INT(8, plasma_chord(10, -6));
-    TEST_ASSERT_EQUAL_INT(4, plasma_chord(5, 3));
-    TEST_ASSERT_EQUAL_INT(9, plasma_chord(10, 4));      // the square root of 84, rounded down
-    TEST_ASSERT_EQUAL_INT(-1, plasma_chord(10, 11));    // misses
-    TEST_ASSERT_EQUAL_INT(-1, plasma_chord(-1, 0));
-    TEST_ASSERT_EQUAL_INT(0, plasma_chord(0, 0));
+    TEST_ASSERT_EQUAL_INT(10, plasma_half_width(10, 0));     // through the middle: the radius
+    TEST_ASSERT_EQUAL_INT(0, plasma_half_width(10, 10));     // the very top: one dot
+    TEST_ASSERT_EQUAL_INT(0, plasma_half_width(10, -10));
+    TEST_ASSERT_EQUAL_INT(8, plasma_half_width(10, 6));      // 6, 8, 10: a right-angled triangle
+    TEST_ASSERT_EQUAL_INT(8, plasma_half_width(10, -6));
+    TEST_ASSERT_EQUAL_INT(4, plasma_half_width(5, 3));
+    TEST_ASSERT_EQUAL_INT(9, plasma_half_width(10, 4));      // the square root of 84, rounded down
+    TEST_ASSERT_EQUAL_INT(-1, plasma_half_width(10, 11));    // misses
+    TEST_ASSERT_EQUAL_INT(-1, plasma_half_width(-1, 0));
+    TEST_ASSERT_EQUAL_INT(0, plasma_half_width(0, 0));
 }
 
 int main(void) {

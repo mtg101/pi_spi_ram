@@ -3,7 +3,7 @@ Made by tools/mem_report.py from the build's map file. Don't edit by hand.
 Every size is given in bytes and in KiB (1 KiB = 1,024 bytes).
 
 RAM: the main block is 524,288 bytes (512.0 KiB)
-  RAM, ours: code                                      18,464 bytes     18.0 KiB
+  RAM, ours: code                                      18,560 bytes     18.1 KiB
   RAM, ours: the scenes' shared room (pictures)       307,456 bytes    300.2 KiB
   RAM, ours: the scenes' shared stretch (code and variables)    1,992 bytes      1.9 KiB
   RAM, ours: variables                                  5,589 bytes      5.5 KiB
@@ -15,11 +15,11 @@ RAM: the main block is 524,288 bytes (512.0 KiB)
   RAM, C library: code                                  1,548 bytes      1.5 KiB
   RAM, RAM-to-flash stepping stones: code                 184 bytes      0.2 KiB
   RAM, padding between pieces                              40 bytes      0.0 KiB
-RAM used                                              344,736 bytes    336.7 KiB
-RAM free                                              179,552 bytes    175.3 KiB
+RAM used                                              344,832 bytes    336.8 KiB
+RAM free                                              179,456 bytes    175.2 KiB
 
 Our own big things in RAM (1,024 bytes (1.0 KiB) or more), counted in the lines above
-  big: player_mix                                       3,180 bytes      3.1 KiB
+  big: player_make_sound                                3,180 bytes      3.1 KiB
   big: piece                                            1,764 bytes      1.7 KiB
   big: mod                                              1,404 bytes      1.4 KiB
 
@@ -64,6 +64,6 @@ Flash: the chip holds 4,194,304 bytes (4096.0 KiB)
   flash, C library: code                                  652 bytes      0.6 KiB
   flash, C library: other                                   8 bytes      0.0 KiB
   flash, RAM-to-flash stepping stones: code               144 bytes      0.1 KiB
-flash used (with the copy of what loads into RAM)     962,020 bytes    939.5 KiB
+flash used (with the copy of what loads into RAM)     962,116 bytes    939.6 KiB
 
 All of our functions run from RAM.
