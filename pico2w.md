@@ -40,7 +40,7 @@ run down the left side and back up the right. The layout is the same as every ot
    probe UART: GND     GND      3  |o       o|  38   GND        screen GND
      (black)
                        GP2      4  |o       o|  37   3V3_EN
-                       GP3      5  |o       o|  36   3V3(OUT)   screen LED (backlight)
+                       GP3      5  |o       o|  36   3V3(OUT)
    screen SDO (later)  GP4      6  |o       o|  35   ADC_VREF
                        GP5      7  |o       o|  34   GP28
                        GND      8  |o       o|  33   GND
@@ -49,13 +49,13 @@ run down the left side and back up the right. The layout is the same as every ot
                        GP8     11  |o       o|  30   RUN
                        GP9     12  |o       o|  29   GP22
                        GND     13  |o       o|  28   GND
-                       GP10    14  |o       o|  27   GP21
+                       GP10    14  |o       o|  27   GP21       screen LED (backlight)
                        GP11    15  |o       o|  26   GP20       screen RESET
                        GP12    16  |o       o|  25   GP19       screen SDI (MOSI)
                        GP13    17  |o       o|  24   GP18       screen SCK
                        GND     18  |o       o|  23   GND
                        GP14    19  |o       o|  22   GP17       screen CS
-                       GP15    20  |o       o|  21   GP16       screen DC/RS
+   the light's button  GP15    20  |o       o|  21   GP16       screen DC/RS
                                    +---------+
 
    debug (the probe's D socket): three pins marked DEBUG in the middle of the board, just above the

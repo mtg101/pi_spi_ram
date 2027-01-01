@@ -17,6 +17,24 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: A button for the screen's light
+
+A bright screen running a demo beside the keyboard is a distraction when the work is somewhere else, and the
+only way to stop it was to pull the plug. Now a push button turns the backlight off and on, in every demo.
+
+The screen's LED pin had been wired to 3.3V: always lit. A multimeter in that wire read 2.4 thousandths of an
+amp: the pin is only a signal, and the board switches the lamp's real current itself. A Pico pin can give
+that, so the wire moved to one (GP21), and the button sits between another pin (GP15) and ground.
+
+Two things learned:
+
+- **Buttons bounce.** The metal contacts flicker for a few thousandths of a second as they close, and a fast
+  program would count several presses. So the Pico looks at the button every 10 thousandths of a second and
+  believes a change only after three looks running.
+- **A timer does the looking.** The Pico's timer interrupts whatever demo is running, for a few millionths of
+  a second, so no demo needs to know the button exists. The demo draws and sends in the dark just the same:
+  56 frames a second before the button went in, 56 after.
+
 ## 2027-01-01: Reading a tracker tune
 
 The music will be old-school tracker tunes, played by a player written here from nothing, a piece at a time,

@@ -50,7 +50,9 @@ other end (SD_CS, SD_MOSI, SD_MISO, SD_SCK), with no pins fitted, so it can't ge
   LCD Wiki page for this module). The chip's datasheet shows the opposite: low for a command, high for data.
   **Tested 31 Dec 2026: the datasheet is right.** With low for a command the screen starts and shows the right
   colours.
-- **Backlight straight onto 3.3V** is what the listing itself suggests, as IDEA.md plans.
+- **Backlight straight onto 3.3V** is what the listing itself suggests. Since 1 Jan 2027 a Pico pin (GP21)
+  switches it: the LED pin is only a signal, taking 2.4 mA (measured), so the board has its own switch for
+  the lamp's real current. High is lit, as the listing says (tested).
 - **There's a small jumper marked J1** by the power chip on the back. Not explained in the listing. A guess, from
   the small screen below which labels its own: it is for running the board from 3.3V instead of 5V. Leave it alone.
 - **The seller's example code** (seen in a customer's picture) is Arduino code using libraries called LCDWIKI_GUI,

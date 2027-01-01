@@ -59,7 +59,7 @@ BOARD_BOTTOM = ["TX", "RX", "G", "2", "3", "4", "5", "G", "6", "7",
 WIRES = [
     ("VCC", 40, "red", "power for the screen: 5V from the USB cable", 1),
     ("GND", 38, "black", "ground, the shared \u201czero\u201d", 1),
-    ("LED", 36, "purple", "the backlight, always on (3.3V)", 1),
+    ("LED", 27, "purple", "the backlight: the Pico switches it on and off", 1),
     ("CS", 22, "orange", "\u201cI\u2019m talking to you\u201d", 2),
     ("RESET", 26, "brown", "restarts the screen\u2019s chip", 2),
     ("DC/RS", 21, "green", "says whether a byte is a command or picture data", 2),

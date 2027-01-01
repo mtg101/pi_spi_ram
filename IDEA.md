@@ -50,10 +50,10 @@ Pico signals are 3.3V only. The same wiring drawn as it looks on a breadboard, h
 | DC / RS | GP16 | 21 |
 | SDI (MOSI) | GP19 (SPI0 TX) | 25 |
 | SCK | GP18 (SPI0 SCK) | 24 |
-| LED (backlight) | 3V3(OUT) | 36 |
+| LED (backlight) | GP21 | 27 |
 | SDO (MISO) | GP4 (SPI0 RX) | 6 |
 
-- VCC uses VBUS because the Pico has only one 3V3(OUT) pin, and the backlight uses it.
+- The backlight is switched by the Pico (tested 1 Jan 2027): the LED pin takes 2.4 mA (measured), which a Pico pin can give. A push button between GP15 (pin 20) and ground turns it off and on in every demo; after a flash it starts lit. At first the LED pin was on 3V3(OUT), always lit.
 - Leave all the T_ (touch) pins unconnected. Never connect a 5V signal to a Pico GPIO.
 - **SDO (MISO), the screen talking back, is wired to GP4 and works** (31 Dec 2026): the chip gives its name, and says which line it is painting. Its voltage was checked first (3.3V signals). What it answers, and the quirks: [screens.md](screens.md).
 - **The screen is used upright:** 320 across, 480 down (Russell, 31 Dec 2026: "portrait mode is fine"). Then the picture's rows are the lines the glass is painted by, which is what tear-free sending needs.

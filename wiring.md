@@ -54,8 +54,24 @@ At the screen's end, each wire goes into the screen's breadboard in a hole in li
 | 5 | DC/RS | j at 16 | 21, GP16 | Says whether a byte is a command or picture data |
 | 6 | SDI(MOSI) | j at 19 | 25, GP19 | The data, Pico to screen |
 | 7 | SCK | j at 18 | 24, GP18 | The clock that times each bit |
-| 8 | LED | j at 3V (label 5 along) | 36, 3V3(OUT) | Backlight, always on |
+| 8 | LED | j at 21 | 27, GP21 | Backlight: the Pico switches it on and off |
 | 9 | SDO(MISO) | a at 4 (label 6 along, on the TX/RX edge) | 6, GP4 | The screen's answers, screen to Pico |
+
+## The button for the screen's light
+
+A push button turns the screen's backlight off and on, whatever the program is showing (moved, added
+and tested 1 Jan 2027: one press darkens the screen, the next lights it).
+
+- **The LED wire moved** from 3V3 to GP21: **j at 21**, the column next to RESET's at 20. Measured first with a
+  multimeter: the LED pin takes 2.4 thousandths of an amp, which a Pico pin can give.
+- **The button** sits anywhere on the breadboard, between ground and GP15. It isn't in the pictures.
+
+| Button leg | Breadboard hole | Which is Pico pin |
+|---|---|---|
+| One side | Any hole in a column marked G | Ground |
+| The other side | a at 15 (the last column on the TX/RX edge) | 20, GP15 |
+
+No resistor is needed: the Pico holds the pin gently at 3.3V from inside, and the button pulls it to ground.
 
 ## Step by step
 
@@ -89,9 +105,8 @@ Drawn from a photo of the real setup (31 Dec 2026):
   name. Its pins are in lines c and h.
 - **The screen is on a second breadboard,** its pins pushed in, so every wire has a pin on both ends.
 - **Six of the printed names are guesses,** hidden by wires in the photo: on the top edge the four after 3e
-  (drawn as 3V, Vr, 28, G), and on the bottom edge 3, 4, 5 and the G after them. The one that matters is the
-  LED wire's: it's the **fifth column from the USB end**, whatever is printed there. Open question in
-  [PLAN.md](PLAN.md).
+  (drawn as 3V, Vr, 28, G), and on the bottom edge 3, 4, 5 and the G after them. No wire uses any of those
+  four top columns now. Open question in [PLAN.md](PLAN.md).
 
 ## The debug probe
 
@@ -111,8 +126,8 @@ wire is belt and braces.
 
 ## After wiring
 
-Plug both USB cables back in. The backlight lights straight away, before any new program: a bright white
-screen means the power and LED wires are right (seen 31 Dec 2026).
+Plug both USB cables back in. The screen stays dark until the program starts and switches the backlight on
+(since 1 Jan 2027, when the LED wire moved to a Pico pin).
 
 ## Changing the pictures
 

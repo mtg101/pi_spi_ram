@@ -24,6 +24,12 @@
 // chip paints the glass by, in the same order, which is what sending in step with it needs.
 uint32_t screen_start(uint32_t speed_hz, bool upright);
 
+// The backlight: the lamp behind the glass. Dark, the chip and the picture carry on just the
+// same; there is only nothing to see them by. Measured 1 Jan 2027: the screen's LED pin takes
+// 2.4 thousandths of an amp, which a Pico pin can give, so the pin drives it directly.
+void screen_light(bool lit);
+bool screen_lit(void);
+
 // Changes the clock speed. The answer is the speed the Pico really uses. The Pico makes its
 // SPI clock by dividing its own 150 MHz clock by an even number, so the only speeds on offer
 // near the top are 75, 37.5, 25 and 18.75 MHz.

@@ -21,6 +21,7 @@ endforeach()
 
 # Our hardware-free files: add each new one here.
 set(OUR_FILES
+    ${CMAKE_CURRENT_LIST_DIR}/../src/button.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/draw.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/mod.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pictures.c
@@ -49,6 +50,11 @@ target_include_directories(test_mod PRIVATE ../src)
 target_compile_options(test_mod PRIVATE ${STRICT})
 target_link_libraries(test_mod PRIVATE unity)
 
+add_executable(test_button test_button.c ${OUR_FILES})
+target_include_directories(test_button PRIVATE ../src)
+target_compile_options(test_button PRIVATE ${STRICT})
+target_link_libraries(test_button PRIVATE unity)
+
 # mod_show: prints what is inside a MOD tune, read with our own reader (a tool, not a test).
 add_executable(mod_show mod_show.c ${OUR_FILES})
 target_include_directories(mod_show PRIVATE ../src)
@@ -62,3 +68,4 @@ target_compile_options(frames PRIVATE ${STRICT})
 enable_testing()
 add_test(NAME test_draw COMMAND test_draw)
 add_test(NAME test_mod COMMAND test_mod)
+add_test(NAME test_button COMMAND test_button)

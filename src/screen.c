@@ -26,6 +26,7 @@
 #define PIN_SCK 18      // the clock
 #define PIN_SDI 19      // the data, Pico to screen
 #define PIN_RESET 20    // restarts the screen's chip
+#define PIN_LIGHT 21    // the backlight: high is lit
 
 // The screen chip's commands we use (from the ST7796S datasheet).
 #define CMD_RESET 0x01          // start again from power-on settings
@@ -84,6 +85,11 @@ uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz, bool upright) {
     gpio_init(PIN_DC);
     gpio_put(PIN_DC, 1);
     gpio_set_dir(PIN_DC, GPIO_OUT);
+    // The backlight, lit from the start. (Until this line runs the pin is not driven at all,
+    // so the screen is dark for the first moment after power-on or a flash.)
+    gpio_init(PIN_LIGHT);
+    gpio_put(PIN_LIGHT, 1);
+    gpio_set_dir(PIN_LIGHT, GPIO_OUT);
     gpio_init(PIN_RESET);
     gpio_put(PIN_RESET, 1);
     gpio_set_dir(PIN_RESET, GPIO_OUT);
@@ -132,6 +138,14 @@ uint32_t __not_in_flash_func(screen_start)(uint32_t speed_hz, bool upright) {
     message(CMD_PICTURE_ON, NULL, 0);
     sleep_ms(20);
     return real_hz;
+}
+
+void __not_in_flash_func(screen_light)(bool lit) {
+    gpio_put(PIN_LIGHT, lit);
+}
+
+bool __not_in_flash_func(screen_lit)(void) {
+    return gpio_get_out_level(PIN_LIGHT);
 }
 
 uint32_t __not_in_flash_func(screen_set_speed)(uint32_t speed_hz) {

@@ -34,13 +34,14 @@ project(pi_spi_ram C CXX ASM)
 pico_sdk_init()
 
 # Our own files. src/main.c and the files that touch the Pico's hardware are built only here;
-# the hardware-free ones (draw.c, pictures.c, text.c) are also built on the PC by tests/CMakeLists.txt.
+# the hardware-free ones (button.c, draw.c, pictures.c, text.c) are also built on the PC by tests/CMakeLists.txt.
 set(OUR_FILES
     src/main.c
     src/stage.c
     src/demo_ball.c
     src/demo_scroll.c
     src/demo_mixed.c
+    src/button.c
     src/draw.c
     src/pictures.c
     src/text.c
