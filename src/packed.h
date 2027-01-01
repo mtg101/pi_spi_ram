@@ -36,6 +36,11 @@ typedef struct {
 extern const packed_t packed_pictures[];
 extern const int packed_count;
 
+// The sprite sheets in the build (sprites.h), packed the same way, in the order of their
+// files' names. A sheet's height is one frame; its width is a whole number of frames.
+extern const packed_t packed_sprites[];
+extern const int packed_sprites_count;
+
 // Unpacks into "out", which has room for "room" bytes. Returns how many bytes it wrote, or 0
 // if the packed bytes make no sense or would not fit (it never writes outside the room, and
 // never reads outside the packed bytes, whatever it is given).

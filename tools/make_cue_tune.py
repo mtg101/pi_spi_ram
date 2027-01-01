@@ -2,9 +2,12 @@
 
 The megademo is worked from the tracker: effect 8 in a tune is a mark, and its value is a cue
 (cut to a scene) or a poke (a number for the scene that's playing). See src/cues.h. Until there
-is a real tune with marks in it, this makes one: four patterns of a plain click track, 31
-seconds long, with marks in channel 4.
+is a real tune with marks in it, this makes one: five patterns of a plain click track, 38
+seconds long, with marks in channel 4. The newest scene is played first.
 
+    pattern 4   (played first) cue 09: sprites following a leader over the city. Row 16, poke 1:
+                they form a ring. Row 32, cue 0A: orbs in a ring over the sun, then poke 2 on
+                row 48: a snake.
     pattern 0   cue 05: the first logo. Pokes 1, 2, 3 on rows 16, 32, 48: the other three.
     pattern 1   cue 00: the ball. A poke every 8 rows: the ball changes colour.
     pattern 2   cue 03: the silhouette film. Row 32, cue 04: the interlaced wobble.
@@ -29,8 +32,10 @@ LOW, HIGH = 428, 214        # the notes C-2 and C-3, as the Amiga's "periods"
 MARKS = [(0, 0, 0x05), (0, 16, 0x81), (0, 32, 0x82), (0, 48, 0x83),
          (1, 0, 0x00)] + [(1, row, 0x80 + row // 8) for row in range(8, ROWS, 8)] + [
          (2, 0, 0x03), (2, 32, 0x04),
-         (3, 0, 0x01), (3, 32, 0x02)]
-PATTERNS = 4
+         (3, 0, 0x01), (3, 32, 0x02),
+         (4, 0, 0x09), (4, 16, 0x81), (4, 32, 0x0A), (4, 48, 0x82)]
+PATTERNS = 5
+ORDER = [4, 0, 1, 2, 3]     # the order the patterns are played in
 
 
 def click():
@@ -56,7 +61,7 @@ def main():
     for _ in range(30):
         out += bytes(22) + bytes([0, 0, 0, 0, 0, 0, 0, 1])
     # The song: how many positions, a byte nobody uses, then the order of the patterns.
-    out += bytes([PATTERNS, 127]) + bytes(range(PATTERNS)).ljust(128, b"\0") + b"M.K."
+    out += bytes([PATTERNS, 127]) + bytes(ORDER).ljust(128, b"\0") + b"M.K."
     for pattern in range(PATTERNS):
         for row in range(ROWS):
             marks = [value for p, r, value in MARKS if (p, r) == (pattern, row)]

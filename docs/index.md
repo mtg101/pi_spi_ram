@@ -17,6 +17,34 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: Sprites: a dozen animated things over a picture, at full speed
+
+The first scene from the new list of effects to make (in the plan), and the first to use a cue's
+*setup* properly. Twelve animated sprites fly over one of the packed logos, and the cue says which
+background, which sprites, which path:
+
+![Gems following a leader over the city; orbs in a ring over the sunset](media/2027-01-01-sprites.webp)
+
+- **The sprites** are two sheets drawn by a script: a turning gem and a pulsing orb, 8 frames of 32 x 32
+  each, 256 colours with number 0 meaning see-through. They're packed into flash like the pictures.
+- **The paths** are sums on a sine table: follow the leader round a looping curve, a ring that turns and
+  breathes, and a snake riding a wave off one edge and on at the other. A poke from the tune changes
+  path in mid-flight.
+
+There's no RAM for a whole 16-bit picture beside the background, and no need. The room holds the
+background at one byte a dot and the sheet; each frame, only the rectangle around where each sprite was
+and is gets made (a row at a time: background through its table, sprites laid over) and sent, just after
+the glass's painting has passed it.
+
+| Measured on the board | |
+|---|---|
+| Frames a second | 58.2 to 58.7 mostly; 56.0 at worst, when the sprites are strung from top to bottom |
+| Sent each frame | 12 rectangles, 26,000 to 30,000 bytes (a whole screen is 307,200) |
+| Time sending, with the waits for the painting | 6.8 to 13.7 ms of a 17.3 ms repaint |
+| The scene's code, and its room | 2,016 bytes loaded in 101 millionths of a second; 172,256 bytes |
+
+The scene now plays first in the test tune, which is 38 seconds long.
+
 ## 2027-01-01: The tune takes charge: cues and pokes from the tracker
 
 What says when a scene starts? Russell chose: the tune itself, from inside the tracker ("allowing you to

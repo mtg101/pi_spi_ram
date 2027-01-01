@@ -15,6 +15,7 @@
 #include "packed.h"
 #include "pictures.h"
 #include "silhouette.h"
+#include "sprites.h"
 
 // The real screen's size.
 #define ACROSS 480
@@ -130,6 +131,33 @@ int main(int argc, char **argv) {
         char name[64];
         snprintf(name, sizeof name, "logo_%s", logo->name);
         failed |= save_picture(argv[1], name, &upright);
+    }
+
+    // Sprites over a still picture, made a row at a time the way the sprites scene sends them:
+    // gems following a leader over the city, and orbs in a ring over the sunset.
+    static uint8_t sheet_numbers[16 * 32 * 32];
+    for (int shown = 0; shown < 2 && packed_count >= 4 && packed_sprites_count >= 2; shown++) {
+        const packed_t *ground = &packed_pictures[shown == 0 ? 3 : 2];
+        const packed_t *packed_sheet = &packed_sprites[shown];
+        if (packed_unpack(ground->packed, ground->packed_size, numbers, sizeof numbers) != sizeof numbers ||
+            packed_unpack(packed_sheet->packed, packed_sheet->packed_size, sheet_numbers, sizeof sheet_numbers) == 0) {
+            fprintf(stderr, "frames: the sprites' picture or sheet did not unpack\n");
+            return 1;
+        }
+        const sprites_sheet_t sheet = {sheet_numbers, packed_sheet->colours, packed_sheet->height,
+                                       packed_sheet->width / packed_sheet->height};
+        const uint32_t time = 150;
+        for (int y = 0; y < ACROSS; y++) {
+            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+            for (int i = 0; i < 12; i++) {
+                int at_x, at_y;
+                sprites_place(shown == 0 ? SPRITES_LEADER : SPRITES_RING, i, 12, time, DOWN, ACROSS, sheet.size,
+                              &at_x, &at_y);
+                sprites_row(&sheet, (int)((time / 4 + (uint32_t)i) % (uint32_t)sheet.frames), at_x, at_y, y, 0, DOWN,
+                            dots + y * DOWN);
+            }
+        }
+        failed |= save_picture(argv[1], shown == 0 ? "sprites_leader" : "sprites_ring", &upright);
     }
 
     return failed;

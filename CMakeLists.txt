@@ -59,6 +59,8 @@ set(OUR_FILES
     src/scene_silhouette.c
     src/scene_interlace.c
     src/scene_logos.c
+    src/scene_sprites.c
+    src/sprites.c
     src/packed.c
     src/silhouette.c
     src/bits.c
@@ -88,14 +90,15 @@ add_custom_command(
     DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tools/embed_tunes.py ${TUNE_FILES}
     VERBATIM)
 
-# The still pictures: each PNG in pictures/ is packed into the program (tools/pack_pictures.py,
+# The still pictures and the sprite sheets: each PNG in pictures/ and sprites/ is packed into the program (tools/pack_pictures.py,
 # which needs Pillow: pip install pillow).
 file(GLOB PICTURE_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/pictures/*.png)
+file(GLOB SPRITE_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/sprites/*.png)
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/tools/pack_pictures.py
-            ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c ${PICTURE_FILES}
-    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tools/pack_pictures.py ${PICTURE_FILES}
+            ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c ${PICTURE_FILES} --sprites ${SPRITE_FILES}
+    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tools/pack_pictures.py ${PICTURE_FILES} ${SPRITE_FILES}
     VERBATIM)
 
 add_executable(pi_spi_ram ${OUR_FILES} ${CMAKE_CURRENT_BINARY_DIR}/silhouette_data.c

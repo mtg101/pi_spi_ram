@@ -13,10 +13,12 @@
 
 // How long each scene plays before the next is loaded, in seconds. The last one shows four
 // pictures for about two seconds each.
-static const uint8_t seconds[SCENES] = {6, 6, 6, 6, 6, 8};
+static const uint8_t seconds[SCENES] = {6, 6, 6, 6, 6, 8, 8};
 
 void __not_in_flash_func(demo_scenes)(void) {
     for (unsigned turn = 0;; turn++) {
-        scenes_run(turn % SCENES, seconds[turn % SCENES]);
+        // The newest scene, the last in the list, goes first.
+        unsigned which = (turn + SCENES - 1) % SCENES;
+        scenes_run(which, seconds[which]);
     }
 }

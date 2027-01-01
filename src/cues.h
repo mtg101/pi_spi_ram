@@ -28,6 +28,7 @@ enum {
     SCENE_SILHOUETTE,
     SCENE_INTERLACE,
     SCENE_LOGOS,
+    SCENE_SPRITES,
     SCENES
 };
 

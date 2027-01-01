@@ -14,7 +14,10 @@ copying, which is why it is fast on the Pico (src/packed.c does it).
 
 The C file goes in the build folder: made again at every build, never committed.
 
-    python tools/pack_pictures.py build/packed_data.c pictures/1_one.png pictures/2_two.png
+    python tools/pack_pictures.py build/packed_data.c pictures/1_one.png --sprites sprites/1_one.png
+
+Files after --sprites are sprite sheets (src/sprites.h): packed the same way, but into a table
+of their own. A sheet is one frame tall and a whole number of frames wide.
 
 Needs Pillow (pip install pillow).
 """
@@ -131,25 +134,25 @@ def table(values):
     return ["    " + ", ".join(str(v) for v in values[i:i + 24]) + "," for i in range(0, len(values), 24)]
 
 
-def main():
-    if len(sys.argv) < 3:
-        print(__doc__)
-        return 2
-    paths = sorted(Path(arg) for arg in sys.argv[2:])
-    out = ["// Made by tools/pack_pictures.py at every build. Don't edit by hand.", '#include "packed.h"', ""]
+def pack_table(out, paths, table_name, count_name, sprites):
+    """Packs a list of files into one C table. Returns False if a file is no good."""
     rows = []
-    for number, path in enumerate(paths):
+    for path in paths:
+        number = len([line for line in out if line.startswith("static const uint16_t colours_")])
         image = Image.open(path)
         if image.mode != "P":
             print(f"pack_pictures: {path.name} has no table of colours: save it with at most 256 colours")
-            return 1
+            return False
+        if sprites and (image.width % image.height != 0):
+            print(f"pack_pictures: {path.name} is not a whole number of square frames side by side")
+            return False
         numbers = image.tobytes()
         rgb = list(image.getpalette()) + [0] * 768
         colours = [((rgb[3 * i] >> 3) << 11) | ((rgb[3 * i + 1] >> 2) << 5) | (rgb[3 * i + 2] >> 3) for i in range(256)]
         packed = pack(numbers)
         if unpack(packed) != numbers:
             print(f"pack_pictures: {path.name} did not unpack to what was packed: a fault in this tool")
-            return 1
+            return False
         name = path.stem.lstrip("0123456789_")      # "1_nullwave" is called "nullwave"
         out.append(f"static const uint16_t colours_{number}[256] = {{")
         out += table(colours) + ["};"]
@@ -158,9 +161,25 @@ def main():
         rows.append(f'    {{"{name}", {image.width}, {image.height}, colours_{number}, packed_{number}, sizeof packed_{number}}},')
         print(f"pack_pictures: {name}: {len(numbers):,} bytes packed to {len(packed):,} "
               f"({100 * len(packed) / len(numbers):.1f}%)")
-    out.append(f"const int packed_count = {len(paths)};")
-    out.append(f"const packed_t packed_pictures[{len(paths)}] = {{")
-    out += rows + ["};", ""]
+    out.append(f"const int {count_name} = {len(paths)};")
+    out.append(f"const packed_t {table_name}[{len(paths) or 1}] = {{")
+    out += (rows or ['    {"", 0, 0, 0, 0, 0},']) + ["};", ""]
+    return True
+
+
+def main():
+    if len(sys.argv) < 3:
+        print(__doc__)
+        return 2
+    args = sys.argv[2:]
+    split = args.index("--sprites") if "--sprites" in args else len(args)
+    pictures = sorted(Path(arg) for arg in args[:split])
+    sheets = sorted(Path(arg) for arg in args[split + 1:])
+    out = ["// Made by tools/pack_pictures.py at every build. Don't edit by hand.", '#include "packed.h"', ""]
+    if not pack_table(out, pictures, "packed_pictures", "packed_count", False):
+        return 1
+    if not pack_table(out, sheets, "packed_sprites", "packed_sprites_count", True):
+        return 1
     Path(sys.argv[1]).write_text("\n".join(out), encoding="utf-8", newline="\n")
     return 0
 

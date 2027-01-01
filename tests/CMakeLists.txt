@@ -31,6 +31,7 @@ set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/pitch.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/player.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/silhouette.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/sprites.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/text.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/tunes.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/voice.c
@@ -52,11 +53,12 @@ link_libraries(silhouette_data)
 
 # The still pictures, packed at build time the same way (tools/pack_pictures.py, which needs Pillow).
 file(GLOB PICTURE_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/../pictures/*.png)
+file(GLOB SPRITE_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/../sprites/*.png)
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/../tools/pack_pictures.py
-            ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c ${PICTURE_FILES}
-    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/../tools/pack_pictures.py ${PICTURE_FILES}
+            ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c ${PICTURE_FILES} --sprites ${SPRITE_FILES}
+    DEPENDS ${CMAKE_CURRENT_LIST_DIR}/../tools/pack_pictures.py ${PICTURE_FILES} ${SPRITE_FILES}
     VERBATIM)
 add_library(packed_data STATIC ${CMAKE_CURRENT_BINARY_DIR}/packed_data.c)
 target_include_directories(packed_data PRIVATE ../src)
@@ -129,6 +131,11 @@ target_include_directories(test_cues PRIVATE ../src)
 target_compile_options(test_cues PRIVATE ${STRICT})
 target_link_libraries(test_cues PRIVATE unity)
 
+add_executable(test_sprites test_sprites.c ${OUR_FILES})
+target_include_directories(test_sprites PRIVATE ../src)
+target_compile_options(test_sprites PRIVATE ${STRICT})
+target_link_libraries(test_sprites PRIVATE unity)
+
 # mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
 add_executable(mod_play mod_play.c ${OUR_FILES})
 target_include_directories(mod_play PRIVATE ../src)
@@ -161,3 +168,4 @@ add_test(NAME test_silhouette COMMAND test_silhouette)
 add_test(NAME test_tunes COMMAND test_tunes)
 add_test(NAME test_packed COMMAND test_packed)
 add_test(NAME test_cues COMMAND test_cues)
+add_test(NAME test_sprites COMMAND test_sprites)

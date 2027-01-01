@@ -19,6 +19,10 @@ const cue_t cues[] = {
     /* 06 */ {SCENE_LOGOS, 1},
     /* 07 */ {SCENE_LOGOS, 2},
     /* 08 */ {SCENE_LOGOS, 3},
+    // The sprites scene: its setup picks a background, a sprite sheet and a path (scene_sprites.c).
+    /* 09 */ {SCENE_SPRITES, 0},
+    /* 0A */ {SCENE_SPRITES, 1},
+    /* 0B */ {SCENE_SPRITES, 2},
 };
 const int cues_count = (int)(sizeof cues / sizeof cues[0]);
 
