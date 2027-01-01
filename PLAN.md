@@ -67,6 +67,55 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
    3. S3M tunes, then XM tunes (each a bigger job than the last).
    4. Pictures in time with the music: the player says which row it is on.
 
+## Scenes and effects to make
+
+The megademo's shopping list: nothing here is built, and the order isn't chosen. What shapes every one of
+them: the wire carries a whole screen 29 times a second, or 58 with every other row
+(interlacing); anything that changes only part of the screen can run at 58.
+
+### Russell's list (1 Jan 2027)
+
+- **Scrolling text with effects:** sine waves, colours, different fonts.
+- **Plasma.**
+- **Tunnels.**
+- **Starfields,** 2D and 3D.
+- **Sprites** that move (maths tricks, follow the leader) and animate (frames).
+- **Reacting to the tracker:** volume, the sound's waves, which tracks and notes are playing. For
+  oscilloscopes, moving sprites, backgrounds pulsing to the volume.
+- **2D effects on a picture:** stretch, warp, rotate, fade.
+- **Procedural generation** for... something.
+
+### Claude's suggestions (for Russell to pick from; none chosen)
+
+Cheap for this screen, because little changes each frame:
+
+- **Dots:** dot tunnels, a spinning dot ball, a dot landscape, Lissajous curves. A few hundred dots a frame.
+- **Vectors:** a wireframe cube and other 3D shapes turning, then filled and see-through ("glenz") ones.
+- **Vector balls:** sprites placed in 3D, turning as one shape.
+- **Bobs that are never rubbed out** ("unlimited bobs", "shade bobs"): only the new bob is sent.
+- **Moire:** two sets of rings sliding over each other, in one-bit colour.
+- **Parallax scrolling:** layers at different speeds, on top of the chip's own scroll.
+- **The boing ball:** the Amiga's own first demo.
+- **Game of Life,** and other patterns that grow by rules (one answer to "procedural... something").
+
+Whole-screen, so 29 a second or interlaced:
+
+- **Rotozoomer:** a picture turning and zooming at once.
+- **Fire.**
+- **Raster bars and the twister:** effects worked out a row at a time, so they're quick to draw.
+- **Metaballs:** blobs that melt into each other.
+- **Colour cycling:** a still picture brought to life by turning its table of 256 colours (our packed
+  pictures already have the table).
+- **A lens or water ripple** moving over a picture.
+- **Fractal zoom** (Mandelbrot, Julia) and a **voxel landscape** flown over.
+
+The parts between the effects:
+
+- **Transitions:** wipes, dissolves, and fades and strobes by the backlight (which we have).
+- **The set pieces every demo has:** a title, greetings, credits, an end scroller.
+- **Made by sums at the start of a scene** to save flash: textures for the tunnel and plasma, skylines,
+  star maps (another answer to "procedural").
+
 ## Later
 
 - **Why does the glass's repaint rate change from start to start?** Measured 57.74 to 57.91 a second on most
