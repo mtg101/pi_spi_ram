@@ -27,7 +27,21 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
 1. **Agree the frame design.** It's written as a proposal in [IDEA.md](IDEA.md) ("How a frame is built and
    sent"); the ball and the mixed demo are built that way and work. Passes when Russell has said yes or
    changed it.
-2. **Decide what to make,** and how to control it (no buttons chosen yet).
+2. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). In order:
+   1. **Two scenes loaded in turn.** The ball and the scroll test, each built to run from the same stretch of
+      RAM, copied in from flash one after the other on a timer. Passes when they swap for ever with no
+      hitch, and the build fails if one scene calls into another.
+   2. **A scene owns its picture.** The 307 KB picture in RAM moves out of the shared part, so a scene can
+      keep a smaller one (8 bits a dot, 1 bit a dot) or none.
+   3. **A silhouette scene:** a two-colour animation kept packed in flash, sending only the dots that
+      changed. To find out: how many frames a second, and how many bytes a frame.
+   4. **Cues from the tune** (needs the player on the Pico, step 4): which scene starts when. A list of
+      positions and rows, or effect 8 in the tune as a marker: Russell to choose.
+   5. **Packing pictures,** when a scene first needs one.
+   6. **Screen tricks: try each on the board,** one small test program, and write up in
+      [screens.md](screens.md) which work on this screen. The list is there ("Tricks to try for the
+      megademo"): backlight strobe and dimming, invert, show only a band, 8-colour mode, swap red and blue,
+      brightness curves, scroll jumps, reading the picture back, and sending every other row.
 3. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
    signal wires, 3.3V, any free pins). A PCM5102A board: stereo out of a 3.5 mm socket, into Russell's powered
    speaker. A MAX98357A board: its own small amplifier driving a bare speaker, one channel, for a standalone

@@ -13,7 +13,7 @@ Drive a credit-card-sized colour screen from a Raspberry Pi Pico 2 W, and get sm
 
 Using both at once may be possible later "with clever timings or something". How a frame is built from them, and how smooth is smooth enough, is worked out after the real speed is measured.
 
-What to build on top (which game or demo) is **not decided yet**. Get the screen running and measured first.
+What to build on top: **a megademo** (decided 1 Jan 2027: "What it's going to be", below).
 
 ## How to work with me
 
@@ -144,6 +144,22 @@ RAM: one full-screen picture is 307,200 bytes. Measured with it in place (31 Dec
 | Scrolling | The chip's own scroll command moves the whole picture; only the newly uncovered rows are sent. Upright, that is up and down. Strips at the top and bottom can be held still | Seen working at 58 steps a second. The chip takes up a new position once a repaint, at the top, so it cannot tear ([screens.md](screens.md)). Mixed with a moving ball and a still strip: seen working at 56 frames a second, 5,243 bytes a frame, drawn in 0.18 ms and sent in 0.6 ms (measured). The chip's memory below the strip is used as a ring: endless row N lives in ring row N mod 432 |
 | When too much changes for one repaint | One frame for every two repaints (28.87 a second), still without tearing. About 253 full-width lines fit in one repaint | Sums; the whole-screen case seen working |
 | Drawing time | Small changes leave most of each 17.3 ms free. Big ones need the sending done in the background (DMA) or the second core drawing | Not started |
+
+## What it's going to be: a megademo (decided 1 Jan 2027)
+
+Russell: "i'm thinking megademo... it's like a 5 disk amiga demo", then "this is what i want to make".
+Several scenes, one after another, in time with a tracker tune. Nothing of it is built yet.
+
+| Question | Answer | Standing |
+|---|---|---|
+| Where it all lives | In flash: about 3.9 MB free, nearly four and a half Amiga floppies (880 KB each) | Measured |
+| How a scene runs | Every scene is built to run from the same stretch of RAM; starting one copies its code in from flash over the last ("overlays": this machine's "insert disk 2"). So all our code still runs from RAM, however much there is | Proposed, untested |
+| What stays in RAM throughout | The music player, the screen code and the scene loader | Proposed |
+| What starts a scene | The tune: the player knows its position and row. A list of cues, or the spare effect 8 written into the tune as a marker | To choose |
+| A scene's picture | **Each scene chooses** (Russell: "not every scene has to have a full 300k screen buffer"): the full 16-bit picture (307,200 bytes), 8 bits a dot with a table of 256 colours (153,600), 1 bit a dot (19,200), or none. A scene with its own picture format brings its own code to send it | Proposed |
+| What no format changes | The wire: the screen takes 16 bits for every dot sent, whatever the Pico keeps. A whole screen is 307,200 bytes and 29 a second in step, however it's stored. Faster needs fewer dots sent, not smaller dots | Measured (the speed budget above) |
+| Strobes and fades | By the backlight, which is on a Pico pin (GP21): flicking it strobes the whole screen and pulsing it fast dims it, with nothing sent down the wire (Russell: "that is a nice hack to strobe - let's keep it") | Decided; the switch is tested, strobing and dimming aren't |
+| Silhouette animations | Two colours, frames kept packed in flash as runs ("17 dark, 40 light..."). From one frame to the next only the edges move, so only those dots are sent | Proposed, untested: the frame rate and sizes are to be measured |
 
 ## Music (decided 1 Jan 2027; nothing built or tested yet)
 

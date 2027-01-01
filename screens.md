@@ -182,6 +182,35 @@ about 1V, drifting, as the chip lets go of it when not answering.
 - Without either, the Pico can still keep the chip's repaint rate and its own sending in a known relation, and
   small changed pieces tear far less than a whole-screen redraw.
 
+### Tricks to try for the megademo (none tested on this screen yet)
+
+Ways to change the whole picture for a few bytes down the wire, or none. Listed 1 Jan 2027 from the chip's
+command list as remembered, not yet checked against the datasheet or tried on the board: each gets tested and
+marked here ([PLAN.md](PLAN.md)). Russell: "i like all those ideas".
+
+| Trick | What you'd see | Cost | How sure |
+|---|---|---|---|
+| **Backlight strobe** | The whole screen flashing dark and lit, by switching the LED pin (GP21) | Nothing on the wire | The switch is tested (the button); strobing isn't. **Kept** (Russell: "that is a nice hack to strobe - let's keep it") |
+| **Backlight dimming** | Smooth fades in and out of the whole screen, by pulsing the LED pin very fast | Nothing on the wire | Very likely |
+| **Invert** (21h on, 20h off) | Every colour flips to its opposite at once: a negative flash | 1 byte | Very likely |
+| **Show only a band** (30h sets the rows, 12h switches it on, 13h off) | Only some rows are shown, the rest go blank; growing the band is a curtain opening | 5 bytes | Likely. Rows only, like scrolling |
+| **8-colour mode** (39h on, 38h off) | The picture drops to 8 harsh colours, instantly | 1 byte | Likely |
+| **Swap red and blue** (a bit in 36h) | Every colour changes tint at once | 2 bytes | Likely |
+| **Brightness curves** (26h, E0h, E1h) | Whole-screen tints, washes and contrast changes: the nearest thing here to the Amiga's colour tricks | About 15 bytes | Worth trying; may be subtle |
+| **Scroll jumps** (37h) | Screen shake up and down, or the top and bottom halves swapping places | 3 bytes | Very likely: scrolling already works this way |
+| **Read the picture back** (2Eh) | Not an effect: the chip's own memory holds the whole picture, so a scene could keep none in RAM and ask the chip what's there | Slow: reading runs at about 4 MHz | Uncertain: reading answers works, reading dots isn't tried |
+
+- **A harder one: every other row.** Send the odd rows one frame and the even rows the next, as old
+  televisions did. Half the bytes would just fit in one repaint (16.4 ms by sums), for full-screen motion at 58
+  half-frames a second with a slightly combed look. The catch: each row needs its own "here's where this
+  goes" message, which may eat the saving. To be measured before it's believed.
+- **What the Amiga had that this screen hasn't: colour cycling.** There, changing one colour in the table
+  changed every dot using it, for free. Here a changed colour means sending those dots again.
+- **Leave the chip's voltage settings alone** (contrast and flicker: C5h and its neighbours). Wrong values can
+  leave marks on the panel.
+- **Strobes: short and not too fast.** Fast full-screen flashing is unpleasant, and dangerous for people with
+  photosensitive epilepsy. Say so wherever the demo is shown.
+
 ## The small ones: DollaTek 1.8" TFT (Amazon UK B07F9JH2LN), two bought
 
 | | |
