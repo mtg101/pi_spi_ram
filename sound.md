@@ -1,7 +1,7 @@
 # Sound boards
 
 The Pico has no sound output, so sound leaves it through a small sound board. Two kinds are to be tried
-([PLAN.md](PLAN.md)). The PCM5102A boards are ordered (1 Jan 2027, due Sunday 3 January); the MAX98357A isn't bought.
+([PLAN.md](PLAN.md)). Both kinds of board and the speakers are ordered (1 Jan 2027, due Sunday 3 January).
 **Neither is wired or tested yet:** everything here is from makers' pages, read
 1 Jan 2027, unless it says otherwise. Sources are at the bottom.
 
@@ -83,8 +83,8 @@ and right mixed together. Screw terminals for the speaker's two wires.
 | Thing | Notes |
 |---|---|
 | A PCM5102A board | **Chosen (Russell, 1 Jan 2027): a pack of three purple boards**, two of them spares for soldering practice. Header pins from Russell's spares (the standard 2.54 mm spacing). Adafruit's needs no jumper soldering but costs about as much for one |
-| A MAX98357A board | Adafruit's, or a copy of it: the copies keep the same seven pins |
-| A small speaker | 8 ohms, 2 or 3 W, about 40 to 50 mm across. One with wires attached saves soldering |
+| A MAX98357A board | **Ordered (1 Jan 2027): a pack of three purple copies** of Adafruit's board, each with a 7-pin header strip and a screw terminal to solder on (nine joints a board). Pin names to be checked against the table above when they arrive |
+| A small speaker | **Ordered (1 Jan 2027): a pack of four, 8 ohms 3 W** (the listing's figures), each sealed in its own small plastic box, with red and black wires attached. The wires end in a small white plug that fits nothing here: snip it off and strip the ends for the screw terminal |
 | A 3.5 mm lead | From the first board to the powered speaker. Russell has one |
 | Jumper wires | Five for each board. Russell has them |
 

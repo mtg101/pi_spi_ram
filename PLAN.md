@@ -31,8 +31,9 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
 3. **Sound: try two sound boards** (Russell, 1 Jan 2027: "let's plan to try both"). Both take I2S (three
    signal wires, 3.3V, any free pins). A PCM5102A board: stereo out of a 3.5 mm socket, into Russell's powered
    speaker. A MAX98357A board: its own small amplifier driving a bare speaker, one channel, for a standalone
-   demo. The boards, their pins and what to buy are written up in [sound.md](sound.md) (from makers' pages;
-   nothing bought or tested yet). Next: Russell buys them (and a small speaker), then a test tone. Passes when
+   demo. The boards and their pins are written up in [sound.md](sound.md) (from makers' pages and shop
+   listings; nothing tested yet). Both kinds and the speakers are ordered, due Sunday 3 January. Next, when
+   they arrive: check the purple PCM5102A boards' four solder pads, solder the pins on, then a test tone. Passes when
    each plays a steady test tone while the mixed demo runs, with no stutter.
 4. **Music: our own tracker player** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "Music"). Hardware-free code,
    so it starts on the PC, before any board arrives:
