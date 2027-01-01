@@ -15,7 +15,7 @@
 
 // How long each scene plays before the next is loaded, in seconds. The last one shows four
 // pictures for about two seconds each.
-static const uint8_t seconds[SCENES] = {6, 6, 6, 6, 6, 8, 8, 8};
+static const uint8_t seconds[SCENES] = {6, 6, 6, 6, 6, 8, 8, 8, 8};
 
 // How long each setup of the one scene is shown by demo_look, in seconds.
 #define LOOK_SECONDS 20

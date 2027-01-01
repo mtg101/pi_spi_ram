@@ -103,6 +103,18 @@ static void test_a_row_of_numbers_becomes_their_colours(void) {
     TEST_ASSERT_EQUAL_UINT16_ARRAY(wanted, dots, 6);
 }
 
+static void test_a_row_laid_over_leaves_the_dots_where_the_number_is_the_key(void) {
+    uint16_t colours[256];
+    for (int i = 0; i < 256; i++) {
+        colours[i] = (uint16_t)(1000 + i);
+    }
+    const uint8_t numbers[5] = {7, 3, 7, 0, 9};
+    uint16_t dots[6] = {1, 2, 3, 4, 5, 6};
+    packed_row_over(numbers, colours, 7, 5, dots);
+    const uint16_t wanted[6] = {1, 1003, 3, 1000, 1009, 6};
+    TEST_ASSERT_EQUAL_UINT16_ARRAY(wanted, dots, 6);
+}
+
 static void test_every_picture_in_the_build_unpacks_to_a_whole_screen(void) {
     TEST_ASSERT_TRUE(packed_count >= 1);
     for (int i = 0; i < packed_count; i++) {
@@ -129,6 +141,7 @@ int main(void) {
     RUN_TEST(test_it_never_writes_outside_the_room);
     RUN_TEST(test_nonsense_is_refused);
     RUN_TEST(test_a_row_of_numbers_becomes_their_colours);
+    RUN_TEST(test_a_row_laid_over_leaves_the_dots_where_the_number_is_the_key);
     RUN_TEST(test_every_picture_in_the_build_unpacks_to_a_whole_screen);
     return UNITY_END();
 }

@@ -17,6 +17,39 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: Plasma, through a window and over everything
+
+The slow swirl of colour every demo has had since 1990. Each dot gets a number by adding up waves that
+run in different directions and drift at different speeds; the number picks a colour from a table of
+256 that joins up all the way round.
+
+![Plasma inside the Nullwave logo's ring, and over the whole screen](media/2027-01-01-plasma.webp)
+
+A sine for every wave at every dot would be 600,000 sines a frame. The trick: each of our four waves
+depends on one number only (x, y, x + y or x - y), so each is worked out once a frame as a short list,
+about 2,500 look-ups in the sine table in all. A dot is then three look-ups and three additions. A
+fifth small wave slides the "across" list left and right from row to row, which bends the straight
+lines into curves.
+
+Plasma changes every dot it covers, and the wire carries only about 60,000 dots in one repaint. So
+there are two setups:
+
+| Measured on the board | In the Nullwave ring (cue 0F) | The whole screen, interlaced (cue 10) |
+|---|---|---|
+| Frames a second | 58.2 | 29.2 half-frames |
+| Sent each frame | 185 rows of a circle, 53,130 bytes | 240 rows, 153,600 bytes |
+| Time to make and send | 11.2 ms of a 17.3 ms repaint | 25.6 ms: two repaints |
+
+- **In the ring,** one colour of the packed picture is made see-through inside a circle: plasma shows
+  wherever the logo is its background colour, so the logo's wave floats in front. Each row is sent just
+  as wide as the circle is there. It would work on any packed picture.
+- **Over the whole screen,** even rows one frame and odd rows the next. Sending 240 rows fills a repaint
+  by itself (the interlace scene measured 17.3 ms); making them adds 8.3 ms, 35 millionths of a second
+  a row, so each half takes two repaints.
+
+Russell, of both: "looked good". Plasma is all soft shapes, which is what interlacing is kind to. A poke
+from the tune changes the colours: rainbow, neon or fire. Plasma now plays first in the test tune.
+
 ## 2027-01-01: The sine scroller
 
 No demo is a demo without one: a message in big letters crawling from right to left for ever, riding a

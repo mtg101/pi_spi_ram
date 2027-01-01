@@ -14,6 +14,7 @@
 #include "draw.h"
 #include "packed.h"
 #include "pictures.h"
+#include "plasma.h"
 #include "scroller.h"
 #include "silhouette.h"
 #include "sprites.h"
@@ -195,6 +196,34 @@ int main(int argc, char **argv) {
             scroller_row(masks, tops, tall, inks, y, DOWN, dots + y * DOWN);
         }
         failed |= save_picture(argv[1], "scroller_leader", &upright);
+    }
+
+    // Plasma over the whole screen, and through the round window in the Nullwave logo.
+    static plasma_t waves;
+    uint16_t plasma_table[256];
+    plasma_tables(&waves, 100);
+    plasma_colours(1, false, plasma_table);
+    for (int y = 0; y < ACROSS; y++) {
+        plasma_row(&waves, 0, y, DOWN, plasma_table, dots + y * DOWN);
+    }
+    failed |= save_picture(argv[1], "plasma_whole", &upright);
+    if (packed_count >= 1) {
+        const packed_t *ground = &packed_pictures[0];
+        if (packed_unpack(ground->packed, ground->packed_size, numbers, sizeof numbers) != sizeof numbers) {
+            fprintf(stderr, "frames: the plasma's picture did not unpack\n");
+            return 1;
+        }
+        plasma_colours(0, false, plasma_table);
+        for (int y = 0; y < ACROSS; y++) {
+            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+            int reach = plasma_chord(92, y - 190);
+            if (reach >= 0) {
+                uint16_t *part = dots + y * DOWN + 160 - reach;
+                plasma_row(&waves, 160 - reach, y, 2 * reach + 1, plasma_table, part);
+                packed_row_over(numbers + y * DOWN + 160 - reach, ground->colours, numbers[0], 2 * reach + 1, part);
+            }
+        }
+        failed |= save_picture(argv[1], "plasma_window", &upright);
     }
 
     return failed;

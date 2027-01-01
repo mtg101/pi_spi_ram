@@ -64,6 +64,8 @@ set(OUR_FILES
     src/scene_scroller.c
     src/scroller.c
     src/sine.c
+    src/scene_plasma.c
+    src/plasma.c
     src/packed.c
     src/silhouette.c
     src/bits.c

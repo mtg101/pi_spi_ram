@@ -27,6 +27,9 @@ const cue_t cues[] = {
     /* 0C */ {SCENE_SCROLLER, 0},
     /* 0D */ {SCENE_SCROLLER, 1},
     /* 0E */ {SCENE_SCROLLER, 2},
+    // Plasma: through the round window in the Nullwave logo, or over the whole screen (scene_plasma.c).
+    /* 0F */ {SCENE_PLASMA, 0},
+    /* 10 */ {SCENE_PLASMA, 1},
 };
 const int cues_count = (int)(sizeof cues / sizeof cues[0]);
 

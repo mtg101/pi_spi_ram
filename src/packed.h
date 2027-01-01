@@ -49,4 +49,9 @@ size_t packed_unpack(const uint8_t *packed, size_t packed_size, uint8_t *out, si
 // Turns a run of dots' numbers into their colours, looked up in a table of 256.
 void packed_row(const uint8_t *numbers, const uint16_t *colours, int count, uint16_t *dots);
 
+// Lays a run of a picture over dots already made, leaving them alone wherever the picture's
+// number is "key": so one of the picture's colours becomes a window on to whatever was made
+// underneath (a plasma showing through a logo's background).
+void packed_row_over(const uint8_t *numbers, const uint16_t *colours, uint8_t key, int count, uint16_t *dots);
+
 #endif

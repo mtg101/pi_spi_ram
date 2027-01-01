@@ -85,3 +85,12 @@ void __not_in_flash_func(packed_row)(const uint8_t *numbers, const uint16_t *col
         dots[i] = colours[numbers[i]];
     }
 }
+
+void __not_in_flash_func(packed_row_over)(const uint8_t *numbers, const uint16_t *colours, uint8_t key, int count,
+                                          uint16_t *dots) {
+    for (int i = 0; i < count; i++) {
+        if (numbers[i] != key) {
+            dots[i] = colours[numbers[i]];
+        }
+    }
+}

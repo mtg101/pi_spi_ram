@@ -27,6 +27,7 @@ extern const uint8_t __load_start_scene_interlace[], __load_stop_scene_interlace
 extern const uint8_t __load_start_scene_logos[], __load_stop_scene_logos[], __room_size_logos[];
 extern const uint8_t __load_start_scene_sprites[], __load_stop_scene_sprites[], __room_size_sprites[];
 extern const uint8_t __load_start_scene_scroller[], __load_stop_scene_scroller[], __room_size_scroller[];
+extern const uint8_t __load_start_scene_plasma[], __load_stop_scene_plasma[], __room_size_plasma[];
 
 // What an empty part of the stretch is filled with. To the Pico's processor the two bytes
 // DE DE are an instruction that means "stop: this is not code". So if anything ever jumped
@@ -59,6 +60,8 @@ static const struct {
                        __load_start_scene_sprites, __load_stop_scene_sprites, __room_size_sprites},
     [SCENE_SCROLLER] = {"scroller", scene_scroller_start, scene_scroller_frame, scene_scroller_poke,
                         __load_start_scene_scroller, __load_stop_scene_scroller, __room_size_scroller},
+    [SCENE_PLASMA] = {"plasma", scene_plasma_start, scene_plasma_frame, scene_plasma_poke,
+                      __load_start_scene_plasma, __load_stop_scene_plasma, __room_size_plasma},
 };
 
 // The scene that is playing (-1 before the first cut), what it was started with, and what

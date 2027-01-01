@@ -22,8 +22,8 @@ credits CityXen (CXN).
 
 ## Ours: a click track that carries marks
 
-[cue_test.mod](cue_test.mod) is made by [tools/make_cue_tune.py](../tools/make_cue_tune.py): 46 seconds of plain
-clicks, with 25 effect 8 marks in channel 4 that work the megademo's scenes ([src/cues.h](../src/cues.h)). It is ours
+[cue_test.mod](cue_test.mod) is made by [tools/make_cue_tune.py](../tools/make_cue_tune.py): 54 seconds of plain
+clicks, with 29 effect 8 marks in channel 4 that work the megademo's scenes ([src/cues.h](../src/cues.h)). It is ours
 (the one sample is made by the script), under this project's licences.
 
 To see what is inside one, read by our own code: build the PC tests ([tests.md](../tests.md)), then
