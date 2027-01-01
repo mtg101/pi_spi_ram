@@ -11,8 +11,15 @@
 #ifndef RAM_H
 #define RAM_H
 
+// For measuring what the rule is worth: building with -DOUR_CODE_IN_FLASH=ON (see CMakeLists.txt)
+// switches the marker off, so our functions stay in flash like any ordinary Pico program's.
+
 #if PICO_ON_DEVICE
 #include "pico.h"
+#if OUR_CODE_IN_FLASH
+#undef __not_in_flash_func
+#define __not_in_flash_func(name) name
+#endif
 #else
 #define __not_in_flash_func(name) name
 #endif

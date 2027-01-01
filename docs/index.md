@@ -17,6 +17,34 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: Is running from RAM worth it? And a plan for sound
+
+All our own code runs from the Pico's RAM, not from flash where programs normally live: a rule made on day one
+on the guess that flash would be much slower. Russell asked whether that was too strict, so it was measured.
+A build switch leaves our code in flash, and the ball-over-scrolling-ground demo ran both ways for about ten
+seconds each:
+
+| | From RAM | From flash |
+|---|---|---|
+| Drawing a frame | 180 millionths of a second | 181 |
+| Sending it | 598 | 599 |
+| Frames a second (lines sending the same bytes) | 56.0 | 53.9 |
+| RAM the code takes | 5,052 bytes | none |
+
+The work itself is no slower from flash. The Pico keeps the last 16 KiB it read from flash in a fast cache,
+and all our code is 5 KiB, so after the first time round it's all there. (The first frame after a status line
+did take 227 against 184: the cache filling up again.)
+
+The frame rate is the odd one: the flash build lost one more repaint around each twice-a-second status line.
+Why isn't known yet; that part of the loop takes about as long as a repaint, so a small delay can tip it over.
+It's the kind of now-and-then hitch the rule is there to prevent, and the rule costs 1% of the RAM, so it
+stays for now. The switch stays too, to measure again when there's more code.
+
+**Sound.** Demos want music, and an Amiga-style tracker tune fits easily: tunes are 50 to 300 KB and 3.9 MB of
+flash is free. The Pico has no sound output, so two small sound boards are going to be tried: one with a
+socket for a powered speaker, in stereo, and one with its own amplifier for a bare speaker. What they are and
+what to buy: [sound.md](https://github.com/mtg101/pi_spi_ram/blob/main/sound.md).
+
 ## 2026-12-31: A ball over an endless scrolling ground
 
 The pieces put together: a chessboard ground of two blues scrolls up the screen without end, a yellow ball

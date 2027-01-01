@@ -75,8 +75,19 @@ pico_add_extra_outputs(pi_spi_ram)
 
 # After every build: say where the memory went (RAM and flash, ours and everyone else's),
 # save it as memory-report.txt, and fail the build if a function of ours landed in flash.
+#
+# An experiment, off unless asked for: cmake -DOUR_CODE_IN_FLASH=ON leaves our functions in flash
+# (src/ram.h), to measure how much slower they run there. That build gets no memory report and
+# no check, and is never the one to keep: go back with -DOUR_CODE_IN_FLASH=OFF.
+option(OUR_CODE_IN_FLASH "Experiment: leave our own functions in flash, not RAM" OFF)
+if(OUR_CODE_IN_FLASH)
+    target_compile_definitions(pi_spi_ram PRIVATE OUR_CODE_IN_FLASH=1)
+    message(WARNING "OUR_CODE_IN_FLASH is on: our code runs from flash. For measuring only.")
+endif()
+
 find_package(Python3 COMPONENTS Interpreter)
-if(Python3_Interpreter_FOUND)
+if(OUR_CODE_IN_FLASH)
+elseif(Python3_Interpreter_FOUND)
     add_custom_command(TARGET pi_spi_ram POST_BUILD
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/tools/mem_report.py
                 --map ${CMAKE_CURRENT_BINARY_DIR}/pi_spi_ram.elf.map --check --colour always
