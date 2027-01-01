@@ -155,6 +155,7 @@ Russell: "demos work best with music". An old-school tracker tune plays alongsid
 | How sound leaves the Pico | Through a small I2S sound board. Two kinds are tried: [sound.md](sound.md) |
 | Tune formats | All three: MOD (the Amiga's own, 4 channels), S3M and XM (the later PC trackers'). MOD first |
 | The player | Written here, not borrowed (Russell: "i'd like to understand how tracker players were/are written"). Hardware-free, so tested on the PC |
+| Left and right | The Amiga put channels 1 and 4 hard left and 2 and 3 hard right. Ours are blended, as OpenMPT plays them (Russell, on hearing both: "i prefer mpt's version"): each channel three quarters on its own side, one quarter on the other. The exact share is ours, by ear, not copied from OpenMPT |
 | The tunes | Russell has OpenMPT, which saves all three formats, so they can be his own. Which tunes isn't chosen. The repo is public: anything else needs a licence that allows it |
 
 Proposed, not agreed or tested: 22,050 samples a second to begin with; the sound handed to the board a

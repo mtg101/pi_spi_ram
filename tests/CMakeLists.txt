@@ -25,7 +25,9 @@ set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/draw.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/mod.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pictures.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/player.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/text.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/voice.c
 )
 
 # Unity, the test framework (someone else's code: see unity/LICENSE.txt).
@@ -55,6 +57,26 @@ target_include_directories(test_button PRIVATE ../src)
 target_compile_options(test_button PRIVATE ${STRICT})
 target_link_libraries(test_button PRIVATE unity)
 
+add_executable(test_voice test_voice.c ${OUR_FILES})
+target_include_directories(test_voice PRIVATE ../src)
+target_compile_options(test_voice PRIVATE ${STRICT})
+target_link_libraries(test_voice PRIVATE unity)
+
+add_executable(test_player test_player.c ${OUR_FILES})
+target_include_directories(test_player PRIVATE ../src)
+target_compile_options(test_player PRIVATE ${STRICT})
+target_link_libraries(test_player PRIVATE unity)
+
+# mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
+add_executable(mod_play mod_play.c ${OUR_FILES})
+target_include_directories(mod_play PRIVATE ../src)
+target_compile_options(mod_play PRIVATE ${STRICT})
+
+# mod_sample: plays one sample of a MOD tune into a .wav sound file (a tool, not a test).
+add_executable(mod_sample mod_sample.c ${OUR_FILES})
+target_include_directories(mod_sample PRIVATE ../src)
+target_compile_options(mod_sample PRIVATE ${STRICT})
+
 # mod_show: prints what is inside a MOD tune, read with our own reader (a tool, not a test).
 add_executable(mod_show mod_show.c ${OUR_FILES})
 target_include_directories(mod_show PRIVATE ../src)
@@ -69,3 +91,5 @@ enable_testing()
 add_test(NAME test_draw COMMAND test_draw)
 add_test(NAME test_mod COMMAND test_mod)
 add_test(NAME test_button COMMAND test_button)
+add_test(NAME test_voice COMMAND test_voice)
+add_test(NAME test_player COMMAND test_player)

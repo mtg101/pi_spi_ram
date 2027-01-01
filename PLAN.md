@@ -37,8 +37,10 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
 4. **Music: our own tracker player** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "Music"). Hardware-free code,
    so it starts on the PC, before any board arrives:
    1. A MOD player that turns a tune into a sound file (.wav) on the PC, built up a piece at a time so each
-      piece is understood. Reading the file is done ([src/mod.h](src/mod.h)); next, play one sample at a
-      pitch, then step down the rows, then the effects. Test tunes: CityXen's four in [tunes/](tunes/README.md).
+      piece is understood. Done: reading the file, one sample at a pitch, stepping down the rows with all
+      four channels (devlog, 1 Jan). Next: the effects CityXen's four tunes use (arpeggio, pitch slides,
+      jump, pattern break) and fine tuning, then the rest of ProTracker's effects. Test tunes:
+      [tunes/](tunes/README.md); `mod_play` in the PC tests' build turns one into a .wav.
       Passes when they sound right to Russell, and a tiny test tune made in the tests gives the same numbers
       every run.
    2. The same player on the Pico, through a sound board, with the mixed demo running.

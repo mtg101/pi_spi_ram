@@ -17,6 +17,33 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: The first tune
+
+Our own player plays a whole tune, on the PC for now, into a sound file. Two more pieces made it.
+
+**A voice: one sample at one pitch.** A sample is a list of numbers, where the speaker cone should be at each
+moment. Hand them out fast and the note is high, slowly and it is low: a note is only a speed for walking
+through the recording. The Amiga's sound chip counted down from a number called the period between one byte
+and the next, so tunes are written in periods, and a smaller period is a higher note. Our sound goes out at one
+fixed pace (22,050 numbers a second), so a voice moves through its sample by a fraction of a byte each time:
+
+    step = 3,546,895 / period / 22,050        (the C in the middle, period 428: 0.376 of a byte)
+
+Played as a scale, a 272-byte sample sounded right to Russell: eight notes from one recording.
+
+**The player: rows in time.** A tracker's beat is the tick, 50 a second on the Amiga, one for each repaint of
+the television picture, the one steady clock every Amiga had. A row lasts 6 ticks unless the tune says
+otherwise. With no television to count, the player counts numbers sent out: 441 to a tick. On a row's first
+tick each of the four cells can name a sample, start a note, and give an effect; so far only "set volume" and
+"set speed", which these tunes need to be in time and to stop their notes.
+
+**Left and right.** The Amiga wired channels 1 and 4 to the left speaker and 2 and 3 to the right, nothing in
+between. Copied faithfully it was harsh (Russell: "i prefer mpt's version", OpenMPT's), so each channel now
+plays three quarters on its own side and a quarter on the other.
+
+CityXen's four chiptunes come out recognisable and in time. Still to come: arpeggios, pitch slides, and the
+jumps that cut patterns short.
+
 ## 2027-01-01: A button for the screen's light
 
 A bright screen running a demo beside the keyboard is a distraction when the work is somewhere else, and the

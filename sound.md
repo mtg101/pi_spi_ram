@@ -1,7 +1,8 @@
 # Sound boards
 
 The Pico has no sound output, so sound leaves it through a small sound board. Two kinds are to be tried
-([PLAN.md](PLAN.md)). **Neither is bought, wired or tested yet:** everything here is from makers' pages, read
+([PLAN.md](PLAN.md)). The PCM5102A boards are ordered (1 Jan 2027, due Sunday 3 January); the MAX98357A isn't bought.
+**Neither is wired or tested yet:** everything here is from makers' pages, read
 1 Jan 2027, unless it says otherwise. Sources are at the bottom.
 
 ## How the Pico talks to them: I2S
@@ -28,14 +29,16 @@ It comes in two common shapes, with different names printed on the same pins:
 
 | What the pin is | Adafruit's board | The cheap purple "GY-PCM5102" board |
 |---|---|---|
-| Power in | VIN: 3.3 to 5V | VIN (voltage not confirmed: check the listing) |
+| Power in | VIN: 3.3 to 5V | VIN: 3.3 to 5.5V (the shop listing's figure, untested) |
 | Ground | GND | GND |
 | Bit clock | BCK | BCK |
-| Left/right clock | WSEL | LCK |
+| Left/right clock | WSEL | LCK on the front, LRCK on the back |
 | Data | DIN | DIN |
 | Main clock (not needed) | MCK: leave unconnected | SCK: must be joined to ground |
-| Mute | MU: low is silent | XSMT (from memory, not from the pages read) |
-| Other settings (filter, de-emphasis, format) | FIL, DE, FM: the defaults are right | FLT, DEMP, FMT (from memory) |
+| Mute | MU: low is silent | XSMT |
+| Other settings (filter, de-emphasis, format) | FIL, DE, FM: the defaults are right | FLT, DEMP, FMT |
+
+The purple board's names are as printed on it, read from the shop listing's photos (1 Jan 2027).
 
 - **Signals are 3.3V only** on Adafruit's board, which is what the Pico gives.
 - Sound numbers can be 16, 24 or 32 bits; the chip works out which by itself.
@@ -43,6 +46,12 @@ It comes in two common shapes, with different names printed on the same pins:
   and some arrive unset. One guide's setting: 1 = L, 2 = L, 3 = H, 4 = L. That may mean a dab of solder. From
   memory, not from the pages read: the four are the filter, de-emphasis, mute and format, and "3 = H" is "not
   muted". Adafruit's board needs no soldering beyond its header pins.
+- **The purple board's pads, from the listing's photo of the back:** four groups marked H1L, H2L, H3L and H4L,
+  each three tiny pads in a row (H side, middle, L side). A blob of solder joining the middle to one side sets
+  it. They look bare in the photo: check the real boards.
+- **The purple board's second row of holes** (nine, along the long edge): FLT, DEMP, XSMT, FMT, A3V3, AGND,
+  ROUT, AGND, LROUT. It can stay without pins: the sound also comes out of the 3.5 mm socket. **A3V3 is an
+  output** (3.3V the board makes for itself): never join it to the Pico's 3V3 pin.
 
 ## Board 2: MAX98357A (its own amplifier, driving a bare speaker)
 
@@ -73,11 +82,11 @@ and right mixed together. Screw terminals for the speaker's two wires.
 
 | Thing | Notes |
 |---|---|
-| A PCM5102A board | Adafruit's (sold in the UK by Pimoroni and others) needs no jumper soldering. The purple kind is cheaper, with the solder-pad catch above |
+| A PCM5102A board | **Chosen (Russell, 1 Jan 2027): a pack of three purple boards**, two of them spares for soldering practice. Header pins from Russell's spares (the standard 2.54 mm spacing). Adafruit's needs no jumper soldering but costs about as much for one |
 | A MAX98357A board | Adafruit's, or a copy of it: the copies keep the same seven pins |
 | A small speaker | 8 ohms, 2 or 3 W, about 40 to 50 mm across. One with wires attached saves soldering |
-| A 3.5 mm lead | From the first board to the powered speaker, if there isn't one already |
-| Jumper wires | Five for each board |
+| A 3.5 mm lead | From the first board to the powered speaker. Russell has one |
+| Jumper wires | Five for each board. Russell has them |
 
 Both boards usually come with their header pins loose: **they need soldering on** to go in a breadboard,
 unless the listing says "pre-soldered".
