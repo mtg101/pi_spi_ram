@@ -25,6 +25,7 @@ set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/draw.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/mod.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pictures.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/pitch.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/player.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/text.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/voice.c
@@ -67,6 +68,11 @@ target_include_directories(test_player PRIVATE ../src)
 target_compile_options(test_player PRIVATE ${STRICT})
 target_link_libraries(test_player PRIVATE unity)
 
+add_executable(test_pitch test_pitch.c ${OUR_FILES})
+target_include_directories(test_pitch PRIVATE ../src)
+target_compile_options(test_pitch PRIVATE ${STRICT})
+target_link_libraries(test_pitch PRIVATE unity)
+
 # mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
 add_executable(mod_play mod_play.c ${OUR_FILES})
 target_include_directories(mod_play PRIVATE ../src)
@@ -93,3 +99,4 @@ add_test(NAME test_mod COMMAND test_mod)
 add_test(NAME test_button COMMAND test_button)
 add_test(NAME test_voice COMMAND test_voice)
 add_test(NAME test_player COMMAND test_player)
+add_test(NAME test_pitch COMMAND test_pitch)

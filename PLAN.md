@@ -38,8 +38,10 @@ a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 De
    so it starts on the PC, before any board arrives:
    1. A MOD player that turns a tune into a sound file (.wav) on the PC, built up a piece at a time so each
       piece is understood. Done: reading the file, one sample at a pitch, stepping down the rows with all
-      four channels (devlog, 1 Jan). Next: the effects CityXen's four tunes use (arpeggio, pitch slides,
-      jump, pattern break) and fine tuning, then the rest of ProTracker's effects. Test tunes:
+      four channels, and the effects CityXen's four tunes use (arpeggio, pitch slides, jump, pattern break,
+      set volume, set speed) with fine tuning: the four sound right to Russell (devlog, 1 Jan). Next: the
+      rest of ProTracker's effects (glide to a note, vibrato, tremolo, volume slides, sample offset, the
+      E-effects), which need a tune that uses them to listen to. Test tunes:
       [tunes/](tunes/README.md); `mod_play` in the PC tests' build turns one into a .wav.
       Passes when they sound right to Russell, and a tiny test tune made in the tests gives the same numbers
       every run.

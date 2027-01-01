@@ -41,8 +41,20 @@ tick each of the four cells can name a sample, start a note, and give an effect;
 between. Copied faithfully it was harsh (Russell: "i prefer mpt's version", OpenMPT's), so each channel now
 plays three quarters on its own side and a quarter on the other.
 
-CityXen's four chiptunes come out recognisable and in time. Still to come: arpeggios, pitch slides, and the
-jumps that cut patterns short.
+CityXen's four chiptunes came out recognisable and in time.
+
+**Then the effects those tunes use.** Things that happen once happen on a row's first tick; things that
+happen smoothly take a small step on each of the other ticks, which is why a tick is the unit of time.
+
+- **Arpeggio:** the pitch changes every tick, the note, then a few semitones up, then a few more, round and
+  round. Fast enough, three notes in turn sound like a chord from a single channel: the sound of a chiptune.
+- **Slides:** the period steps down (pitch up) or up (pitch down) on every tick but the first.
+- **Jump and pattern break:** carry on from another place in the song, or end a pattern early. A jump back
+  is how a tune loops for ever.
+- **Fine tuning:** a sample recorded a touch sharp or flat gets slightly shifted notes. The Amiga kept a
+  table for each of 16 tunings; ours are worked out by a sum, and are now and then one away from the Amiga's.
+
+With those, the four sound right to Russell. The rest of ProTracker's effects are still to write.
 
 ## 2027-01-01: A button for the screen's light
 

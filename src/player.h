@@ -20,10 +20,23 @@
 //   - a sample number: that sample becomes the channel's, and the volume goes to the
 //     sample's own
 //   - a note (a period): the channel's sample starts again from its beginning, at that pitch
-//   - an effect. So far only the two simplest:
-//       C  set the channel's volume, 0 to 64 (C00 is how a tune stops a note)
-//       F  set the speed (values 1 to 31) or the tempo (32 to 255)
-//     Every other effect is ignored for now.
+//   - an effect: a letter or digit, 0 to F, and a two-digit value written here as xy.
+//
+// The effects written so far (the rest are ignored for now):
+//
+//   0xy  arpeggio: a chord from one channel. The pitch changes on every tick: the note,
+//        then x semitones above it, then y above it, and round again. Fast enough, three
+//        notes in turn sound like all three at once: the sound of a chiptune.
+//   1xy  slide up: on every tick but the row's first, the period drops by xy (the note
+//        rises), as far as the highest note.
+//   2xy  slide down: the same the other way, as far as the lowest note.
+//   Bxy  jump: when this row is done, carry on from position xy of the song's order.
+//        Jumping back is how a tune loops without ending.
+//   Cxy  set the channel's volume, 0 to 64 (C00 is how a tune stops a note).
+//   Dxy  pattern break: when this row is done, go on to the next position, starting at row
+//        xy. Here, oddly, xy is read as an ordinary number, not hex: D32 is row 32.
+//        It is how a tune has a pattern shorter than 64 rows.
+//   Fxy  set the speed (values 1 to 31) or the tempo (32 to 255).
 //
 // Left and right. The Amiga sent channels 1 and 4 to the left speaker and 2 and 3 to the
 // right, and nothing in between: it had no way to put a sound in the middle. That is harsh
@@ -53,6 +66,10 @@ typedef struct {
     voice_t voices[MOD_CHANNELS];
     uint8_t sample[MOD_CHANNELS];    // each channel's sample, 1 to 31, or 0 for none yet
     uint16_t period[MOD_CHANNELS];   // each channel's pitch
+    uint8_t effect[MOD_CHANNELS];    // this row's effect on each channel, and its value
+    uint8_t value[MOD_CHANNELS];
+    int jump_to;                     // the position a B effect on this row asks for, or -1
+    int break_to;                    // the row a D effect on this row asks for, or -1
     int position;                    // where in the song's order
     int row;                         // the row playing now, 0 to 63
     int tick;                        // which tick of that row, 0 to speed - 1

@@ -4,6 +4,7 @@
 
 #include <string.h>
 
+#include "pitch.h"
 #include "ram.h"
 
 // How many pairs of numbers are mixed at a time: a small workspace on the stack.
@@ -27,6 +28,8 @@ void __not_in_flash_func(player_start)(player_t *player, const mod_t *mod, uint3
     set_tempo(player, PLAYER_TEMPO);
     // left_in_tick is 0, so the first number asked for begins the first row's first tick.
     player->tick = -1;
+    player->jump_to = -1;
+    player->break_to = -1;
 }
 
 // A row's first tick: reads the row's four cells and does what they say.
@@ -47,9 +50,13 @@ static void __not_in_flash_func(play_row)(player_t *player) {
             uint8_t volume = voice->volume;
             voice_start(voice, &mod->samples[player->sample[channel] - 1]);
             voice->volume = volume;
-            player->period[channel] = note.period;
-            voice_pitch(voice, note.period, player->rate);
+            player->period[channel] = pitch_tuned(note.period, voice->sample->tuning);
         }
+        // The pitch is set afresh on every row: an arpeggio on the row before may have left
+        // the voice on one of its other notes.
+        voice_pitch(voice, player->period[channel], player->rate);
+        player->effect[channel] = note.effect;
+        player->value[channel] = note.value;
 
         switch (note.effect) {
         case 0xC:   // set the volume
@@ -62,30 +69,97 @@ static void __not_in_flash_func(play_row)(player_t *player) {
                 player->speed = note.value;
             }
             break;
-        default:    // the other effects: not written yet
+        case 0xB:   // jump to a position, when this row is done
+            player->jump_to = note.value;
+            break;
+        case 0xD:   // on to the next position at a given row, when this row is done
+            player->break_to = (note.value >> 4) * 10 + (note.value & 0x0F);
+            break;
+        default:    // effects that work on the other ticks (play_tick), or aren't written yet
             break;
         }
     }
 }
 
+// Every tick of a row but its first: the effects that work a little at a time.
+static void __not_in_flash_func(play_tick)(player_t *player) {
+    for (int channel = 0; channel < MOD_CHANNELS; channel++) {
+        voice_t *voice = &player->voices[channel];
+        uint8_t value = player->value[channel];
+        uint16_t period = player->period[channel];
+        if (period == 0) {
+            continue;   // nothing has played on this channel yet
+        }
+
+        switch (player->effect[channel]) {
+        case 0x0:   // arpeggio: the note, x semitones up, y semitones up, in turn
+            if (value != 0) {
+                int tuning = voice->sample != NULL ? voice->sample->tuning : 0;
+                int up = player->tick % 3 == 1 ? value >> 4 : player->tick % 3 == 2 ? value & 0x0F : 0;
+                uint16_t now = up == 0 ? period : pitch_of_note(pitch_note(period, tuning) + up, tuning);
+                voice_pitch(voice, now, player->rate);   // the channel's own period is kept
+            }
+            break;
+        case 0x1:   // slide up: a smaller period
+            period = (uint16_t)(period > PITCH_HIGHEST + value ? period - value : PITCH_HIGHEST);
+            player->period[channel] = period;
+            voice_pitch(voice, period, player->rate);
+            break;
+        case 0x2:   // slide down: a bigger period
+            period = (uint16_t)(period + value < PITCH_LOWEST ? period + value : PITCH_LOWEST);
+            player->period[channel] = period;
+            voice_pitch(voice, period, player->rate);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+// Moves on to the next row: the one below, or wherever a jump (B) or pattern break (D) on
+// the row just played said to go.
+static void __not_in_flash_func(next_row)(player_t *player) {
+    int position = player->position;
+    int row = player->row + 1;
+    if (player->jump_to >= 0 || player->break_to >= 0) {
+        // A break alone means the next position; a jump names one. Either starts at row 0
+        // unless a break names a row.
+        position = player->jump_to >= 0 ? player->jump_to : position + 1;
+        row = player->break_to >= 0 && player->break_to < MOD_ROWS ? player->break_to : 0;
+        // Jumping to where the song already is, or back, is the song going round.
+        if (player->jump_to >= 0 && player->jump_to <= player->position) {
+            player->rounds++;
+        }
+        player->jump_to = -1;
+        player->break_to = -1;
+    } else if (row >= MOD_ROWS) {
+        row = 0;
+        position++;
+    }
+    if (position >= player->mod->positions) {
+        position = 0;
+        player->rounds++;
+    }
+    player->position = position;
+    player->row = row;
+}
+
 // Moves time on by one tick: the next tick of this row, or the first tick of the next row,
 // the next pattern in the order, or the song all over again.
 static void __not_in_flash_func(next_tick)(player_t *player) {
-    player->tick++;
-    if (player->tick >= player->speed) {
-        player->tick = 0;
-        player->row++;
-        if (player->row >= MOD_ROWS) {
-            player->row = 0;
-            player->position++;
-            if (player->position >= player->mod->positions) {
-                player->position = 0;
-                player->rounds++;
-            }
+    if (player->tick < 0) {
+        player->tick = 0;   // the very first tick of the tune: row 0 of position 0
+    } else {
+        player->tick++;
+        if (player->tick >= player->speed) {
+            player->tick = 0;
+            next_row(player);
         }
     }
     if (player->tick == 0) {
         play_row(player);
+    } else {
+        play_tick(player);
     }
     player->left_in_tick = player->tick_numbers;
 }
