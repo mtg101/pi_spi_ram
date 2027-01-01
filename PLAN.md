@@ -28,10 +28,10 @@ every repaint, 58 a second, with no tearing. The chip's own scrolling moves the 
 for three bytes a step, and can't tear. Mixed together, a ball bounces over an endless scrolling ground under
 a strip held still, at 56 frames a second for 5,243 bytes a frame (devlog, 31 Dec).
 
-1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). Seven scenes already
+1. **The megademo** (decided 1 Jan 2027: [IDEA.md](IDEA.md), "What it's going to be"). Eight scenes already
    swap for ever, each loaded from flash into the same stretch of RAM and each with a picture of its own
    kind: a ball, a scroll, a one-bit block, a silhouette film, an interlaced wobble, four still
-   pictures unpacked from flash, and animated sprites over a picture (`demo_scenes`; devlog, 1 Jan). Next:
+   pictures unpacked from flash, animated sprites over a picture, and a sine scroller (`demo_scenes`; devlog, 1 Jan). Next:
    1. **Cues from the tune.** Decided: effect 8 marks in the tune, half of the values cues and half
       pokes ([IDEA.md](IDEA.md), [src/cues.h](src/cues.h)). Built: the player notes the marks, the loader
       cuts and pokes, and a click track with marks (`tunes/cue_test.mod`) works the scenes with no sound
@@ -75,7 +75,10 @@ them: the wire carries a whole screen 29 times a second, or 58 with every other 
 
 ### Russell's list (1 Jan 2027)
 
-- **Scrolling text with effects:** sine waves, colours, different fonts.
+- **Scrolling text with effects:** sine waves, colours, different fonts. **Started:** a sine scroller
+  over a packed picture, shaded letters, the wave travelling or standing still (follow the leader), at
+  58 frames a second (devlog, 1 Jan). Still to try: other fonts (there is one, block capitals with no
+  punctuation but a full stop and a colon), colours that move, letters that grow or spin.
 - **Plasma.**
 - **Tunnels.**
 - **Starfields,** 2D and 3D.
@@ -133,6 +136,10 @@ The parts between the effects:
 - **How much more could a silhouette frame send?** The dancer's frames (about 1,000 runs) fit in a repaint, but
   the time measured is mostly waiting for the painting. To find the limit: time a frame's sending with no
   waiting, and try merging nearby runs into fewer, bigger pieces (each run costs 11 bytes to say where it goes).
+- **The status line costs a frame.** Printing it (and asking the chip where its painting is) takes
+  several ms twice a second. A scene with little time to spare loses a frame each time: the scroller's
+  sunset setup runs at 56.4 for that reason (devlog, 1 Jan). The finished demo won't print one; until
+  then, it could be printed less often or without asking the chip.
 - **A still picture's change without the join.** A whole picture takes 41.6 ms to send, more than two
   repaints, so when one still picture replaces another in the light, old and new share the screen for a
   repaint or two (devlog, 1 Jan). Ways round it if it shows: change in the dark, or send only the rows

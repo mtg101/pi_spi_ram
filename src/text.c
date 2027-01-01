@@ -50,6 +50,27 @@ static const uint8_t shapes[][TEXT_DOWN] = {
     {0x00, 0x0C, 0x0C, 0x00, 0x0C, 0x0C, 0x00},   // :
 };
 
+uint8_t __not_in_flash_func(text_column)(char letter, int column) {
+    if (column < 0 || column >= TEXT_ACROSS) {
+        return 0;
+    }
+    if (letter >= 'a' && letter <= 'z') {
+        letter = (char)(letter - 'a' + 'A');
+    }
+    for (int i = 0; SHAPES[i] != '\0'; i++) {
+        if (SHAPES[i] == letter) {
+            uint8_t dots = 0;
+            for (int row = 0; row < TEXT_DOWN; row++) {
+                if (shapes[i][row] & (0x10 >> column)) {
+                    dots |= (uint8_t)(1u << row);
+                }
+            }
+            return dots;
+        }
+    }
+    return 0;
+}
+
 void __not_in_flash_func(text_draw)(const picture_t *picture, int x, int y, const char *text, int size, uint16_t colour) {
     if (text == NULL || size < 1 || size > 64) {
         return;

@@ -30,7 +30,9 @@ set(OUR_FILES
     ${CMAKE_CURRENT_LIST_DIR}/../src/pictures.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/pitch.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/player.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/scroller.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/silhouette.c
+    ${CMAKE_CURRENT_LIST_DIR}/../src/sine.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/sprites.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/text.c
     ${CMAKE_CURRENT_LIST_DIR}/../src/tunes.c
@@ -136,6 +138,11 @@ target_include_directories(test_sprites PRIVATE ../src)
 target_compile_options(test_sprites PRIVATE ${STRICT})
 target_link_libraries(test_sprites PRIVATE unity)
 
+add_executable(test_scroller test_scroller.c ${OUR_FILES})
+target_include_directories(test_scroller PRIVATE ../src)
+target_compile_options(test_scroller PRIVATE ${STRICT})
+target_link_libraries(test_scroller PRIVATE unity)
+
 # mod_play: plays a whole MOD tune into a .wav sound file (a tool, not a test).
 add_executable(mod_play mod_play.c ${OUR_FILES})
 target_include_directories(mod_play PRIVATE ../src)
@@ -169,3 +176,4 @@ add_test(NAME test_tunes COMMAND test_tunes)
 add_test(NAME test_packed COMMAND test_packed)
 add_test(NAME test_cues COMMAND test_cues)
 add_test(NAME test_sprites COMMAND test_sprites)
+add_test(NAME test_scroller COMMAND test_scroller)

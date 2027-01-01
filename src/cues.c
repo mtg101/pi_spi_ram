@@ -23,6 +23,10 @@ const cue_t cues[] = {
     /* 09 */ {SCENE_SPRITES, 0},
     /* 0A */ {SCENE_SPRITES, 1},
     /* 0B */ {SCENE_SPRITES, 2},
+    // The sine scroller: its setup picks a background, a size, a wave and colours (scene_scroller.c).
+    /* 0C */ {SCENE_SCROLLER, 0},
+    /* 0D */ {SCENE_SCROLLER, 1},
+    /* 0E */ {SCENE_SCROLLER, 2},
 };
 const int cues_count = (int)(sizeof cues / sizeof cues[0]);
 

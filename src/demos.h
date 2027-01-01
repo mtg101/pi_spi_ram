@@ -23,6 +23,10 @@ void demo_tricks(void);
 // (scenes.h).
 void demo_scenes(void);
 
+// One scene alone, for a good look at it: each of its setups in turn (the last first, then 0
+// upward), 20 seconds each, for ever. No tune, no pokes. The scene's number is one of those in cues.h.
+void demo_look(unsigned which, int setups);
+
 // The megademo's scenes cut to and poked by marks in a tune (effect 8: cues.h). No sound yet:
 // the player keeps time silently.
 void demo_cues(void);

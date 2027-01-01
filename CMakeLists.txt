@@ -61,6 +61,9 @@ set(OUR_FILES
     src/scene_logos.c
     src/scene_sprites.c
     src/sprites.c
+    src/scene_scroller.c
+    src/scroller.c
+    src/sine.c
     src/packed.c
     src/silhouette.c
     src/bits.c

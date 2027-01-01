@@ -35,11 +35,6 @@ typedef struct {
 void sprites_row(const sprites_sheet_t *sheet, int frame, int at_x, int at_y, int row, int from_x, int count,
                  uint16_t *dots);
 
-// The height of a wave at an angle: a sine. A whole turn is 65,536 steps of angle (so the
-// angle can be a 16-bit number that simply goes round), and the height runs from -32,767 to
-// 32,767. Looked up in a table of a quarter wave, with the gaps between entries filled in.
-int sprites_sine(uint16_t angle);
-
 // The paths. Each says where sprite number "index" of "count" is at a moment "time" (a count
 // of frames), for a stage "across" by "down" and sprites "size" square: the top left corner
 // goes in *x and *y, always wholly on the stage except where the path says otherwise.

@@ -29,6 +29,7 @@ enum {
     SCENE_INTERLACE,
     SCENE_LOGOS,
     SCENE_SPRITES,
+    SCENE_SCROLLER,
     SCENES
 };
 

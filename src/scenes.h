@@ -110,5 +110,8 @@ void scene_logos_poke(uint8_t value);
 void scene_sprites_start(void);
 void scene_sprites_frame(void);
 void scene_sprites_poke(uint8_t value);
+void scene_scroller_start(void);
+void scene_scroller_frame(void);
+void scene_scroller_poke(uint8_t value);
 
 #endif

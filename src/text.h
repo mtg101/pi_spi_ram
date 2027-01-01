@@ -18,4 +18,9 @@
 // edge of the picture is left out.
 void text_draw(const picture_t *picture, int x, int y, const char *text, int size, uint16_t colour);
 
+// One upright slice of a letter: column 0 is its left-hand one. The answer's lowest 7 bits
+// are the column's 7 dots, the top dot being the lowest bit. Columns from TEXT_ACROSS up (the
+// gap before the next letter), and letters with no shape, are empty: 0.
+uint8_t text_column(char letter, int column);
+
 #endif

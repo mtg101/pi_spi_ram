@@ -39,6 +39,7 @@ SECTIONS
         .scene_interlace { *(.scene_interlace.*) . = ALIGN(4); }
         .scene_logos { *(.scene_logos.*) . = ALIGN(4); }
         .scene_sprites { *(.scene_sprites.*) . = ALIGN(4); }
+        .scene_scroller { *(.scene_scroller.*) . = ALIGN(4); }
     } > RAM AT> RAM_STORE
     /* Where the stretch really starts and ends. The start is asked of the first piece, not
        noted before it: the linker may step forward a few bytes to a round address first. */
@@ -54,6 +55,7 @@ SECTIONS
     .sceneroom_interlace __rooms_start (NOLOAD) : { *(.sceneroom_interlace.*) . = ALIGN(4); } > RAM
     .sceneroom_logos __rooms_start (NOLOAD) : { *(.sceneroom_logos.*) . = ALIGN(4); } > RAM
     .sceneroom_sprites __rooms_start (NOLOAD) : { *(.sceneroom_sprites.*) . = ALIGN(4); } > RAM
+    .sceneroom_scroller __rooms_start (NOLOAD) : { *(.sceneroom_scroller.*) . = ALIGN(8); } > RAM
     __room_size_ball   = SIZEOF(.sceneroom_ball);
     __room_size_scroll = SIZEOF(.sceneroom_scroll);
     __room_size_mono   = SIZEOF(.sceneroom_mono);
@@ -61,6 +63,7 @@ SECTIONS
     __room_size_interlace = SIZEOF(.sceneroom_interlace);
     __room_size_logos = SIZEOF(.sceneroom_logos);
     __room_size_sprites = SIZEOF(.sceneroom_sprites);
+    __room_size_scroller = SIZEOF(.sceneroom_scroller);
     /* One more piece in the same place, empty but as long as the biggest room: it is what
        tells the linker how much RAM the rooms take, so that what follows starts after them. */
     .sceneroom_space __rooms_start (NOLOAD) :
@@ -68,7 +71,7 @@ SECTIONS
         /* Inside a piece, "." counts from the piece's own start. */
         . = MAX(MAX(SIZEOF(.sceneroom_ball), SIZEOF(.sceneroom_scroll)),
                 MAX(MAX(SIZEOF(.sceneroom_mono), SIZEOF(.sceneroom_silhouette)),
-                    MAX(SIZEOF(.sceneroom_interlace), MAX(SIZEOF(.sceneroom_logos), SIZEOF(.sceneroom_sprites)))));
+                    MAX(SIZEOF(.sceneroom_interlace), MAX(SIZEOF(.sceneroom_logos), MAX(SIZEOF(.sceneroom_sprites), SIZEOF(.sceneroom_scroller))))));
     } > RAM
     __rooms_end = .;
 }

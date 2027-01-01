@@ -14,6 +14,7 @@
 #include "draw.h"
 #include "packed.h"
 #include "pictures.h"
+#include "scroller.h"
 #include "silhouette.h"
 #include "sprites.h"
 
@@ -158,6 +159,42 @@ int main(int argc, char **argv) {
             }
         }
         failed |= save_picture(argv[1], shown == 0 ? "sprites_leader" : "sprites_ring", &upright);
+    }
+
+    // The sine scroller over the sunset, as the scroller scene's first setup makes it.
+    if (packed_count >= 3) {
+        const packed_t *ground = &packed_pictures[2];
+        if (packed_unpack(ground->packed, ground->packed_size, numbers, sizeof numbers) != sizeof numbers) {
+            fprintf(stderr, "frames: the scroller's picture did not unpack\n");
+            return 1;
+        }
+        static uint64_t masks[DOWN];
+        static int16_t tops[DOWN];
+        uint16_t inks[64] = {0};
+        const int size = 6, tall = scroller_tall(size);
+        for (int down = 0; down < tall; down++) {
+            inks[down] = draw_colour((uint8_t)(120 + 135 * down / tall), (uint8_t)(255 - 195 * down / tall), 255);
+        }
+        scroller_columns("PI SPI RAM: A MEGADEMO", 40, size, masks, DOWN);
+        scroller_tops(376, 30, 9000, 200, tops, DOWN);
+        for (int y = 0; y < ACROSS; y++) {
+            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+            scroller_row(masks, tops, tall, inks, y, DOWN, dots + y * DOWN);
+        }
+        failed |= save_picture(argv[1], "scroller_wave", &upright);
+
+        // The same message following the leader over the city: bending along a track that stands still.
+        ground = &packed_pictures[packed_count >= 4 ? 3 : 2];
+        if (packed_unpack(ground->packed, ground->packed_size, numbers, sizeof numbers) != sizeof numbers) {
+            fprintf(stderr, "frames: the scroller's picture did not unpack\n");
+            return 1;
+        }
+        scroller_tops(296, 34, 0, 300, tops, DOWN);
+        for (int y = 0; y < ACROSS; y++) {
+            packed_row(numbers + y * DOWN, ground->colours, DOWN, dots + y * DOWN);
+            scroller_row(masks, tops, tall, inks, y, DOWN, dots + y * DOWN);
+        }
+        failed |= save_picture(argv[1], "scroller_leader", &upright);
     }
 
     return failed;

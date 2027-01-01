@@ -2,10 +2,14 @@
 
 The megademo is worked from the tracker: effect 8 in a tune is a mark, and its value is a cue
 (cut to a scene) or a poke (a number for the scene that's playing). See src/cues.h. Until there
-is a real tune with marks in it, this makes one: five patterns of a plain click track, 38
+is a real tune with marks in it, this makes one: six patterns of a plain click track, 46
 seconds long, with marks in channel 4. The newest scene is played first.
 
-    pattern 4   (played first) cue 09: sprites following a leader over the city. Row 16, poke 1:
+    pattern 5   (played first) cue 0E: the sine scroller following the leader over the city.
+                Row 20, cue 0C: the wave travelling, over the sunset; row 32, poke 3: the wave
+                tightens. Row 44, cue 0D: bigger letters over Nullwave; row 56, poke 0: flat.
+
+    pattern 4   cue 09: sprites following a leader over the city. Row 16, poke 1:
                 they form a ring. Row 32, cue 0A: orbs in a ring over the sun, then poke 2 on
                 row 48: a snake.
     pattern 0   cue 05: the first logo. Pokes 1, 2, 3 on rows 16, 32, 48: the other three.
@@ -33,9 +37,10 @@ MARKS = [(0, 0, 0x05), (0, 16, 0x81), (0, 32, 0x82), (0, 48, 0x83),
          (1, 0, 0x00)] + [(1, row, 0x80 + row // 8) for row in range(8, ROWS, 8)] + [
          (2, 0, 0x03), (2, 32, 0x04),
          (3, 0, 0x01), (3, 32, 0x02),
-         (4, 0, 0x09), (4, 16, 0x81), (4, 32, 0x0A), (4, 48, 0x82)]
-PATTERNS = 5
-ORDER = [4, 0, 1, 2, 3]     # the order the patterns are played in
+         (4, 0, 0x09), (4, 16, 0x81), (4, 32, 0x0A), (4, 48, 0x82),
+         (5, 0, 0x0E), (5, 20, 0x0C), (5, 32, 0x83), (5, 44, 0x0D), (5, 56, 0x80)]
+PATTERNS = 6
+ORDER = [5, 4, 0, 1, 2, 3]     # the order the patterns are played in
 
 
 def click():

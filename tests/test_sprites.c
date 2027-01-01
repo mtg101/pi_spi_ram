@@ -70,23 +70,6 @@ static void test_a_sprite_that_misses_the_row_or_a_frame_that_isnt_there_changes
     }
 }
 
-static void test_the_sine_is_right_at_the_quarters_and_between(void) {
-    TEST_ASSERT_EQUAL_INT(0, sprites_sine(0));
-    TEST_ASSERT_EQUAL_INT(32767, sprites_sine(16384));      // a quarter turn: the top
-    TEST_ASSERT_EQUAL_INT(0, sprites_sine(32768));
-    TEST_ASSERT_EQUAL_INT(-32767, sprites_sine(49152));     // three quarters: the bottom
-    TEST_ASSERT_INT_WITHIN(3, 16384, sprites_sine(5461));   // a twelfth of a turn: a half
-    TEST_ASSERT_INT_WITHIN(3, 23170, sprites_sine(8192));   // an eighth: 0.7071
-    TEST_ASSERT_INT_WITHIN(3, -23170, sprites_sine(40960));
-}
-
-static void test_the_sine_never_jumps_between_one_angle_and_the_next(void) {
-    for (unsigned angle = 0; angle < 65536; angle++) {
-        int step = sprites_sine((uint16_t)(angle + 1)) - sprites_sine((uint16_t)angle);
-        TEST_ASSERT_TRUE(step >= -4 && step <= 4);
-    }
-}
-
 static void test_the_leader_and_the_ring_keep_every_sprite_wholly_on_the_stage(void) {
     for (int path = SPRITES_LEADER; path <= SPRITES_RING; path++) {
         for (uint32_t time = 0; time < 3000; time++) {
@@ -166,8 +149,6 @@ int main(void) {
     RUN_TEST(test_each_frame_has_its_own_dots);
     RUN_TEST(test_a_sprite_hanging_off_either_end_of_the_dots_is_cut_there);
     RUN_TEST(test_a_sprite_that_misses_the_row_or_a_frame_that_isnt_there_changes_nothing);
-    RUN_TEST(test_the_sine_is_right_at_the_quarters_and_between);
-    RUN_TEST(test_the_sine_never_jumps_between_one_angle_and_the_next);
     RUN_TEST(test_the_leader_and_the_ring_keep_every_sprite_wholly_on_the_stage);
     RUN_TEST(test_the_snake_walks_off_one_edge_and_on_at_the_other_and_stays_between_top_and_bottom);
     RUN_TEST(test_each_follower_is_where_the_leader_was_a_few_frames_ago);

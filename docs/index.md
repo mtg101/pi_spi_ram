@@ -17,6 +17,51 @@ What changed, what was learned, what's next.
 ![caption](media/YYYY-MM-DD-name.webp)
 -->
 
+## 2027-01-01: The sine scroller
+
+No demo is a demo without one: a message in big letters crawling from right to left for ever, riding a
+wave. Ours runs over the packed pictures, with the letters shaded from top to bottom.
+
+![The message bending over the sunset, and following the leader over the city](media/2027-01-01-scroller.webp)
+
+It's worked out a column at a time. Each of the screen's 320 columns gets two things every frame: a
+*mask* (which dots of the message fall in that column, as 64 bits) and a *top* (how high the wave puts
+it). Any row of the screen can then be made by asking each column "is this row inside your slice, and
+is that dot ink?". No picture of the message is ever kept. Only the band of rows the letters can reach
+is sent, each row made (the picture's dots through its colour table, then the letters over them) and
+sent just behind the glass's painting.
+
+Three setups, each a cue the tune can call:
+
+| Cue | Behind | The wave |
+|---|---|---|
+| 0C | the sunset | travels through the message: each letter bobs as it goes by |
+| 0D | Nullwave, bigger letters | the same, tighter and quicker |
+| 0E | the city | stands still like a track: follow the leader |
+
+Follow the leader was Russell's ask: the first version's wave ran through the text, so nothing followed
+anything. The fix is almost nothing, a wave that doesn't turn, so the message flows along a track and
+every letter goes over the humps the one in front went over. It was tried two ways on the board: each
+letter kept whole and upright, stepping over the humps as a block, and each column bending on its own.
+Russell: the bending one "looks better". So that's the one in the setup; the whole-letter code stays,
+tested, for a scene that wants blocky letters. A poke from the tune changes the wave: flat, half, full,
+or twice as tight.
+
+| Measured on the board | |
+|---|---|
+| Frames a second | 58.2 to 58.4 for two setups; 56.4 for the sunset one |
+| Sent each frame | one band of 101 to 110 rows, 64,640 to 70,400 bytes |
+| Time to make and send the band | 12.7 to 13.5 ms of a 17.3 ms repaint |
+
+The sunset setup's 56.4 is one frame lost every half second, when the status line is printed (which
+also asks the chip where its painting is, and takes several thousandths of a second): its band is low
+on the screen and the pause makes it miss its moment. Russell didn't see it. It's a cost of measuring,
+not of the effect, but it says the scroller has only 4 ms to spare.
+
+Also new: the sine table has a file of its own (`src/sine.c`), since everything is going to want it;
+and `demo_look` shows one scene alone, 20 seconds a setup, for a good look at it. The font is still our
+one set of block capitals: other fonts are on the list. The scroller now plays first in the test tune.
+
 ## 2027-01-01: Sprites: a dozen animated things over a picture, at full speed
 
 The first scene from the new list of effects to make (in the plan), and the first to use a cue's
